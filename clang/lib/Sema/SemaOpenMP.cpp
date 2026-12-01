@@ -6171,6 +6171,24 @@ static CapturedStmt *buildDistanceFunc(Sema &Actions, QualType LogicalTy,
     auto BuildVarRef = [&](VarDecl *VD) {
       return buildDeclRefExpr(Actions, VD, VD->getType(), {});
     };
+    auto BuildRange = [&](VarDecl *Upper, VarDecl *Lower) {
+      Expr *UpperRef = BuildVarRef(Upper);
+      Expr *LowerRef = BuildVarRef(Lower);
+      // A signed counter's range can exceed its signed maximum. Convert the
+      // operands before subtracting; casting an overflowing difference is too
+      // late. Pointers and iterators still need their usual subtraction.
+      if (Upper->getType()->isIntegerType() &&
+          Lower->getType()->isIntegerType()) {
+        UpperRef = AssertSuccess(
+            Actions.BuildCStyleCastExpr({}, LogicalTSI, {}, UpperRef));
+        LowerRef = AssertSuccess(
+            Actions.BuildCStyleCastExpr({}, LogicalTSI, {}, LowerRef));
+      }
+      Expr *Range = AssertSuccess(
+          Actions.BuildBinOp(nullptr, {}, BO_Sub, UpperRef, LowerRef));
+      return AssertSuccess(
+          Actions.BuildCStyleCastExpr({}, LogicalTSI, {}, Range));
+    };
 
     IntegerLiteral *Zero = IntegerLiteral::Create(
         Ctx, llvm::APInt(Ctx.getIntWidth(LogicalTy), 0), LogicalTy, {});
@@ -6184,18 +6202,12 @@ static CapturedStmt *buildDistanceFunc(Sema &Actions, QualType LogicalTy,
           Actions.BuildBinOp(nullptr, {}, BO_LT, BuildVarRef(NewStep), Zero));
 
       // Positive increment.
-      Expr *ForwardRange = AssertSuccess(Actions.BuildBinOp(
-          nullptr, {}, BO_Sub, BuildVarRef(NewStop), BuildVarRef(NewStart)));
-      ForwardRange = AssertSuccess(
-          Actions.BuildCStyleCastExpr({}, LogicalTSI, {}, ForwardRange));
+      Expr *ForwardRange = BuildRange(NewStop, NewStart);
       Expr *ForwardDist = AssertSuccess(Actions.BuildBinOp(
           nullptr, {}, BO_Div, ForwardRange, BuildVarRef(NewStep)));
 
       // Negative increment.
-      Expr *BackwardRange = AssertSuccess(Actions.BuildBinOp(
-          nullptr, {}, BO_Sub, BuildVarRef(NewStart), BuildVarRef(NewStop)));
-      BackwardRange = AssertSuccess(
-          Actions.BuildCStyleCastExpr({}, LogicalTSI, {}, BackwardRange));
+      Expr *BackwardRange = BuildRange(NewStart, NewStop);
       Expr *NegIncAmount = AssertSuccess(
           Actions.BuildUnaryOp(nullptr, {}, UO_Minus, BuildVarRef(NewStep)));
       Expr *BackwardDist = AssertSuccess(
@@ -6215,41 +6227,45 @@ static CapturedStmt *buildDistanceFunc(Sema &Actions, QualType LogicalTy,
       Expr *HasAnyIteration = AssertSuccess(Actions.BuildBinOp(
           nullptr, {}, Rel, BuildVarRef(NewStart), BuildVarRef(NewStop)));
 
+      // For a nonempty loop, let S be the positive magnitude of Step. Build
+      // the iteration count for each comparison as follows:
+      //   Start <  Stop: (((Stop - Start) - 1) / S) + 1
+      //   Start <= Stop: ((Stop - Start) / S) + 1
+      //   Start >  Stop: (((Start - Stop) - 1) / S) + 1
+      //   Start >= Stop: ((Start - Stop) / S) + 1
+      // Let D be the distance between the bounds in the loop's direction.
+      // These are equivalent to ((D - 1) + S) / S for strict comparisons
+      // and (D + S) / S for inclusive comparisons, provided the loop is
+      // nonempty and the arithmetic does not overflow. Adding S before
+      // dividing can overflow even when the iteration count fits, so divide
+      // first and add 1 afterwards.
+      // For an empty strict loop with equal bounds, excluding the endpoint
+      // underflows the unsigned range and produces an incorrect distance.
+      // This does not matter because HasAnyIteration selects Zero for empty
+      // loops.
+
       // Compute the range between first and last counter value.
       Expr *Range;
       if (Rel == BO_GE || Rel == BO_GT)
-        Range = AssertSuccess(Actions.BuildBinOp(
-            nullptr, {}, BO_Sub, BuildVarRef(NewStart), BuildVarRef(NewStop)));
+        Range = BuildRange(NewStart, NewStop);
       else
-        Range = AssertSuccess(Actions.BuildBinOp(
-            nullptr, {}, BO_Sub, BuildVarRef(NewStop), BuildVarRef(NewStart)));
+        Range = BuildRange(NewStop, NewStart);
 
-      // Ensure unsigned range space.
-      Range =
-          AssertSuccess(Actions.BuildCStyleCastExpr({}, LogicalTSI, {}, Range));
-
-      if (Rel == BO_LE || Rel == BO_GE) {
-        // Add one to the range if the relational operator is inclusive.
+      if (Rel == BO_LT || Rel == BO_GT) {
+        // For strict comparisons, exclude the endpoint before dividing.
         Range =
-            AssertSuccess(Actions.BuildBinOp(nullptr, {}, BO_Add, Range, One));
+            AssertSuccess(Actions.BuildBinOp(nullptr, {}, BO_Sub, Range, One));
       }
 
-      // Divide by the absolute step amount. If the range is not a multiple of
-      // the step size, rounding-up the effective upper bound ensures that the
-      // last iteration is included.
-      // Note that the rounding-up may cause an overflow in a temporary that
-      // could be avoided, but would have occurred in a C-style for-loop as
-      // well.
+      // Divide by the step magnitude.
       Expr *Divisor = BuildVarRef(NewStep);
       if (Rel == BO_GE || Rel == BO_GT)
         Divisor =
             AssertSuccess(Actions.BuildUnaryOp(nullptr, {}, UO_Minus, Divisor));
-      Expr *DivisorMinusOne =
-          AssertSuccess(Actions.BuildBinOp(nullptr, {}, BO_Sub, Divisor, One));
-      Expr *RangeRoundUp = AssertSuccess(
-          Actions.BuildBinOp(nullptr, {}, BO_Add, Range, DivisorMinusOne));
       Dist = AssertSuccess(
-          Actions.BuildBinOp(nullptr, {}, BO_Div, RangeRoundUp, Divisor));
+          Actions.BuildBinOp(nullptr, {}, BO_Div, Range, Divisor));
+      // Include the first iteration after dividing.
+      Dist = AssertSuccess(Actions.BuildBinOp(nullptr, {}, BO_Add, Dist, One));
 
       // If there is not at least one iteration, the range contains garbage. Fix
       // to zero in this case.
@@ -9699,6 +9715,15 @@ calculateNumIters(Sema &SemaRef, Scope *S, SourceLocation DefaultLoc,
   // if (!Lower || !Upper || NewStep.isInvalid())
   if (!Lower || !Upper)
     return nullptr;
+
+  // Retain the existing expression when its numerator is known to fit. A
+  // unit step also needs no rounding (apart from an unrepresentable full-range
+  // count). Otherwise, add the first iteration after dividing, so rounding
+  // cannot overflow the numerator: (Upper - Lower [- 1]) / Step + 1.
+  bool UseSafeRounding =
+      RoundToStep && !(IsStepConst && SRes == 1) &&
+      (!IsStepConst || !NoNeedToConvert ||
+       (LRes.isNegative() && !IsUpperConst));
 
   ExprResult Diff;
 

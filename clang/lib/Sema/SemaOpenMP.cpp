@@ -9630,6 +9630,24 @@ calculateNumIters(Sema &SemaRef, Scope *S, SourceLocation DefaultLoc,
     NoNeedToConvert = URes.trunc(BW).extend(BW + 1) == URes;
     NeedToReorganize = NoNeedToConvert;
   }
+  // Retain the existing expression when its numerator is known to fit. A
+  // unit step also needs no rounding (apart from an unrepresentable full-range
+  // count). Otherwise, add the first iteration after dividing, so rounding
+  // cannot overflow the numerator: (Upper - Lower [- 1]) / Step + 1.
+  bool UseSafeRounding = RoundToStep && !(IsStepConst && SRes == 1) &&
+                         (!IsStepConst || !NoNeedToConvert ||
+                          (LRes.isNegative() && !IsUpperConst));
+  ExprResult HasIterations;
+  if (UseSafeRounding) {
+    // Compare the original bounds before converting to unsigned: conversion
+    // can change their ordering when a signed bound is negative. An empty
+    // strict loop must not subtract one from a zero or wrapped difference.
+    HasIterations = SemaRef.BuildBinOp(
+        S, DefaultLoc, TestIsStrictOp ? BO_LT : BO_LE, Lower, Upper);
+    if (!HasIterations.isUsable())
+      return nullptr;
+  }
+
   // If the boundaries are not constant or (Lower - Step [+ 1]) is not constant
   // or less than zero (Upper - (Lower - Step [+ 1]) may overflow) - promote to
   // unsigned.
@@ -9678,9 +9696,9 @@ calculateNumIters(Sema &SemaRef, Scope *S, SourceLocation DefaultLoc,
     return Diff.get();
   }
 
-  // If need to reorganize, then calculate the form as Upper - (Lower - Step [+
-  // 1]).
-  if (NeedToReorganize) {
+  // If needed, reorganize as Upper - (Lower - Step [+ 1]). For safe rounding,
+  // subtract directly: Lower + 1 could itself overflow in an empty strict loop.
+  if (NeedToReorganize && !UseSafeRounding) {
     Diff = Lower;
 
     // (Lower - Step [+ 1]) may be negative. Compute it in at least Upper's
@@ -9749,7 +9767,7 @@ calculateNumIters(Sema &SemaRef, Scope *S, SourceLocation DefaultLoc,
     if (!Diff.isUsable())
       return nullptr;
 
-    if (RoundToStep) {
+    if (RoundToStep && !UseSafeRounding) {
       // Upper - Lower [- 1] + Step
       Diff =
           SemaRef.BuildBinOp(S, DefaultLoc, BO_Add, Diff.get(), NewStep.get());
@@ -9763,10 +9781,25 @@ calculateNumIters(Sema &SemaRef, Scope *S, SourceLocation DefaultLoc,
   if (!Diff.isUsable())
     return nullptr;
 
-  // (Upper - Lower [- 1] + Step) / Step or (Upper - Lower) / Step
+  // Compute the last iteration before adding one to get the iteration count.
+  // Adding Step to the numerator can overflow even when the count fits.
   Diff = SemaRef.BuildBinOp(S, DefaultLoc, BO_Div, Diff.get(), NewStep.get());
   if (!Diff.isUsable())
     return nullptr;
+
+  if (UseSafeRounding) {
+    Diff =
+        SemaRef.BuildBinOp(S, DefaultLoc, BO_Add, Diff.get(),
+                           SemaRef.ActOnIntegerConstant(DefaultLoc, 1).get());
+    if (!Diff.isUsable())
+      return nullptr;
+
+    Diff = SemaRef.ActOnConditionalOp(
+        DefaultLoc, DefaultLoc, HasIterations.get(), Diff.get(),
+        SemaRef.ActOnIntegerConstant(DefaultLoc, 0).get());
+    if (!Diff.isUsable())
+      return nullptr;
+  }
 
   return Diff.get();
 }

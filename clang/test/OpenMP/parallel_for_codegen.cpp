@@ -266,6 +266,7 @@ void range_for_collapsed() {
 // CHECK1-NEXT:    [[DOTOMP_IV:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[TMP:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca double, align 8
+// CHECK1-NEXT:    [[DOTDIFF:%.*]] = alloca double, align 8
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_2:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[I:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[DOTOMP_LB:%.*]] = alloca i64, align 8
@@ -273,7 +274,7 @@ void range_for_collapsed() {
 // CHECK1-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[A:%.*]] = alloca double, align 8
-// CHECK1-NEXT:    [[I4:%.*]] = alloca i64, align 8
+// CHECK1-NEXT:    [[I7:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // CHECK1-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
 // CHECK1-NEXT:    store i64 [[DOTCAPTURE_EXPR_]], ptr [[DOTCAPTURE_EXPR__ADDR]], align 8
@@ -282,84 +283,97 @@ void range_for_collapsed() {
 // CHECK1-NEXT:    store double [[ADD]], ptr [[DOTCAPTURE_EXPR_1]], align 8
 // CHECK1-NEXT:    [[TMP1:%.*]] = load double, ptr [[DOTCAPTURE_EXPR_1]], align 8
 // CHECK1-NEXT:    [[SUB:%.*]] = fsub double [[TMP1]], 1.000000e+00
-// CHECK1-NEXT:    [[DIV:%.*]] = fdiv double [[SUB]], 1.000000e+00
-// CHECK1-NEXT:    [[CONV:%.*]] = fptoui double [[DIV]] to i64
-// CHECK1-NEXT:    [[SUB3:%.*]] = sub i64 [[CONV]], 1
-// CHECK1-NEXT:    store i64 [[SUB3]], ptr [[DOTCAPTURE_EXPR_2]], align 8
-// CHECK1-NEXT:    store i64 1, ptr [[I]], align 8
-// CHECK1-NEXT:    [[TMP2:%.*]] = load double, ptr [[DOTCAPTURE_EXPR_1]], align 8
-// CHECK1-NEXT:    [[CMP:%.*]] = fcmp olt double 1.000000e+00, [[TMP2]]
-// CHECK1-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// CHECK1:       omp.precond.then:
-// CHECK1-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
-// CHECK1-NEXT:    [[TMP3:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
-// CHECK1-NEXT:    store i64 [[TMP3]], ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
-// CHECK1-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// CHECK1-NEXT:    [[TMP4:%.*]] = load i8, ptr [[DOTCAPTURE_EXPR__ADDR]], align 1
-// CHECK1-NEXT:    [[CONV5:%.*]] = sext i8 [[TMP4]] to i64
-// CHECK1-NEXT:    [[TMP5:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// CHECK1-NEXT:    [[TMP6:%.*]] = load i32, ptr [[TMP5]], align 4
-// CHECK1-NEXT:    call void @__kmpc_for_static_init_8u(ptr @[[GLOB1:[0-9]+]], i32 [[TMP6]], i32 33, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 [[CONV5]])
-// CHECK1-NEXT:    br label [[OMP_DISPATCH_COND:%.*]]
-// CHECK1:       omp.dispatch.cond:
-// CHECK1-NEXT:    [[TMP7:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    [[TMP8:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
-// CHECK1-NEXT:    [[CMP6:%.*]] = icmp ugt i64 [[TMP7]], [[TMP8]]
-// CHECK1-NEXT:    br i1 [[CMP6]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK1-NEXT:    store double [[SUB]], ptr [[DOTDIFF]], align 8
+// CHECK1-NEXT:    [[TMP2:%.*]] = load double, ptr [[DOTDIFF]], align 8
+// CHECK1-NEXT:    [[CMP:%.*]] = fcmp oeq double [[TMP2]], 0.000000e+00
+// CHECK1-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // CHECK1:       cond.true:
-// CHECK1-NEXT:    [[TMP9:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
 // CHECK1-NEXT:    br label [[COND_END:%.*]]
 // CHECK1:       cond.false:
-// CHECK1-NEXT:    [[TMP10:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[TMP3:%.*]] = load double, ptr [[DOTDIFF]], align 8
+// CHECK1-NEXT:    [[SUB3:%.*]] = fsub double [[TMP3]], 1.000000e+00
+// CHECK1-NEXT:    [[DIV:%.*]] = fdiv double [[SUB3]], 1.000000e+00
+// CHECK1-NEXT:    [[ADD4:%.*]] = fadd double [[DIV]], 1.000000e+00
 // CHECK1-NEXT:    br label [[COND_END]]
 // CHECK1:       cond.end:
-// CHECK1-NEXT:    [[COND:%.*]] = phi i64 [ [[TMP9]], [[COND_TRUE]] ], [ [[TMP10]], [[COND_FALSE]] ]
-// CHECK1-NEXT:    store i64 [[COND]], ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    [[TMP11:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// CHECK1-NEXT:    store i64 [[TMP11]], ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    [[ADD7:%.*]] = add i64 [[TMP13]], 1
-// CHECK1-NEXT:    [[CMP8:%.*]] = icmp ult i64 [[TMP12]], [[ADD7]]
-// CHECK1-NEXT:    br i1 [[CMP8]], label [[OMP_DISPATCH_BODY:%.*]], label [[OMP_DISPATCH_END:%.*]]
+// CHECK1-NEXT:    [[COND:%.*]] = phi double [ 0.000000e+00, [[COND_TRUE]] ], [ [[ADD4]], [[COND_FALSE]] ]
+// CHECK1-NEXT:    [[CONV:%.*]] = fptoui double [[COND]] to i64
+// CHECK1-NEXT:    [[SUB5:%.*]] = sub i64 [[CONV]], 1
+// CHECK1-NEXT:    store i64 [[SUB5]], ptr [[DOTCAPTURE_EXPR_2]], align 8
+// CHECK1-NEXT:    store i64 1, ptr [[I]], align 8
+// CHECK1-NEXT:    [[TMP4:%.*]] = load double, ptr [[DOTCAPTURE_EXPR_1]], align 8
+// CHECK1-NEXT:    [[CMP6:%.*]] = fcmp olt double 1.000000e+00, [[TMP4]]
+// CHECK1-NEXT:    br i1 [[CMP6]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// CHECK1:       omp.precond.then:
+// CHECK1-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
+// CHECK1-NEXT:    [[TMP5:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
+// CHECK1-NEXT:    store i64 [[TMP5]], ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
+// CHECK1-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// CHECK1-NEXT:    [[TMP6:%.*]] = load i8, ptr [[DOTCAPTURE_EXPR__ADDR]], align 1
+// CHECK1-NEXT:    [[CONV8:%.*]] = sext i8 [[TMP6]] to i64
+// CHECK1-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// CHECK1-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
+// CHECK1-NEXT:    call void @__kmpc_for_static_init_8u(ptr @[[GLOB1:[0-9]+]], i32 [[TMP8]], i32 33, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 [[CONV8]])
+// CHECK1-NEXT:    br label [[OMP_DISPATCH_COND:%.*]]
+// CHECK1:       omp.dispatch.cond:
+// CHECK1-NEXT:    [[TMP9:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[TMP10:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
+// CHECK1-NEXT:    [[CMP9:%.*]] = icmp ugt i64 [[TMP9]], [[TMP10]]
+// CHECK1-NEXT:    br i1 [[CMP9]], label [[COND_TRUE10:%.*]], label [[COND_FALSE11:%.*]]
+// CHECK1:       cond.true10:
+// CHECK1-NEXT:    [[TMP11:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
+// CHECK1-NEXT:    br label [[COND_END12:%.*]]
+// CHECK1:       cond.false11:
+// CHECK1-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    br label [[COND_END12]]
+// CHECK1:       cond.end12:
+// CHECK1-NEXT:    [[COND13:%.*]] = phi i64 [ [[TMP11]], [[COND_TRUE10]] ], [ [[TMP12]], [[COND_FALSE11]] ]
+// CHECK1-NEXT:    store i64 [[COND13]], ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
+// CHECK1-NEXT:    store i64 [[TMP13]], ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[ADD14:%.*]] = add i64 [[TMP15]], 1
+// CHECK1-NEXT:    [[CMP15:%.*]] = icmp ult i64 [[TMP14]], [[ADD14]]
+// CHECK1-NEXT:    br i1 [[CMP15]], label [[OMP_DISPATCH_BODY:%.*]], label [[OMP_DISPATCH_END:%.*]]
 // CHECK1:       omp.dispatch.body:
 // CHECK1-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // CHECK1:       omp.inner.for.cond:
-// CHECK1-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    [[ADD9:%.*]] = add i64 [[TMP15]], 1
-// CHECK1-NEXT:    [[CMP10:%.*]] = icmp ult i64 [[TMP14]], [[ADD9]]
-// CHECK1-NEXT:    br i1 [[CMP10]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// CHECK1:       omp.inner.for.body:
 // CHECK1-NEXT:    [[TMP16:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[MUL:%.*]] = mul i64 [[TMP16]], 1
-// CHECK1-NEXT:    [[ADD11:%.*]] = add i64 1, [[MUL]]
-// CHECK1-NEXT:    store i64 [[ADD11]], ptr [[I4]], align 8
+// CHECK1-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[ADD16:%.*]] = add i64 [[TMP17]], 1
+// CHECK1-NEXT:    [[CMP17:%.*]] = icmp ult i64 [[TMP16]], [[ADD16]]
+// CHECK1-NEXT:    br i1 [[CMP17]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// CHECK1:       omp.inner.for.body:
+// CHECK1-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[MUL:%.*]] = mul i64 [[TMP18]], 1
+// CHECK1-NEXT:    [[ADD18:%.*]] = add i64 1, [[MUL]]
+// CHECK1-NEXT:    store i64 [[ADD18]], ptr [[I7]], align 8
 // CHECK1-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // CHECK1:       omp.body.continue:
 // CHECK1-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // CHECK1:       omp.inner.for.inc:
-// CHECK1-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[ADD12:%.*]] = add i64 [[TMP17]], 1
-// CHECK1-NEXT:    store i64 [[ADD12]], ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[ADD19:%.*]] = add i64 [[TMP19]], 1
+// CHECK1-NEXT:    store i64 [[ADD19]], ptr [[DOTOMP_IV]], align 8
 // CHECK1-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // CHECK1:       omp.inner.for.end:
 // CHECK1-NEXT:    br label [[OMP_DISPATCH_INC:%.*]]
 // CHECK1:       omp.dispatch.inc:
-// CHECK1-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// CHECK1-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTOMP_STRIDE]], align 8
-// CHECK1-NEXT:    [[ADD13:%.*]] = add i64 [[TMP18]], [[TMP19]]
-// CHECK1-NEXT:    store i64 [[ADD13]], ptr [[DOTOMP_LB]], align 8
-// CHECK1-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
 // CHECK1-NEXT:    [[TMP21:%.*]] = load i64, ptr [[DOTOMP_STRIDE]], align 8
-// CHECK1-NEXT:    [[ADD14:%.*]] = add i64 [[TMP20]], [[TMP21]]
-// CHECK1-NEXT:    store i64 [[ADD14]], ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[ADD20:%.*]] = add i64 [[TMP20]], [[TMP21]]
+// CHECK1-NEXT:    store i64 [[ADD20]], ptr [[DOTOMP_LB]], align 8
+// CHECK1-NEXT:    [[TMP22:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[TMP23:%.*]] = load i64, ptr [[DOTOMP_STRIDE]], align 8
+// CHECK1-NEXT:    [[ADD21:%.*]] = add i64 [[TMP22]], [[TMP23]]
+// CHECK1-NEXT:    store i64 [[ADD21]], ptr [[DOTOMP_UB]], align 8
 // CHECK1-NEXT:    br label [[OMP_DISPATCH_COND]]
 // CHECK1:       omp.dispatch.end:
-// CHECK1-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// CHECK1-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
-// CHECK1-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// CHECK1-NEXT:    [[TMP24:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// CHECK1-NEXT:    [[TMP25:%.*]] = load i32, ptr [[TMP24]], align 4
+// CHECK1-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP25]])
 // CHECK1-NEXT:    br label [[OMP_PRECOND_END]]
 // CHECK1:       omp.precond.end:
 // CHECK1-NEXT:    ret void
@@ -975,9 +989,9 @@ void range_for_collapsed() {
 // CHECK1-NEXT:    [[TMP6:%.*]] = load i8, ptr [[DOTCAPTURE_EXPR_]], align 1
 // CHECK1-NEXT:    [[CONV3:%.*]] = sext i8 [[TMP6]] to i32
 // CHECK1-NEXT:    [[SUB:%.*]] = sub i32 57, [[CONV3]]
-// CHECK1-NEXT:    [[ADD:%.*]] = add i32 [[SUB]], 1
-// CHECK1-NEXT:    [[DIV:%.*]] = udiv i32 [[ADD]], 1
-// CHECK1-NEXT:    [[CONV4:%.*]] = zext i32 [[DIV]] to i64
+// CHECK1-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
+// CHECK1-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
+// CHECK1-NEXT:    [[CONV4:%.*]] = zext i32 [[ADD]] to i64
 // CHECK1-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV4]], 11
 // CHECK1-NEXT:    [[SUB5:%.*]] = sub nsw i64 [[MUL]], 1
 // CHECK1-NEXT:    store i64 [[SUB5]], ptr [[DOTCAPTURE_EXPR_2]], align 8
@@ -1382,6 +1396,7 @@ void range_for_collapsed() {
 // CHECK2-NEXT:    [[DOTOMP_IV:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[TMP:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca double, align 8
+// CHECK2-NEXT:    [[DOTDIFF:%.*]] = alloca double, align 8
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_2:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[I:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[DOTOMP_LB:%.*]] = alloca i64, align 8
@@ -1389,7 +1404,7 @@ void range_for_collapsed() {
 // CHECK2-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[A:%.*]] = alloca double, align 8
-// CHECK2-NEXT:    [[I4:%.*]] = alloca i64, align 8
+// CHECK2-NEXT:    [[I7:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // CHECK2-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
 // CHECK2-NEXT:    store i64 [[DOTCAPTURE_EXPR_]], ptr [[DOTCAPTURE_EXPR__ADDR]], align 8
@@ -1398,84 +1413,97 @@ void range_for_collapsed() {
 // CHECK2-NEXT:    store double [[ADD]], ptr [[DOTCAPTURE_EXPR_1]], align 8
 // CHECK2-NEXT:    [[TMP1:%.*]] = load double, ptr [[DOTCAPTURE_EXPR_1]], align 8
 // CHECK2-NEXT:    [[SUB:%.*]] = fsub double [[TMP1]], 1.000000e+00
-// CHECK2-NEXT:    [[DIV:%.*]] = fdiv double [[SUB]], 1.000000e+00
-// CHECK2-NEXT:    [[CONV:%.*]] = fptoui double [[DIV]] to i64
-// CHECK2-NEXT:    [[SUB3:%.*]] = sub i64 [[CONV]], 1
-// CHECK2-NEXT:    store i64 [[SUB3]], ptr [[DOTCAPTURE_EXPR_2]], align 8
-// CHECK2-NEXT:    store i64 1, ptr [[I]], align 8
-// CHECK2-NEXT:    [[TMP2:%.*]] = load double, ptr [[DOTCAPTURE_EXPR_1]], align 8
-// CHECK2-NEXT:    [[CMP:%.*]] = fcmp olt double 1.000000e+00, [[TMP2]]
-// CHECK2-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// CHECK2:       omp.precond.then:
-// CHECK2-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
-// CHECK2-NEXT:    [[TMP3:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
-// CHECK2-NEXT:    store i64 [[TMP3]], ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
-// CHECK2-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// CHECK2-NEXT:    [[TMP4:%.*]] = load i8, ptr [[DOTCAPTURE_EXPR__ADDR]], align 1
-// CHECK2-NEXT:    [[CONV5:%.*]] = sext i8 [[TMP4]] to i64
-// CHECK2-NEXT:    [[TMP5:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// CHECK2-NEXT:    [[TMP6:%.*]] = load i32, ptr [[TMP5]], align 4
-// CHECK2-NEXT:    call void @__kmpc_for_static_init_8u(ptr @[[GLOB1:[0-9]+]], i32 [[TMP6]], i32 33, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 [[CONV5]])
-// CHECK2-NEXT:    br label [[OMP_DISPATCH_COND:%.*]]
-// CHECK2:       omp.dispatch.cond:
-// CHECK2-NEXT:    [[TMP7:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    [[TMP8:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
-// CHECK2-NEXT:    [[CMP6:%.*]] = icmp ugt i64 [[TMP7]], [[TMP8]]
-// CHECK2-NEXT:    br i1 [[CMP6]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK2-NEXT:    store double [[SUB]], ptr [[DOTDIFF]], align 8
+// CHECK2-NEXT:    [[TMP2:%.*]] = load double, ptr [[DOTDIFF]], align 8
+// CHECK2-NEXT:    [[CMP:%.*]] = fcmp oeq double [[TMP2]], 0.000000e+00
+// CHECK2-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // CHECK2:       cond.true:
-// CHECK2-NEXT:    [[TMP9:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
 // CHECK2-NEXT:    br label [[COND_END:%.*]]
 // CHECK2:       cond.false:
-// CHECK2-NEXT:    [[TMP10:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[TMP3:%.*]] = load double, ptr [[DOTDIFF]], align 8
+// CHECK2-NEXT:    [[SUB3:%.*]] = fsub double [[TMP3]], 1.000000e+00
+// CHECK2-NEXT:    [[DIV:%.*]] = fdiv double [[SUB3]], 1.000000e+00
+// CHECK2-NEXT:    [[ADD4:%.*]] = fadd double [[DIV]], 1.000000e+00
 // CHECK2-NEXT:    br label [[COND_END]]
 // CHECK2:       cond.end:
-// CHECK2-NEXT:    [[COND:%.*]] = phi i64 [ [[TMP9]], [[COND_TRUE]] ], [ [[TMP10]], [[COND_FALSE]] ]
-// CHECK2-NEXT:    store i64 [[COND]], ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    [[TMP11:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// CHECK2-NEXT:    store i64 [[TMP11]], ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    [[ADD7:%.*]] = add i64 [[TMP13]], 1
-// CHECK2-NEXT:    [[CMP8:%.*]] = icmp ult i64 [[TMP12]], [[ADD7]]
-// CHECK2-NEXT:    br i1 [[CMP8]], label [[OMP_DISPATCH_BODY:%.*]], label [[OMP_DISPATCH_END:%.*]]
+// CHECK2-NEXT:    [[COND:%.*]] = phi double [ 0.000000e+00, [[COND_TRUE]] ], [ [[ADD4]], [[COND_FALSE]] ]
+// CHECK2-NEXT:    [[CONV:%.*]] = fptoui double [[COND]] to i64
+// CHECK2-NEXT:    [[SUB5:%.*]] = sub i64 [[CONV]], 1
+// CHECK2-NEXT:    store i64 [[SUB5]], ptr [[DOTCAPTURE_EXPR_2]], align 8
+// CHECK2-NEXT:    store i64 1, ptr [[I]], align 8
+// CHECK2-NEXT:    [[TMP4:%.*]] = load double, ptr [[DOTCAPTURE_EXPR_1]], align 8
+// CHECK2-NEXT:    [[CMP6:%.*]] = fcmp olt double 1.000000e+00, [[TMP4]]
+// CHECK2-NEXT:    br i1 [[CMP6]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// CHECK2:       omp.precond.then:
+// CHECK2-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
+// CHECK2-NEXT:    [[TMP5:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
+// CHECK2-NEXT:    store i64 [[TMP5]], ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
+// CHECK2-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// CHECK2-NEXT:    [[TMP6:%.*]] = load i8, ptr [[DOTCAPTURE_EXPR__ADDR]], align 1
+// CHECK2-NEXT:    [[CONV8:%.*]] = sext i8 [[TMP6]] to i64
+// CHECK2-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// CHECK2-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
+// CHECK2-NEXT:    call void @__kmpc_for_static_init_8u(ptr @[[GLOB1:[0-9]+]], i32 [[TMP8]], i32 33, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 [[CONV8]])
+// CHECK2-NEXT:    br label [[OMP_DISPATCH_COND:%.*]]
+// CHECK2:       omp.dispatch.cond:
+// CHECK2-NEXT:    [[TMP9:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[TMP10:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
+// CHECK2-NEXT:    [[CMP9:%.*]] = icmp ugt i64 [[TMP9]], [[TMP10]]
+// CHECK2-NEXT:    br i1 [[CMP9]], label [[COND_TRUE10:%.*]], label [[COND_FALSE11:%.*]]
+// CHECK2:       cond.true10:
+// CHECK2-NEXT:    [[TMP11:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
+// CHECK2-NEXT:    br label [[COND_END12:%.*]]
+// CHECK2:       cond.false11:
+// CHECK2-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    br label [[COND_END12]]
+// CHECK2:       cond.end12:
+// CHECK2-NEXT:    [[COND13:%.*]] = phi i64 [ [[TMP11]], [[COND_TRUE10]] ], [ [[TMP12]], [[COND_FALSE11]] ]
+// CHECK2-NEXT:    store i64 [[COND13]], ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
+// CHECK2-NEXT:    store i64 [[TMP13]], ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[ADD14:%.*]] = add i64 [[TMP15]], 1
+// CHECK2-NEXT:    [[CMP15:%.*]] = icmp ult i64 [[TMP14]], [[ADD14]]
+// CHECK2-NEXT:    br i1 [[CMP15]], label [[OMP_DISPATCH_BODY:%.*]], label [[OMP_DISPATCH_END:%.*]]
 // CHECK2:       omp.dispatch.body:
 // CHECK2-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // CHECK2:       omp.inner.for.cond:
-// CHECK2-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    [[ADD9:%.*]] = add i64 [[TMP15]], 1
-// CHECK2-NEXT:    [[CMP10:%.*]] = icmp ult i64 [[TMP14]], [[ADD9]]
-// CHECK2-NEXT:    br i1 [[CMP10]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// CHECK2:       omp.inner.for.body:
 // CHECK2-NEXT:    [[TMP16:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[MUL:%.*]] = mul i64 [[TMP16]], 1
-// CHECK2-NEXT:    [[ADD11:%.*]] = add i64 1, [[MUL]]
-// CHECK2-NEXT:    store i64 [[ADD11]], ptr [[I4]], align 8
+// CHECK2-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[ADD16:%.*]] = add i64 [[TMP17]], 1
+// CHECK2-NEXT:    [[CMP17:%.*]] = icmp ult i64 [[TMP16]], [[ADD16]]
+// CHECK2-NEXT:    br i1 [[CMP17]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// CHECK2:       omp.inner.for.body:
+// CHECK2-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[MUL:%.*]] = mul i64 [[TMP18]], 1
+// CHECK2-NEXT:    [[ADD18:%.*]] = add i64 1, [[MUL]]
+// CHECK2-NEXT:    store i64 [[ADD18]], ptr [[I7]], align 8
 // CHECK2-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // CHECK2:       omp.body.continue:
 // CHECK2-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // CHECK2:       omp.inner.for.inc:
-// CHECK2-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[ADD12:%.*]] = add i64 [[TMP17]], 1
-// CHECK2-NEXT:    store i64 [[ADD12]], ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[ADD19:%.*]] = add i64 [[TMP19]], 1
+// CHECK2-NEXT:    store i64 [[ADD19]], ptr [[DOTOMP_IV]], align 8
 // CHECK2-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // CHECK2:       omp.inner.for.end:
 // CHECK2-NEXT:    br label [[OMP_DISPATCH_INC:%.*]]
 // CHECK2:       omp.dispatch.inc:
-// CHECK2-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// CHECK2-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTOMP_STRIDE]], align 8
-// CHECK2-NEXT:    [[ADD13:%.*]] = add i64 [[TMP18]], [[TMP19]]
-// CHECK2-NEXT:    store i64 [[ADD13]], ptr [[DOTOMP_LB]], align 8
-// CHECK2-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
 // CHECK2-NEXT:    [[TMP21:%.*]] = load i64, ptr [[DOTOMP_STRIDE]], align 8
-// CHECK2-NEXT:    [[ADD14:%.*]] = add i64 [[TMP20]], [[TMP21]]
-// CHECK2-NEXT:    store i64 [[ADD14]], ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[ADD20:%.*]] = add i64 [[TMP20]], [[TMP21]]
+// CHECK2-NEXT:    store i64 [[ADD20]], ptr [[DOTOMP_LB]], align 8
+// CHECK2-NEXT:    [[TMP22:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[TMP23:%.*]] = load i64, ptr [[DOTOMP_STRIDE]], align 8
+// CHECK2-NEXT:    [[ADD21:%.*]] = add i64 [[TMP22]], [[TMP23]]
+// CHECK2-NEXT:    store i64 [[ADD21]], ptr [[DOTOMP_UB]], align 8
 // CHECK2-NEXT:    br label [[OMP_DISPATCH_COND]]
 // CHECK2:       omp.dispatch.end:
-// CHECK2-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// CHECK2-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
-// CHECK2-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// CHECK2-NEXT:    [[TMP24:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// CHECK2-NEXT:    [[TMP25:%.*]] = load i32, ptr [[TMP24]], align 4
+// CHECK2-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP25]])
 // CHECK2-NEXT:    br label [[OMP_PRECOND_END]]
 // CHECK2:       omp.precond.end:
 // CHECK2-NEXT:    ret void
@@ -2091,9 +2119,9 @@ void range_for_collapsed() {
 // CHECK2-NEXT:    [[TMP6:%.*]] = load i8, ptr [[DOTCAPTURE_EXPR_]], align 1
 // CHECK2-NEXT:    [[CONV3:%.*]] = sext i8 [[TMP6]] to i32
 // CHECK2-NEXT:    [[SUB:%.*]] = sub i32 57, [[CONV3]]
-// CHECK2-NEXT:    [[ADD:%.*]] = add i32 [[SUB]], 1
-// CHECK2-NEXT:    [[DIV:%.*]] = udiv i32 [[ADD]], 1
-// CHECK2-NEXT:    [[CONV4:%.*]] = zext i32 [[DIV]] to i64
+// CHECK2-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
+// CHECK2-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
+// CHECK2-NEXT:    [[CONV4:%.*]] = zext i32 [[ADD]] to i64
 // CHECK2-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV4]], 11
 // CHECK2-NEXT:    [[SUB5:%.*]] = sub nsw i64 [[MUL]], 1
 // CHECK2-NEXT:    store i64 [[SUB5]], ptr [[DOTCAPTURE_EXPR_2]], align 8
@@ -2498,6 +2526,7 @@ void range_for_collapsed() {
 // CHECK5-NEXT:    [[DOTOMP_IV:%.*]] = alloca i64, align 8
 // CHECK5-NEXT:    [[TMP:%.*]] = alloca i64, align 8
 // CHECK5-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca double, align 8
+// CHECK5-NEXT:    [[DOTDIFF:%.*]] = alloca double, align 8
 // CHECK5-NEXT:    [[DOTCAPTURE_EXPR_2:%.*]] = alloca i64, align 8
 // CHECK5-NEXT:    [[I:%.*]] = alloca i64, align 8
 // CHECK5-NEXT:    [[DOTOMP_LB:%.*]] = alloca i64, align 8
@@ -2505,7 +2534,7 @@ void range_for_collapsed() {
 // CHECK5-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i64, align 8
 // CHECK5-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
 // CHECK5-NEXT:    [[A:%.*]] = alloca double, align 8
-// CHECK5-NEXT:    [[I4:%.*]] = alloca i64, align 8
+// CHECK5-NEXT:    [[I7:%.*]] = alloca i64, align 8
 // CHECK5-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // CHECK5-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
 // CHECK5-NEXT:    store i64 [[DOTCAPTURE_EXPR_]], ptr [[DOTCAPTURE_EXPR__ADDR]], align 8
@@ -2514,84 +2543,97 @@ void range_for_collapsed() {
 // CHECK5-NEXT:    store double [[ADD]], ptr [[DOTCAPTURE_EXPR_1]], align 8, !dbg [[DBG13]]
 // CHECK5-NEXT:    [[TMP1:%.*]] = load double, ptr [[DOTCAPTURE_EXPR_1]], align 8, !dbg [[DBG13]]
 // CHECK5-NEXT:    [[SUB:%.*]] = fsub double [[TMP1]], 1.000000e+00, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[DIV:%.*]] = fdiv double [[SUB]], 1.000000e+00, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[CONV:%.*]] = fptoui double [[DIV]] to i64, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[SUB3:%.*]] = sub i64 [[CONV]], 1, !dbg [[DBG13]]
-// CHECK5-NEXT:    store i64 [[SUB3]], ptr [[DOTCAPTURE_EXPR_2]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    store i64 1, ptr [[I]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[TMP2:%.*]] = load double, ptr [[DOTCAPTURE_EXPR_1]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[CMP:%.*]] = fcmp olt double 1.000000e+00, [[TMP2]], !dbg [[DBG13]]
-// CHECK5-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]], !dbg [[DBG14:![0-9]+]]
-// CHECK5:       omp.precond.then:
-// CHECK5-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[TMP3:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    store i64 [[TMP3]], ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[TMP4:%.*]] = load i8, ptr [[DOTCAPTURE_EXPR__ADDR]], align 1, !dbg [[DBG14]]
-// CHECK5-NEXT:    [[CONV5:%.*]] = sext i8 [[TMP4]] to i64, !dbg [[DBG14]]
-// CHECK5-NEXT:    [[TMP5:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8, !dbg [[DBG14]]
-// CHECK5-NEXT:    [[TMP6:%.*]] = load i32, ptr [[TMP5]], align 4, !dbg [[DBG14]]
-// CHECK5-NEXT:    call void @__kmpc_for_static_init_8u(ptr @[[GLOB1:[0-9]+]], i32 [[TMP6]], i32 33, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 [[CONV5]]), !dbg [[DBG14]]
-// CHECK5-NEXT:    br label [[OMP_DISPATCH_COND:%.*]], !dbg [[DBG14]]
-// CHECK5:       omp.dispatch.cond:
-// CHECK5-NEXT:    [[TMP7:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[TMP8:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[CMP6:%.*]] = icmp ugt i64 [[TMP7]], [[TMP8]], !dbg [[DBG13]]
-// CHECK5-NEXT:    br i1 [[CMP6]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]], !dbg [[DBG13]]
+// CHECK5-NEXT:    store double [[SUB]], ptr [[DOTDIFF]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[TMP2:%.*]] = load double, ptr [[DOTDIFF]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[CMP:%.*]] = fcmp oeq double [[TMP2]], 0.000000e+00, !dbg [[DBG13]]
+// CHECK5-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]], !dbg [[DBG13]]
 // CHECK5:       cond.true:
-// CHECK5-NEXT:    [[TMP9:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8, !dbg [[DBG13]]
 // CHECK5-NEXT:    br label [[COND_END:%.*]], !dbg [[DBG13]]
 // CHECK5:       cond.false:
-// CHECK5-NEXT:    [[TMP10:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[TMP3:%.*]] = load double, ptr [[DOTDIFF]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[SUB3:%.*]] = fsub double [[TMP3]], 1.000000e+00, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[DIV:%.*]] = fdiv double [[SUB3]], 1.000000e+00, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[ADD4:%.*]] = fadd double [[DIV]], 1.000000e+00, !dbg [[DBG13]]
 // CHECK5-NEXT:    br label [[COND_END]], !dbg [[DBG13]]
 // CHECK5:       cond.end:
-// CHECK5-NEXT:    [[COND:%.*]] = phi i64 [ [[TMP9]], [[COND_TRUE]] ], [ [[TMP10]], [[COND_FALSE]] ], !dbg [[DBG13]]
-// CHECK5-NEXT:    store i64 [[COND]], ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[TMP11:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    store i64 [[TMP11]], ptr [[DOTOMP_IV]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[ADD7:%.*]] = add i64 [[TMP13]], 1, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[CMP8:%.*]] = icmp ult i64 [[TMP12]], [[ADD7]], !dbg [[DBG13]]
-// CHECK5-NEXT:    br i1 [[CMP8]], label [[OMP_DISPATCH_BODY:%.*]], label [[OMP_DISPATCH_END:%.*]], !dbg [[DBG14]]
+// CHECK5-NEXT:    [[COND:%.*]] = phi double [ 0.000000e+00, [[COND_TRUE]] ], [ [[ADD4]], [[COND_FALSE]] ], !dbg [[DBG13]]
+// CHECK5-NEXT:    [[CONV:%.*]] = fptoui double [[COND]] to i64, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[SUB5:%.*]] = sub i64 [[CONV]], 1, !dbg [[DBG13]]
+// CHECK5-NEXT:    store i64 [[SUB5]], ptr [[DOTCAPTURE_EXPR_2]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    store i64 1, ptr [[I]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[TMP4:%.*]] = load double, ptr [[DOTCAPTURE_EXPR_1]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[CMP6:%.*]] = fcmp olt double 1.000000e+00, [[TMP4]], !dbg [[DBG13]]
+// CHECK5-NEXT:    br i1 [[CMP6]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]], !dbg [[DBG14:![0-9]+]]
+// CHECK5:       omp.precond.then:
+// CHECK5-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[TMP5:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    store i64 [[TMP5]], ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[TMP6:%.*]] = load i8, ptr [[DOTCAPTURE_EXPR__ADDR]], align 1, !dbg [[DBG14]]
+// CHECK5-NEXT:    [[CONV8:%.*]] = sext i8 [[TMP6]] to i64, !dbg [[DBG14]]
+// CHECK5-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8, !dbg [[DBG14]]
+// CHECK5-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4, !dbg [[DBG14]]
+// CHECK5-NEXT:    call void @__kmpc_for_static_init_8u(ptr @[[GLOB1:[0-9]+]], i32 [[TMP8]], i32 33, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 [[CONV8]]), !dbg [[DBG14]]
+// CHECK5-NEXT:    br label [[OMP_DISPATCH_COND:%.*]], !dbg [[DBG14]]
+// CHECK5:       omp.dispatch.cond:
+// CHECK5-NEXT:    [[TMP9:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[TMP10:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[CMP9:%.*]] = icmp ugt i64 [[TMP9]], [[TMP10]], !dbg [[DBG13]]
+// CHECK5-NEXT:    br i1 [[CMP9]], label [[COND_TRUE10:%.*]], label [[COND_FALSE11:%.*]], !dbg [[DBG13]]
+// CHECK5:       cond.true10:
+// CHECK5-NEXT:    [[TMP11:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    br label [[COND_END12:%.*]], !dbg [[DBG13]]
+// CHECK5:       cond.false11:
+// CHECK5-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    br label [[COND_END12]], !dbg [[DBG13]]
+// CHECK5:       cond.end12:
+// CHECK5-NEXT:    [[COND13:%.*]] = phi i64 [ [[TMP11]], [[COND_TRUE10]] ], [ [[TMP12]], [[COND_FALSE11]] ], !dbg [[DBG13]]
+// CHECK5-NEXT:    store i64 [[COND13]], ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    store i64 [[TMP13]], ptr [[DOTOMP_IV]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[ADD14:%.*]] = add i64 [[TMP15]], 1, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[CMP15:%.*]] = icmp ult i64 [[TMP14]], [[ADD14]], !dbg [[DBG13]]
+// CHECK5-NEXT:    br i1 [[CMP15]], label [[OMP_DISPATCH_BODY:%.*]], label [[OMP_DISPATCH_END:%.*]], !dbg [[DBG14]]
 // CHECK5:       omp.dispatch.body:
 // CHECK5-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]], !dbg [[DBG14]]
 // CHECK5:       omp.inner.for.cond:
-// CHECK5-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[ADD9:%.*]] = add i64 [[TMP15]], 1, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[CMP10:%.*]] = icmp ult i64 [[TMP14]], [[ADD9]], !dbg [[DBG13]]
-// CHECK5-NEXT:    br i1 [[CMP10]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]], !dbg [[DBG14]]
-// CHECK5:       omp.inner.for.body:
 // CHECK5-NEXT:    [[TMP16:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[MUL:%.*]] = mul i64 [[TMP16]], 1, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[ADD11:%.*]] = add i64 1, [[MUL]], !dbg [[DBG13]]
-// CHECK5-NEXT:    store i64 [[ADD11]], ptr [[I4]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[ADD16:%.*]] = add i64 [[TMP17]], 1, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[CMP17:%.*]] = icmp ult i64 [[TMP16]], [[ADD16]], !dbg [[DBG13]]
+// CHECK5-NEXT:    br i1 [[CMP17]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]], !dbg [[DBG14]]
+// CHECK5:       omp.inner.for.body:
+// CHECK5-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[MUL:%.*]] = mul i64 [[TMP18]], 1, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[ADD18:%.*]] = add i64 1, [[MUL]], !dbg [[DBG13]]
+// CHECK5-NEXT:    store i64 [[ADD18]], ptr [[I7]], align 8, !dbg [[DBG13]]
 // CHECK5-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]], !dbg [[DBG15:![0-9]+]]
 // CHECK5:       omp.body.continue:
 // CHECK5-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]], !dbg [[DBG14]]
 // CHECK5:       omp.inner.for.inc:
-// CHECK5-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[ADD12:%.*]] = add i64 [[TMP17]], 1, !dbg [[DBG13]]
-// CHECK5-NEXT:    store i64 [[ADD12]], ptr [[DOTOMP_IV]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[ADD19:%.*]] = add i64 [[TMP19]], 1, !dbg [[DBG13]]
+// CHECK5-NEXT:    store i64 [[ADD19]], ptr [[DOTOMP_IV]], align 8, !dbg [[DBG13]]
 // CHECK5-NEXT:    br label [[OMP_INNER_FOR_COND]], !dbg [[DBG14]], !llvm.loop [[LOOP16:![0-9]+]]
 // CHECK5:       omp.inner.for.end:
 // CHECK5-NEXT:    br label [[OMP_DISPATCH_INC:%.*]], !dbg [[DBG14]]
 // CHECK5:       omp.dispatch.inc:
-// CHECK5-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTOMP_STRIDE]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[ADD13:%.*]] = add i64 [[TMP18]], [[TMP19]], !dbg [[DBG13]]
-// CHECK5-NEXT:    store i64 [[ADD13]], ptr [[DOTOMP_LB]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8, !dbg [[DBG13]]
 // CHECK5-NEXT:    [[TMP21:%.*]] = load i64, ptr [[DOTOMP_STRIDE]], align 8, !dbg [[DBG13]]
-// CHECK5-NEXT:    [[ADD14:%.*]] = add i64 [[TMP20]], [[TMP21]], !dbg [[DBG13]]
-// CHECK5-NEXT:    store i64 [[ADD14]], ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[ADD20:%.*]] = add i64 [[TMP20]], [[TMP21]], !dbg [[DBG13]]
+// CHECK5-NEXT:    store i64 [[ADD20]], ptr [[DOTOMP_LB]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[TMP22:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[TMP23:%.*]] = load i64, ptr [[DOTOMP_STRIDE]], align 8, !dbg [[DBG13]]
+// CHECK5-NEXT:    [[ADD21:%.*]] = add i64 [[TMP22]], [[TMP23]], !dbg [[DBG13]]
+// CHECK5-NEXT:    store i64 [[ADD21]], ptr [[DOTOMP_UB]], align 8, !dbg [[DBG13]]
 // CHECK5-NEXT:    br label [[OMP_DISPATCH_COND]], !dbg [[DBG14]], !llvm.loop [[LOOP17:![0-9]+]]
 // CHECK5:       omp.dispatch.end:
-// CHECK5-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8, !dbg [[DBG14]]
-// CHECK5-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4, !dbg [[DBG14]]
-// CHECK5-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB3:[0-9]+]], i32 [[TMP23]]), !dbg [[DBG14]]
+// CHECK5-NEXT:    [[TMP24:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8, !dbg [[DBG14]]
+// CHECK5-NEXT:    [[TMP25:%.*]] = load i32, ptr [[TMP24]], align 4, !dbg [[DBG14]]
+// CHECK5-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB3:[0-9]+]], i32 [[TMP25]]), !dbg [[DBG14]]
 // CHECK5-NEXT:    br label [[OMP_PRECOND_END]], !dbg [[DBG14]]
 // CHECK5:       omp.precond.end:
 // CHECK5-NEXT:    ret void, !dbg [[DBG15]]
@@ -3207,9 +3249,9 @@ void range_for_collapsed() {
 // CHECK5-NEXT:    [[TMP6:%.*]] = load i8, ptr [[DOTCAPTURE_EXPR_]], align 1, !dbg [[DBG81]]
 // CHECK5-NEXT:    [[CONV3:%.*]] = sext i8 [[TMP6]] to i32, !dbg [[DBG81]]
 // CHECK5-NEXT:    [[SUB:%.*]] = sub i32 57, [[CONV3]], !dbg [[DBG81]]
-// CHECK5-NEXT:    [[ADD:%.*]] = add i32 [[SUB]], 1, !dbg [[DBG81]]
-// CHECK5-NEXT:    [[DIV:%.*]] = udiv i32 [[ADD]], 1, !dbg [[DBG81]]
-// CHECK5-NEXT:    [[CONV4:%.*]] = zext i32 [[DIV]] to i64, !dbg [[DBG81]]
+// CHECK5-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1, !dbg [[DBG81]]
+// CHECK5-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1, !dbg [[DBG81]]
+// CHECK5-NEXT:    [[CONV4:%.*]] = zext i32 [[ADD]] to i64, !dbg [[DBG81]]
 // CHECK5-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV4]], 11, !dbg [[DBG82:![0-9]+]]
 // CHECK5-NEXT:    [[SUB5:%.*]] = sub nsw i64 [[MUL]], 1, !dbg [[DBG82]]
 // CHECK5-NEXT:    store i64 [[SUB5]], ptr [[DOTCAPTURE_EXPR_2]], align 8, !dbg [[DBG81]]
@@ -3614,6 +3656,7 @@ void range_for_collapsed() {
 // CHECK6-NEXT:    [[DOTOMP_IV:%.*]] = alloca i64, align 8
 // CHECK6-NEXT:    [[TMP:%.*]] = alloca i64, align 8
 // CHECK6-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca double, align 8
+// CHECK6-NEXT:    [[DOTDIFF:%.*]] = alloca double, align 8
 // CHECK6-NEXT:    [[DOTCAPTURE_EXPR_2:%.*]] = alloca i64, align 8
 // CHECK6-NEXT:    [[I:%.*]] = alloca i64, align 8
 // CHECK6-NEXT:    [[DOTOMP_LB:%.*]] = alloca i64, align 8
@@ -3621,7 +3664,7 @@ void range_for_collapsed() {
 // CHECK6-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i64, align 8
 // CHECK6-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
 // CHECK6-NEXT:    [[A:%.*]] = alloca double, align 8
-// CHECK6-NEXT:    [[I4:%.*]] = alloca i64, align 8
+// CHECK6-NEXT:    [[I7:%.*]] = alloca i64, align 8
 // CHECK6-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // CHECK6-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
 // CHECK6-NEXT:    store i64 [[DOTCAPTURE_EXPR_]], ptr [[DOTCAPTURE_EXPR__ADDR]], align 8
@@ -3630,84 +3673,97 @@ void range_for_collapsed() {
 // CHECK6-NEXT:    store double [[ADD]], ptr [[DOTCAPTURE_EXPR_1]], align 8
 // CHECK6-NEXT:    [[TMP1:%.*]] = load double, ptr [[DOTCAPTURE_EXPR_1]], align 8
 // CHECK6-NEXT:    [[SUB:%.*]] = fsub double [[TMP1]], 1.000000e+00
-// CHECK6-NEXT:    [[DIV:%.*]] = fdiv double [[SUB]], 1.000000e+00
-// CHECK6-NEXT:    [[CONV:%.*]] = fptoui double [[DIV]] to i64
-// CHECK6-NEXT:    [[SUB3:%.*]] = sub i64 [[CONV]], 1
-// CHECK6-NEXT:    store i64 [[SUB3]], ptr [[DOTCAPTURE_EXPR_2]], align 8
-// CHECK6-NEXT:    store i64 1, ptr [[I]], align 8
-// CHECK6-NEXT:    [[TMP2:%.*]] = load double, ptr [[DOTCAPTURE_EXPR_1]], align 8
-// CHECK6-NEXT:    [[CMP:%.*]] = fcmp olt double 1.000000e+00, [[TMP2]]
-// CHECK6-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// CHECK6:       omp.precond.then:
-// CHECK6-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
-// CHECK6-NEXT:    [[TMP3:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
-// CHECK6-NEXT:    store i64 [[TMP3]], ptr [[DOTOMP_UB]], align 8
-// CHECK6-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
-// CHECK6-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// CHECK6-NEXT:    [[TMP4:%.*]] = load i8, ptr [[DOTCAPTURE_EXPR__ADDR]], align 1
-// CHECK6-NEXT:    [[CONV5:%.*]] = sext i8 [[TMP4]] to i64
-// CHECK6-NEXT:    [[TMP5:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// CHECK6-NEXT:    [[TMP6:%.*]] = load i32, ptr [[TMP5]], align 4
-// CHECK6-NEXT:    call void @__kmpc_for_static_init_8u(ptr @[[GLOB1:[0-9]+]], i32 [[TMP6]], i32 33, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 [[CONV5]])
-// CHECK6-NEXT:    br label [[OMP_DISPATCH_COND:%.*]]
-// CHECK6:       omp.dispatch.cond:
-// CHECK6-NEXT:    [[TMP7:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK6-NEXT:    [[TMP8:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
-// CHECK6-NEXT:    [[CMP6:%.*]] = icmp ugt i64 [[TMP7]], [[TMP8]]
-// CHECK6-NEXT:    br i1 [[CMP6]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK6-NEXT:    store double [[SUB]], ptr [[DOTDIFF]], align 8
+// CHECK6-NEXT:    [[TMP2:%.*]] = load double, ptr [[DOTDIFF]], align 8
+// CHECK6-NEXT:    [[CMP:%.*]] = fcmp oeq double [[TMP2]], 0.000000e+00
+// CHECK6-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // CHECK6:       cond.true:
-// CHECK6-NEXT:    [[TMP9:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
 // CHECK6-NEXT:    br label [[COND_END:%.*]]
 // CHECK6:       cond.false:
-// CHECK6-NEXT:    [[TMP10:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK6-NEXT:    [[TMP3:%.*]] = load double, ptr [[DOTDIFF]], align 8
+// CHECK6-NEXT:    [[SUB3:%.*]] = fsub double [[TMP3]], 1.000000e+00
+// CHECK6-NEXT:    [[DIV:%.*]] = fdiv double [[SUB3]], 1.000000e+00
+// CHECK6-NEXT:    [[ADD4:%.*]] = fadd double [[DIV]], 1.000000e+00
 // CHECK6-NEXT:    br label [[COND_END]]
 // CHECK6:       cond.end:
-// CHECK6-NEXT:    [[COND:%.*]] = phi i64 [ [[TMP9]], [[COND_TRUE]] ], [ [[TMP10]], [[COND_FALSE]] ]
-// CHECK6-NEXT:    store i64 [[COND]], ptr [[DOTOMP_UB]], align 8
-// CHECK6-NEXT:    [[TMP11:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// CHECK6-NEXT:    store i64 [[TMP11]], ptr [[DOTOMP_IV]], align 8
-// CHECK6-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK6-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK6-NEXT:    [[ADD7:%.*]] = add i64 [[TMP13]], 1
-// CHECK6-NEXT:    [[CMP8:%.*]] = icmp ult i64 [[TMP12]], [[ADD7]]
-// CHECK6-NEXT:    br i1 [[CMP8]], label [[OMP_DISPATCH_BODY:%.*]], label [[OMP_DISPATCH_END:%.*]]
+// CHECK6-NEXT:    [[COND:%.*]] = phi double [ 0.000000e+00, [[COND_TRUE]] ], [ [[ADD4]], [[COND_FALSE]] ]
+// CHECK6-NEXT:    [[CONV:%.*]] = fptoui double [[COND]] to i64
+// CHECK6-NEXT:    [[SUB5:%.*]] = sub i64 [[CONV]], 1
+// CHECK6-NEXT:    store i64 [[SUB5]], ptr [[DOTCAPTURE_EXPR_2]], align 8
+// CHECK6-NEXT:    store i64 1, ptr [[I]], align 8
+// CHECK6-NEXT:    [[TMP4:%.*]] = load double, ptr [[DOTCAPTURE_EXPR_1]], align 8
+// CHECK6-NEXT:    [[CMP6:%.*]] = fcmp olt double 1.000000e+00, [[TMP4]]
+// CHECK6-NEXT:    br i1 [[CMP6]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// CHECK6:       omp.precond.then:
+// CHECK6-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
+// CHECK6-NEXT:    [[TMP5:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
+// CHECK6-NEXT:    store i64 [[TMP5]], ptr [[DOTOMP_UB]], align 8
+// CHECK6-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
+// CHECK6-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// CHECK6-NEXT:    [[TMP6:%.*]] = load i8, ptr [[DOTCAPTURE_EXPR__ADDR]], align 1
+// CHECK6-NEXT:    [[CONV8:%.*]] = sext i8 [[TMP6]] to i64
+// CHECK6-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// CHECK6-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
+// CHECK6-NEXT:    call void @__kmpc_for_static_init_8u(ptr @[[GLOB1:[0-9]+]], i32 [[TMP8]], i32 33, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 [[CONV8]])
+// CHECK6-NEXT:    br label [[OMP_DISPATCH_COND:%.*]]
+// CHECK6:       omp.dispatch.cond:
+// CHECK6-NEXT:    [[TMP9:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK6-NEXT:    [[TMP10:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
+// CHECK6-NEXT:    [[CMP9:%.*]] = icmp ugt i64 [[TMP9]], [[TMP10]]
+// CHECK6-NEXT:    br i1 [[CMP9]], label [[COND_TRUE10:%.*]], label [[COND_FALSE11:%.*]]
+// CHECK6:       cond.true10:
+// CHECK6-NEXT:    [[TMP11:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_2]], align 8
+// CHECK6-NEXT:    br label [[COND_END12:%.*]]
+// CHECK6:       cond.false11:
+// CHECK6-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK6-NEXT:    br label [[COND_END12]]
+// CHECK6:       cond.end12:
+// CHECK6-NEXT:    [[COND13:%.*]] = phi i64 [ [[TMP11]], [[COND_TRUE10]] ], [ [[TMP12]], [[COND_FALSE11]] ]
+// CHECK6-NEXT:    store i64 [[COND13]], ptr [[DOTOMP_UB]], align 8
+// CHECK6-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
+// CHECK6-NEXT:    store i64 [[TMP13]], ptr [[DOTOMP_IV]], align 8
+// CHECK6-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK6-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK6-NEXT:    [[ADD14:%.*]] = add i64 [[TMP15]], 1
+// CHECK6-NEXT:    [[CMP15:%.*]] = icmp ult i64 [[TMP14]], [[ADD14]]
+// CHECK6-NEXT:    br i1 [[CMP15]], label [[OMP_DISPATCH_BODY:%.*]], label [[OMP_DISPATCH_END:%.*]]
 // CHECK6:       omp.dispatch.body:
 // CHECK6-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // CHECK6:       omp.inner.for.cond:
-// CHECK6-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK6-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK6-NEXT:    [[ADD9:%.*]] = add i64 [[TMP15]], 1
-// CHECK6-NEXT:    [[CMP10:%.*]] = icmp ult i64 [[TMP14]], [[ADD9]]
-// CHECK6-NEXT:    br i1 [[CMP10]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// CHECK6:       omp.inner.for.body:
 // CHECK6-NEXT:    [[TMP16:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK6-NEXT:    [[MUL:%.*]] = mul i64 [[TMP16]], 1
-// CHECK6-NEXT:    [[ADD11:%.*]] = add i64 1, [[MUL]]
-// CHECK6-NEXT:    store i64 [[ADD11]], ptr [[I4]], align 8
+// CHECK6-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK6-NEXT:    [[ADD16:%.*]] = add i64 [[TMP17]], 1
+// CHECK6-NEXT:    [[CMP17:%.*]] = icmp ult i64 [[TMP16]], [[ADD16]]
+// CHECK6-NEXT:    br i1 [[CMP17]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// CHECK6:       omp.inner.for.body:
+// CHECK6-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK6-NEXT:    [[MUL:%.*]] = mul i64 [[TMP18]], 1
+// CHECK6-NEXT:    [[ADD18:%.*]] = add i64 1, [[MUL]]
+// CHECK6-NEXT:    store i64 [[ADD18]], ptr [[I7]], align 8
 // CHECK6-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // CHECK6:       omp.body.continue:
 // CHECK6-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // CHECK6:       omp.inner.for.inc:
-// CHECK6-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK6-NEXT:    [[ADD12:%.*]] = add i64 [[TMP17]], 1
-// CHECK6-NEXT:    store i64 [[ADD12]], ptr [[DOTOMP_IV]], align 8
+// CHECK6-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK6-NEXT:    [[ADD19:%.*]] = add i64 [[TMP19]], 1
+// CHECK6-NEXT:    store i64 [[ADD19]], ptr [[DOTOMP_IV]], align 8
 // CHECK6-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // CHECK6:       omp.inner.for.end:
 // CHECK6-NEXT:    br label [[OMP_DISPATCH_INC:%.*]]
 // CHECK6:       omp.dispatch.inc:
-// CHECK6-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// CHECK6-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTOMP_STRIDE]], align 8
-// CHECK6-NEXT:    [[ADD13:%.*]] = add i64 [[TMP18]], [[TMP19]]
-// CHECK6-NEXT:    store i64 [[ADD13]], ptr [[DOTOMP_LB]], align 8
-// CHECK6-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK6-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
 // CHECK6-NEXT:    [[TMP21:%.*]] = load i64, ptr [[DOTOMP_STRIDE]], align 8
-// CHECK6-NEXT:    [[ADD14:%.*]] = add i64 [[TMP20]], [[TMP21]]
-// CHECK6-NEXT:    store i64 [[ADD14]], ptr [[DOTOMP_UB]], align 8
+// CHECK6-NEXT:    [[ADD20:%.*]] = add i64 [[TMP20]], [[TMP21]]
+// CHECK6-NEXT:    store i64 [[ADD20]], ptr [[DOTOMP_LB]], align 8
+// CHECK6-NEXT:    [[TMP22:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK6-NEXT:    [[TMP23:%.*]] = load i64, ptr [[DOTOMP_STRIDE]], align 8
+// CHECK6-NEXT:    [[ADD21:%.*]] = add i64 [[TMP22]], [[TMP23]]
+// CHECK6-NEXT:    store i64 [[ADD21]], ptr [[DOTOMP_UB]], align 8
 // CHECK6-NEXT:    br label [[OMP_DISPATCH_COND]]
 // CHECK6:       omp.dispatch.end:
-// CHECK6-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// CHECK6-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
-// CHECK6-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// CHECK6-NEXT:    [[TMP24:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// CHECK6-NEXT:    [[TMP25:%.*]] = load i32, ptr [[TMP24]], align 4
+// CHECK6-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP25]])
 // CHECK6-NEXT:    br label [[OMP_PRECOND_END]]
 // CHECK6:       omp.precond.end:
 // CHECK6-NEXT:    ret void
@@ -4323,9 +4379,9 @@ void range_for_collapsed() {
 // CHECK6-NEXT:    [[TMP6:%.*]] = load i8, ptr [[DOTCAPTURE_EXPR_]], align 1
 // CHECK6-NEXT:    [[CONV3:%.*]] = sext i8 [[TMP6]] to i32
 // CHECK6-NEXT:    [[SUB:%.*]] = sub i32 57, [[CONV3]]
-// CHECK6-NEXT:    [[ADD:%.*]] = add i32 [[SUB]], 1
-// CHECK6-NEXT:    [[DIV:%.*]] = udiv i32 [[ADD]], 1
-// CHECK6-NEXT:    [[CONV4:%.*]] = zext i32 [[DIV]] to i64
+// CHECK6-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
+// CHECK6-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
+// CHECK6-NEXT:    [[CONV4:%.*]] = zext i32 [[ADD]] to i64
 // CHECK6-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV4]], 11
 // CHECK6-NEXT:    [[SUB5:%.*]] = sub nsw i64 [[MUL]], 1
 // CHECK6-NEXT:    store i64 [[SUB5]], ptr [[DOTCAPTURE_EXPR_2]], align 8
@@ -4822,13 +4878,14 @@ void range_for_collapsed() {
 // CHECK11-NEXT:    [[TMP:%.*]] = alloca ptr, align 8
 // CHECK11-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca ptr, align 8
 // CHECK11-NEXT:    [[DOTCAPTURE_EXPR_3:%.*]] = alloca ptr, align 8
+// CHECK11-NEXT:    [[DOTDIFF:%.*]] = alloca i64, align 8
 // CHECK11-NEXT:    [[DOTCAPTURE_EXPR_4:%.*]] = alloca i64, align 8
 // CHECK11-NEXT:    [[__BEGIN16:%.*]] = alloca ptr, align 8
 // CHECK11-NEXT:    [[DOTOMP_LB:%.*]] = alloca i64, align 8
 // CHECK11-NEXT:    [[DOTOMP_UB:%.*]] = alloca i64, align 8
 // CHECK11-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i64, align 8
 // CHECK11-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// CHECK11-NEXT:    [[__BEGIN17:%.*]] = alloca ptr, align 8
+// CHECK11-NEXT:    [[__BEGIN18:%.*]] = alloca ptr, align 8
 // CHECK11-NEXT:    [[A:%.*]] = alloca ptr, align 8
 // CHECK11-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // CHECK11-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
@@ -4853,70 +4910,81 @@ void range_for_collapsed() {
 // CHECK11-NEXT:    [[SUB_PTR_RHS_CAST:%.*]] = ptrtoaddr ptr [[TMP6]] to i64
 // CHECK11-NEXT:    [[SUB_PTR_SUB:%.*]] = sub i64 [[SUB_PTR_LHS_CAST]], [[SUB_PTR_RHS_CAST]]
 // CHECK11-NEXT:    [[SUB_PTR_DIV:%.*]] = sdiv exact i64 [[SUB_PTR_SUB]], 4
-// CHECK11-NEXT:    [[SUB:%.*]] = sub nsw i64 [[SUB_PTR_DIV]], 1
-// CHECK11-NEXT:    [[ADD:%.*]] = add nsw i64 [[SUB]], 1
-// CHECK11-NEXT:    [[DIV:%.*]] = sdiv i64 [[ADD]], 1
-// CHECK11-NEXT:    [[SUB5:%.*]] = sub nsw i64 [[DIV]], 1
-// CHECK11-NEXT:    store i64 [[SUB5]], ptr [[DOTCAPTURE_EXPR_4]], align 8
-// CHECK11-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
-// CHECK11-NEXT:    store ptr [[TMP7]], ptr [[__BEGIN16]], align 8
-// CHECK11-NEXT:    [[TMP8:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
-// CHECK11-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_3]], align 8
-// CHECK11-NEXT:    [[CMP:%.*]] = icmp ult ptr [[TMP8]], [[TMP9]]
-// CHECK11-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// CHECK11:       omp.precond.then:
-// CHECK11-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
-// CHECK11-NEXT:    [[TMP10:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_4]], align 8
-// CHECK11-NEXT:    store i64 [[TMP10]], ptr [[DOTOMP_UB]], align 8
-// CHECK11-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
-// CHECK11-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// CHECK11-NEXT:    [[TMP11:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// CHECK11-NEXT:    [[TMP12:%.*]] = load i32, ptr [[TMP11]], align 4
-// CHECK11-NEXT:    call void @__kmpc_for_static_init_8(ptr @[[GLOB1]], i32 [[TMP12]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 1)
-// CHECK11-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK11-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_4]], align 8
-// CHECK11-NEXT:    [[CMP8:%.*]] = icmp sgt i64 [[TMP13]], [[TMP14]]
-// CHECK11-NEXT:    br i1 [[CMP8]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK11-NEXT:    store i64 [[SUB_PTR_DIV]], ptr [[DOTDIFF]], align 8
+// CHECK11-NEXT:    [[TMP7:%.*]] = load i64, ptr [[DOTDIFF]], align 8
+// CHECK11-NEXT:    [[CMP:%.*]] = icmp eq i64 [[TMP7]], 0
+// CHECK11-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // CHECK11:       cond.true:
-// CHECK11-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_4]], align 8
 // CHECK11-NEXT:    br label [[COND_END:%.*]]
 // CHECK11:       cond.false:
-// CHECK11-NEXT:    [[TMP16:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK11-NEXT:    [[TMP8:%.*]] = load i64, ptr [[DOTDIFF]], align 8
+// CHECK11-NEXT:    [[SUB:%.*]] = sub nsw i64 [[TMP8]], 1
+// CHECK11-NEXT:    [[DIV:%.*]] = sdiv i64 [[SUB]], 1
+// CHECK11-NEXT:    [[ADD:%.*]] = add nsw i64 [[DIV]], 1
 // CHECK11-NEXT:    br label [[COND_END]]
 // CHECK11:       cond.end:
-// CHECK11-NEXT:    [[COND:%.*]] = phi i64 [ [[TMP15]], [[COND_TRUE]] ], [ [[TMP16]], [[COND_FALSE]] ]
-// CHECK11-NEXT:    store i64 [[COND]], ptr [[DOTOMP_UB]], align 8
-// CHECK11-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// CHECK11-NEXT:    store i64 [[TMP17]], ptr [[DOTOMP_IV]], align 8
+// CHECK11-NEXT:    [[COND:%.*]] = phi i64 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// CHECK11-NEXT:    [[SUB5:%.*]] = sub nsw i64 [[COND]], 1
+// CHECK11-NEXT:    store i64 [[SUB5]], ptr [[DOTCAPTURE_EXPR_4]], align 8
+// CHECK11-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
+// CHECK11-NEXT:    store ptr [[TMP9]], ptr [[__BEGIN16]], align 8
+// CHECK11-NEXT:    [[TMP10:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
+// CHECK11-NEXT:    [[TMP11:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_3]], align 8
+// CHECK11-NEXT:    [[CMP7:%.*]] = icmp ult ptr [[TMP10]], [[TMP11]]
+// CHECK11-NEXT:    br i1 [[CMP7]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// CHECK11:       omp.precond.then:
+// CHECK11-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
+// CHECK11-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_4]], align 8
+// CHECK11-NEXT:    store i64 [[TMP12]], ptr [[DOTOMP_UB]], align 8
+// CHECK11-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
+// CHECK11-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// CHECK11-NEXT:    [[TMP13:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// CHECK11-NEXT:    [[TMP14:%.*]] = load i32, ptr [[TMP13]], align 4
+// CHECK11-NEXT:    call void @__kmpc_for_static_init_8(ptr @[[GLOB1]], i32 [[TMP14]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 1)
+// CHECK11-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK11-NEXT:    [[TMP16:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_4]], align 8
+// CHECK11-NEXT:    [[CMP9:%.*]] = icmp sgt i64 [[TMP15]], [[TMP16]]
+// CHECK11-NEXT:    br i1 [[CMP9]], label [[COND_TRUE10:%.*]], label [[COND_FALSE11:%.*]]
+// CHECK11:       cond.true10:
+// CHECK11-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_4]], align 8
+// CHECK11-NEXT:    br label [[COND_END12:%.*]]
+// CHECK11:       cond.false11:
+// CHECK11-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK11-NEXT:    br label [[COND_END12]]
+// CHECK11:       cond.end12:
+// CHECK11-NEXT:    [[COND13:%.*]] = phi i64 [ [[TMP17]], [[COND_TRUE10]] ], [ [[TMP18]], [[COND_FALSE11]] ]
+// CHECK11-NEXT:    store i64 [[COND13]], ptr [[DOTOMP_UB]], align 8
+// CHECK11-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
+// CHECK11-NEXT:    store i64 [[TMP19]], ptr [[DOTOMP_IV]], align 8
 // CHECK11-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // CHECK11:       omp.inner.for.cond:
-// CHECK11-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK11-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK11-NEXT:    [[CMP9:%.*]] = icmp sle i64 [[TMP18]], [[TMP19]]
-// CHECK11-NEXT:    br i1 [[CMP9]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// CHECK11-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK11-NEXT:    [[TMP21:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK11-NEXT:    [[CMP14:%.*]] = icmp sle i64 [[TMP20]], [[TMP21]]
+// CHECK11-NEXT:    br i1 [[CMP14]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
 // CHECK11:       omp.inner.for.body:
-// CHECK11-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
-// CHECK11-NEXT:    [[TMP21:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK11-NEXT:    [[MUL:%.*]] = mul nsw i64 [[TMP21]], 1
-// CHECK11-NEXT:    [[ADD_PTR10:%.*]] = getelementptr inbounds i32, ptr [[TMP20]], i64 [[MUL]]
-// CHECK11-NEXT:    store ptr [[ADD_PTR10]], ptr [[__BEGIN17]], align 8
-// CHECK11-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[__BEGIN17]], align 8
-// CHECK11-NEXT:    store ptr [[TMP22]], ptr [[A]], align 8
-// CHECK11-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[A]], align 8, !nonnull [[META2]], !align [[META3]]
+// CHECK11-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
+// CHECK11-NEXT:    [[TMP23:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK11-NEXT:    [[MUL:%.*]] = mul nsw i64 [[TMP23]], 1
+// CHECK11-NEXT:    [[ADD_PTR15:%.*]] = getelementptr inbounds i32, ptr [[TMP22]], i64 [[MUL]]
+// CHECK11-NEXT:    store ptr [[ADD_PTR15]], ptr [[__BEGIN18]], align 8
+// CHECK11-NEXT:    [[TMP24:%.*]] = load ptr, ptr [[__BEGIN18]], align 8
+// CHECK11-NEXT:    store ptr [[TMP24]], ptr [[A]], align 8
+// CHECK11-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[A]], align 8, !nonnull [[META2]], !align [[META3]]
 // CHECK11-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // CHECK11:       omp.body.continue:
 // CHECK11-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // CHECK11:       omp.inner.for.inc:
-// CHECK11-NEXT:    [[TMP24:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK11-NEXT:    [[ADD11:%.*]] = add nsw i64 [[TMP24]], 1
-// CHECK11-NEXT:    store i64 [[ADD11]], ptr [[DOTOMP_IV]], align 8
+// CHECK11-NEXT:    [[TMP26:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK11-NEXT:    [[ADD16:%.*]] = add nsw i64 [[TMP26]], 1
+// CHECK11-NEXT:    store i64 [[ADD16]], ptr [[DOTOMP_IV]], align 8
 // CHECK11-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // CHECK11:       omp.inner.for.end:
 // CHECK11-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // CHECK11:       omp.loop.exit:
-// CHECK11-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// CHECK11-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
-// CHECK11-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP26]])
+// CHECK11-NEXT:    [[TMP27:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// CHECK11-NEXT:    [[TMP28:%.*]] = load i32, ptr [[TMP27]], align 4
+// CHECK11-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP28]])
 // CHECK11-NEXT:    br label [[OMP_PRECOND_END]]
 // CHECK11:       omp.precond.end:
 // CHECK11-NEXT:    ret void
@@ -4948,17 +5016,19 @@ void range_for_collapsed() {
 // CHECK11-NEXT:    [[_TMP5:%.*]] = alloca ptr, align 8
 // CHECK11-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca ptr, align 8
 // CHECK11-NEXT:    [[DOTCAPTURE_EXPR_7:%.*]] = alloca ptr, align 8
+// CHECK11-NEXT:    [[DOTDIFF:%.*]] = alloca i64, align 8
 // CHECK11-NEXT:    [[DOTCAPTURE_EXPR_8:%.*]] = alloca ptr, align 8
 // CHECK11-NEXT:    [[DOTCAPTURE_EXPR_10:%.*]] = alloca ptr, align 8
-// CHECK11-NEXT:    [[DOTCAPTURE_EXPR_11:%.*]] = alloca i64, align 8
-// CHECK11-NEXT:    [[__BEGIN120:%.*]] = alloca ptr, align 8
-// CHECK11-NEXT:    [[__BEGIN221:%.*]] = alloca ptr, align 8
+// CHECK11-NEXT:    [[DOTDIFF11:%.*]] = alloca i64, align 8
+// CHECK11-NEXT:    [[DOTCAPTURE_EXPR_16:%.*]] = alloca i64, align 8
+// CHECK11-NEXT:    [[__BEGIN126:%.*]] = alloca ptr, align 8
+// CHECK11-NEXT:    [[__BEGIN227:%.*]] = alloca ptr, align 8
 // CHECK11-NEXT:    [[DOTOMP_LB:%.*]] = alloca i64, align 8
 // CHECK11-NEXT:    [[DOTOMP_UB:%.*]] = alloca i64, align 8
 // CHECK11-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i64, align 8
 // CHECK11-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// CHECK11-NEXT:    [[__BEGIN123:%.*]] = alloca ptr, align 8
-// CHECK11-NEXT:    [[__BEGIN224:%.*]] = alloca ptr, align 8
+// CHECK11-NEXT:    [[__BEGIN130:%.*]] = alloca ptr, align 8
+// CHECK11-NEXT:    [[__BEGIN231:%.*]] = alloca ptr, align 8
 // CHECK11-NEXT:    [[A:%.*]] = alloca ptr, align 8
 // CHECK11-NEXT:    [[B:%.*]] = alloca i32, align 4
 // CHECK11-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
@@ -4986,143 +5056,177 @@ void range_for_collapsed() {
 // CHECK11-NEXT:    store ptr [[ARRAYDECAY6]], ptr [[DOTCAPTURE_EXPR_]], align 8
 // CHECK11-NEXT:    [[TMP6:%.*]] = load ptr, ptr [[__END1]], align 8
 // CHECK11-NEXT:    store ptr [[TMP6]], ptr [[DOTCAPTURE_EXPR_7]], align 8
-// CHECK11-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[__RANGE2]], align 8, !nonnull [[META2]], !align [[META3]]
-// CHECK11-NEXT:    [[ARRAYDECAY9:%.*]] = getelementptr inbounds [10 x i32], ptr [[TMP7]], i64 0, i64 0
-// CHECK11-NEXT:    store ptr [[ARRAYDECAY9]], ptr [[DOTCAPTURE_EXPR_8]], align 8
-// CHECK11-NEXT:    [[TMP8:%.*]] = load ptr, ptr [[__END2]], align 8
-// CHECK11-NEXT:    store ptr [[TMP8]], ptr [[DOTCAPTURE_EXPR_10]], align 8
-// CHECK11-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_7]], align 8
-// CHECK11-NEXT:    [[TMP10:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
-// CHECK11-NEXT:    [[SUB_PTR_LHS_CAST:%.*]] = ptrtoaddr ptr [[TMP9]] to i64
-// CHECK11-NEXT:    [[SUB_PTR_RHS_CAST:%.*]] = ptrtoaddr ptr [[TMP10]] to i64
+// CHECK11-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_7]], align 8
+// CHECK11-NEXT:    [[TMP8:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
+// CHECK11-NEXT:    [[SUB_PTR_LHS_CAST:%.*]] = ptrtoaddr ptr [[TMP7]] to i64
+// CHECK11-NEXT:    [[SUB_PTR_RHS_CAST:%.*]] = ptrtoaddr ptr [[TMP8]] to i64
 // CHECK11-NEXT:    [[SUB_PTR_SUB:%.*]] = sub i64 [[SUB_PTR_LHS_CAST]], [[SUB_PTR_RHS_CAST]]
 // CHECK11-NEXT:    [[SUB_PTR_DIV:%.*]] = sdiv exact i64 [[SUB_PTR_SUB]], 4
-// CHECK11-NEXT:    [[SUB:%.*]] = sub nsw i64 [[SUB_PTR_DIV]], 1
-// CHECK11-NEXT:    [[ADD:%.*]] = add nsw i64 [[SUB]], 1
-// CHECK11-NEXT:    [[DIV:%.*]] = sdiv i64 [[ADD]], 1
+// CHECK11-NEXT:    store i64 [[SUB_PTR_DIV]], ptr [[DOTDIFF]], align 8
+// CHECK11-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[__RANGE2]], align 8, !nonnull [[META2]], !align [[META3]]
+// CHECK11-NEXT:    [[ARRAYDECAY9:%.*]] = getelementptr inbounds [10 x i32], ptr [[TMP9]], i64 0, i64 0
+// CHECK11-NEXT:    store ptr [[ARRAYDECAY9]], ptr [[DOTCAPTURE_EXPR_8]], align 8
+// CHECK11-NEXT:    [[TMP10:%.*]] = load ptr, ptr [[__END2]], align 8
+// CHECK11-NEXT:    store ptr [[TMP10]], ptr [[DOTCAPTURE_EXPR_10]], align 8
 // CHECK11-NEXT:    [[TMP11:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_10]], align 8
 // CHECK11-NEXT:    [[TMP12:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_8]], align 8
 // CHECK11-NEXT:    [[SUB_PTR_LHS_CAST12:%.*]] = ptrtoaddr ptr [[TMP11]] to i64
 // CHECK11-NEXT:    [[SUB_PTR_RHS_CAST13:%.*]] = ptrtoaddr ptr [[TMP12]] to i64
 // CHECK11-NEXT:    [[SUB_PTR_SUB14:%.*]] = sub i64 [[SUB_PTR_LHS_CAST12]], [[SUB_PTR_RHS_CAST13]]
 // CHECK11-NEXT:    [[SUB_PTR_DIV15:%.*]] = sdiv exact i64 [[SUB_PTR_SUB14]], 4
-// CHECK11-NEXT:    [[SUB16:%.*]] = sub nsw i64 [[SUB_PTR_DIV15]], 1
-// CHECK11-NEXT:    [[ADD17:%.*]] = add nsw i64 [[SUB16]], 1
-// CHECK11-NEXT:    [[DIV18:%.*]] = sdiv i64 [[ADD17]], 1
-// CHECK11-NEXT:    [[MUL:%.*]] = mul nsw i64 [[DIV]], [[DIV18]]
-// CHECK11-NEXT:    [[SUB19:%.*]] = sub nsw i64 [[MUL]], 1
-// CHECK11-NEXT:    store i64 [[SUB19]], ptr [[DOTCAPTURE_EXPR_11]], align 8
-// CHECK11-NEXT:    [[TMP13:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
-// CHECK11-NEXT:    store ptr [[TMP13]], ptr [[__BEGIN120]], align 8
-// CHECK11-NEXT:    [[TMP14:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_8]], align 8
-// CHECK11-NEXT:    store ptr [[TMP14]], ptr [[__BEGIN221]], align 8
-// CHECK11-NEXT:    [[TMP15:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
-// CHECK11-NEXT:    [[TMP16:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_7]], align 8
-// CHECK11-NEXT:    [[CMP:%.*]] = icmp ult ptr [[TMP15]], [[TMP16]]
-// CHECK11-NEXT:    br i1 [[CMP]], label [[LAND_LHS_TRUE:%.*]], label [[OMP_PRECOND_END:%.*]]
-// CHECK11:       land.lhs.true:
-// CHECK11-NEXT:    [[TMP17:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_8]], align 8
-// CHECK11-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_10]], align 8
-// CHECK11-NEXT:    [[CMP22:%.*]] = icmp ult ptr [[TMP17]], [[TMP18]]
-// CHECK11-NEXT:    br i1 [[CMP22]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END]]
-// CHECK11:       omp.precond.then:
-// CHECK11-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
-// CHECK11-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_11]], align 8
-// CHECK11-NEXT:    store i64 [[TMP19]], ptr [[DOTOMP_UB]], align 8
-// CHECK11-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
-// CHECK11-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// CHECK11-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// CHECK11-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// CHECK11-NEXT:    call void @__kmpc_for_static_init_8(ptr @[[GLOB1]], i32 [[TMP21]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 1)
-// CHECK11-NEXT:    [[TMP22:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK11-NEXT:    [[TMP23:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_11]], align 8
-// CHECK11-NEXT:    [[CMP25:%.*]] = icmp sgt i64 [[TMP22]], [[TMP23]]
-// CHECK11-NEXT:    br i1 [[CMP25]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK11-NEXT:    store i64 [[SUB_PTR_DIV15]], ptr [[DOTDIFF11]], align 8
+// CHECK11-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTDIFF]], align 8
+// CHECK11-NEXT:    [[CMP:%.*]] = icmp eq i64 [[TMP13]], 0
+// CHECK11-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // CHECK11:       cond.true:
-// CHECK11-NEXT:    [[TMP24:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_11]], align 8
 // CHECK11-NEXT:    br label [[COND_END:%.*]]
 // CHECK11:       cond.false:
-// CHECK11-NEXT:    [[TMP25:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK11-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTDIFF]], align 8
+// CHECK11-NEXT:    [[SUB:%.*]] = sub nsw i64 [[TMP14]], 1
+// CHECK11-NEXT:    [[DIV:%.*]] = sdiv i64 [[SUB]], 1
+// CHECK11-NEXT:    [[ADD:%.*]] = add nsw i64 [[DIV]], 1
 // CHECK11-NEXT:    br label [[COND_END]]
 // CHECK11:       cond.end:
-// CHECK11-NEXT:    [[COND:%.*]] = phi i64 [ [[TMP24]], [[COND_TRUE]] ], [ [[TMP25]], [[COND_FALSE]] ]
-// CHECK11-NEXT:    store i64 [[COND]], ptr [[DOTOMP_UB]], align 8
-// CHECK11-NEXT:    [[TMP26:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// CHECK11-NEXT:    store i64 [[TMP26]], ptr [[DOTOMP_IV]], align 8
+// CHECK11-NEXT:    [[COND:%.*]] = phi i64 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// CHECK11-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTDIFF11]], align 8
+// CHECK11-NEXT:    [[CMP17:%.*]] = icmp eq i64 [[TMP15]], 0
+// CHECK11-NEXT:    br i1 [[CMP17]], label [[COND_TRUE18:%.*]], label [[COND_FALSE19:%.*]]
+// CHECK11:       cond.true18:
+// CHECK11-NEXT:    br label [[COND_END23:%.*]]
+// CHECK11:       cond.false19:
+// CHECK11-NEXT:    [[TMP16:%.*]] = load i64, ptr [[DOTDIFF11]], align 8
+// CHECK11-NEXT:    [[SUB20:%.*]] = sub nsw i64 [[TMP16]], 1
+// CHECK11-NEXT:    [[DIV21:%.*]] = sdiv i64 [[SUB20]], 1
+// CHECK11-NEXT:    [[ADD22:%.*]] = add nsw i64 [[DIV21]], 1
+// CHECK11-NEXT:    br label [[COND_END23]]
+// CHECK11:       cond.end23:
+// CHECK11-NEXT:    [[COND24:%.*]] = phi i64 [ 0, [[COND_TRUE18]] ], [ [[ADD22]], [[COND_FALSE19]] ]
+// CHECK11-NEXT:    [[MUL:%.*]] = mul nsw i64 [[COND]], [[COND24]]
+// CHECK11-NEXT:    [[SUB25:%.*]] = sub nsw i64 [[MUL]], 1
+// CHECK11-NEXT:    store i64 [[SUB25]], ptr [[DOTCAPTURE_EXPR_16]], align 8
+// CHECK11-NEXT:    [[TMP17:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
+// CHECK11-NEXT:    store ptr [[TMP17]], ptr [[__BEGIN126]], align 8
+// CHECK11-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_8]], align 8
+// CHECK11-NEXT:    store ptr [[TMP18]], ptr [[__BEGIN227]], align 8
+// CHECK11-NEXT:    [[TMP19:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
+// CHECK11-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_7]], align 8
+// CHECK11-NEXT:    [[CMP28:%.*]] = icmp ult ptr [[TMP19]], [[TMP20]]
+// CHECK11-NEXT:    br i1 [[CMP28]], label [[LAND_LHS_TRUE:%.*]], label [[OMP_PRECOND_END:%.*]]
+// CHECK11:       land.lhs.true:
+// CHECK11-NEXT:    [[TMP21:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_8]], align 8
+// CHECK11-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_10]], align 8
+// CHECK11-NEXT:    [[CMP29:%.*]] = icmp ult ptr [[TMP21]], [[TMP22]]
+// CHECK11-NEXT:    br i1 [[CMP29]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END]]
+// CHECK11:       omp.precond.then:
+// CHECK11-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
+// CHECK11-NEXT:    [[TMP23:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_16]], align 8
+// CHECK11-NEXT:    store i64 [[TMP23]], ptr [[DOTOMP_UB]], align 8
+// CHECK11-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
+// CHECK11-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// CHECK11-NEXT:    [[TMP24:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// CHECK11-NEXT:    [[TMP25:%.*]] = load i32, ptr [[TMP24]], align 4
+// CHECK11-NEXT:    call void @__kmpc_for_static_init_8(ptr @[[GLOB1]], i32 [[TMP25]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 1)
+// CHECK11-NEXT:    [[TMP26:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK11-NEXT:    [[TMP27:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_16]], align 8
+// CHECK11-NEXT:    [[CMP32:%.*]] = icmp sgt i64 [[TMP26]], [[TMP27]]
+// CHECK11-NEXT:    br i1 [[CMP32]], label [[COND_TRUE33:%.*]], label [[COND_FALSE34:%.*]]
+// CHECK11:       cond.true33:
+// CHECK11-NEXT:    [[TMP28:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_16]], align 8
+// CHECK11-NEXT:    br label [[COND_END35:%.*]]
+// CHECK11:       cond.false34:
+// CHECK11-NEXT:    [[TMP29:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK11-NEXT:    br label [[COND_END35]]
+// CHECK11:       cond.end35:
+// CHECK11-NEXT:    [[COND36:%.*]] = phi i64 [ [[TMP28]], [[COND_TRUE33]] ], [ [[TMP29]], [[COND_FALSE34]] ]
+// CHECK11-NEXT:    store i64 [[COND36]], ptr [[DOTOMP_UB]], align 8
+// CHECK11-NEXT:    [[TMP30:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
+// CHECK11-NEXT:    store i64 [[TMP30]], ptr [[DOTOMP_IV]], align 8
 // CHECK11-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // CHECK11:       omp.inner.for.cond:
-// CHECK11-NEXT:    [[TMP27:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK11-NEXT:    [[TMP28:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK11-NEXT:    [[CMP26:%.*]] = icmp sle i64 [[TMP27]], [[TMP28]]
-// CHECK11-NEXT:    br i1 [[CMP26]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// CHECK11-NEXT:    [[TMP31:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK11-NEXT:    [[TMP32:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK11-NEXT:    [[CMP37:%.*]] = icmp sle i64 [[TMP31]], [[TMP32]]
+// CHECK11-NEXT:    br i1 [[CMP37]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
 // CHECK11:       omp.inner.for.body:
-// CHECK11-NEXT:    [[TMP29:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
-// CHECK11-NEXT:    [[TMP30:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK11-NEXT:    [[TMP31:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_10]], align 8
-// CHECK11-NEXT:    [[TMP32:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_8]], align 8
-// CHECK11-NEXT:    [[SUB_PTR_LHS_CAST27:%.*]] = ptrtoaddr ptr [[TMP31]] to i64
-// CHECK11-NEXT:    [[SUB_PTR_RHS_CAST28:%.*]] = ptrtoaddr ptr [[TMP32]] to i64
-// CHECK11-NEXT:    [[SUB_PTR_SUB29:%.*]] = sub i64 [[SUB_PTR_LHS_CAST27]], [[SUB_PTR_RHS_CAST28]]
-// CHECK11-NEXT:    [[SUB_PTR_DIV30:%.*]] = sdiv exact i64 [[SUB_PTR_SUB29]], 4
-// CHECK11-NEXT:    [[SUB31:%.*]] = sub nsw i64 [[SUB_PTR_DIV30]], 1
-// CHECK11-NEXT:    [[ADD32:%.*]] = add nsw i64 [[SUB31]], 1
-// CHECK11-NEXT:    [[DIV33:%.*]] = sdiv i64 [[ADD32]], 1
-// CHECK11-NEXT:    [[MUL34:%.*]] = mul nsw i64 1, [[DIV33]]
-// CHECK11-NEXT:    [[DIV35:%.*]] = sdiv i64 [[TMP30]], [[MUL34]]
-// CHECK11-NEXT:    [[MUL36:%.*]] = mul nsw i64 [[DIV35]], 1
-// CHECK11-NEXT:    [[ADD_PTR37:%.*]] = getelementptr inbounds i32, ptr [[TMP29]], i64 [[MUL36]]
-// CHECK11-NEXT:    store ptr [[ADD_PTR37]], ptr [[__BEGIN123]], align 8
-// CHECK11-NEXT:    [[TMP33:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_8]], align 8
+// CHECK11-NEXT:    [[TMP33:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
 // CHECK11-NEXT:    [[TMP34:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK11-NEXT:    [[TMP35:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK11-NEXT:    [[TMP36:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_10]], align 8
+// CHECK11-NEXT:    [[TMP35:%.*]] = load i64, ptr [[DOTDIFF11]], align 8
+// CHECK11-NEXT:    [[CMP38:%.*]] = icmp eq i64 [[TMP35]], 0
+// CHECK11-NEXT:    br i1 [[CMP38]], label [[COND_TRUE39:%.*]], label [[COND_FALSE40:%.*]]
+// CHECK11:       cond.true39:
+// CHECK11-NEXT:    br label [[COND_END44:%.*]]
+// CHECK11:       cond.false40:
+// CHECK11-NEXT:    [[TMP36:%.*]] = load i64, ptr [[DOTDIFF11]], align 8
+// CHECK11-NEXT:    [[SUB41:%.*]] = sub nsw i64 [[TMP36]], 1
+// CHECK11-NEXT:    [[DIV42:%.*]] = sdiv i64 [[SUB41]], 1
+// CHECK11-NEXT:    [[ADD43:%.*]] = add nsw i64 [[DIV42]], 1
+// CHECK11-NEXT:    br label [[COND_END44]]
+// CHECK11:       cond.end44:
+// CHECK11-NEXT:    [[COND45:%.*]] = phi i64 [ 0, [[COND_TRUE39]] ], [ [[ADD43]], [[COND_FALSE40]] ]
+// CHECK11-NEXT:    [[MUL46:%.*]] = mul nsw i64 1, [[COND45]]
+// CHECK11-NEXT:    [[DIV47:%.*]] = sdiv i64 [[TMP34]], [[MUL46]]
+// CHECK11-NEXT:    [[MUL48:%.*]] = mul nsw i64 [[DIV47]], 1
+// CHECK11-NEXT:    [[ADD_PTR49:%.*]] = getelementptr inbounds i32, ptr [[TMP33]], i64 [[MUL48]]
+// CHECK11-NEXT:    store ptr [[ADD_PTR49]], ptr [[__BEGIN130]], align 8
 // CHECK11-NEXT:    [[TMP37:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_8]], align 8
-// CHECK11-NEXT:    [[SUB_PTR_LHS_CAST38:%.*]] = ptrtoaddr ptr [[TMP36]] to i64
-// CHECK11-NEXT:    [[SUB_PTR_RHS_CAST39:%.*]] = ptrtoaddr ptr [[TMP37]] to i64
-// CHECK11-NEXT:    [[SUB_PTR_SUB40:%.*]] = sub i64 [[SUB_PTR_LHS_CAST38]], [[SUB_PTR_RHS_CAST39]]
-// CHECK11-NEXT:    [[SUB_PTR_DIV41:%.*]] = sdiv exact i64 [[SUB_PTR_SUB40]], 4
-// CHECK11-NEXT:    [[SUB42:%.*]] = sub nsw i64 [[SUB_PTR_DIV41]], 1
-// CHECK11-NEXT:    [[ADD43:%.*]] = add nsw i64 [[SUB42]], 1
-// CHECK11-NEXT:    [[DIV44:%.*]] = sdiv i64 [[ADD43]], 1
-// CHECK11-NEXT:    [[MUL45:%.*]] = mul nsw i64 1, [[DIV44]]
-// CHECK11-NEXT:    [[DIV46:%.*]] = sdiv i64 [[TMP35]], [[MUL45]]
-// CHECK11-NEXT:    [[TMP38:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_10]], align 8
-// CHECK11-NEXT:    [[TMP39:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_8]], align 8
-// CHECK11-NEXT:    [[SUB_PTR_LHS_CAST47:%.*]] = ptrtoaddr ptr [[TMP38]] to i64
-// CHECK11-NEXT:    [[SUB_PTR_RHS_CAST48:%.*]] = ptrtoaddr ptr [[TMP39]] to i64
-// CHECK11-NEXT:    [[SUB_PTR_SUB49:%.*]] = sub i64 [[SUB_PTR_LHS_CAST47]], [[SUB_PTR_RHS_CAST48]]
-// CHECK11-NEXT:    [[SUB_PTR_DIV50:%.*]] = sdiv exact i64 [[SUB_PTR_SUB49]], 4
-// CHECK11-NEXT:    [[SUB51:%.*]] = sub nsw i64 [[SUB_PTR_DIV50]], 1
-// CHECK11-NEXT:    [[ADD52:%.*]] = add nsw i64 [[SUB51]], 1
-// CHECK11-NEXT:    [[DIV53:%.*]] = sdiv i64 [[ADD52]], 1
-// CHECK11-NEXT:    [[MUL54:%.*]] = mul nsw i64 1, [[DIV53]]
-// CHECK11-NEXT:    [[MUL55:%.*]] = mul nsw i64 [[DIV46]], [[MUL54]]
-// CHECK11-NEXT:    [[SUB56:%.*]] = sub nsw i64 [[TMP34]], [[MUL55]]
-// CHECK11-NEXT:    [[MUL57:%.*]] = mul nsw i64 [[SUB56]], 1
-// CHECK11-NEXT:    [[ADD_PTR58:%.*]] = getelementptr inbounds i32, ptr [[TMP33]], i64 [[MUL57]]
-// CHECK11-NEXT:    store ptr [[ADD_PTR58]], ptr [[__BEGIN224]], align 8
-// CHECK11-NEXT:    [[TMP40:%.*]] = load ptr, ptr [[__BEGIN123]], align 8
-// CHECK11-NEXT:    store ptr [[TMP40]], ptr [[A]], align 8
-// CHECK11-NEXT:    [[TMP41:%.*]] = load ptr, ptr [[__BEGIN224]], align 8
-// CHECK11-NEXT:    [[TMP42:%.*]] = load i32, ptr [[TMP41]], align 4
-// CHECK11-NEXT:    store i32 [[TMP42]], ptr [[B]], align 4
-// CHECK11-NEXT:    [[TMP43:%.*]] = load i32, ptr [[B]], align 4
-// CHECK11-NEXT:    [[TMP44:%.*]] = load ptr, ptr [[A]], align 8, !nonnull [[META2]], !align [[META3]]
-// CHECK11-NEXT:    store i32 [[TMP43]], ptr [[TMP44]], align 4
+// CHECK11-NEXT:    [[TMP38:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK11-NEXT:    [[TMP39:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK11-NEXT:    [[TMP40:%.*]] = load i64, ptr [[DOTDIFF11]], align 8
+// CHECK11-NEXT:    [[CMP50:%.*]] = icmp eq i64 [[TMP40]], 0
+// CHECK11-NEXT:    br i1 [[CMP50]], label [[COND_TRUE51:%.*]], label [[COND_FALSE52:%.*]]
+// CHECK11:       cond.true51:
+// CHECK11-NEXT:    br label [[COND_END56:%.*]]
+// CHECK11:       cond.false52:
+// CHECK11-NEXT:    [[TMP41:%.*]] = load i64, ptr [[DOTDIFF11]], align 8
+// CHECK11-NEXT:    [[SUB53:%.*]] = sub nsw i64 [[TMP41]], 1
+// CHECK11-NEXT:    [[DIV54:%.*]] = sdiv i64 [[SUB53]], 1
+// CHECK11-NEXT:    [[ADD55:%.*]] = add nsw i64 [[DIV54]], 1
+// CHECK11-NEXT:    br label [[COND_END56]]
+// CHECK11:       cond.end56:
+// CHECK11-NEXT:    [[COND57:%.*]] = phi i64 [ 0, [[COND_TRUE51]] ], [ [[ADD55]], [[COND_FALSE52]] ]
+// CHECK11-NEXT:    [[MUL58:%.*]] = mul nsw i64 1, [[COND57]]
+// CHECK11-NEXT:    [[DIV59:%.*]] = sdiv i64 [[TMP39]], [[MUL58]]
+// CHECK11-NEXT:    [[TMP42:%.*]] = load i64, ptr [[DOTDIFF11]], align 8
+// CHECK11-NEXT:    [[CMP60:%.*]] = icmp eq i64 [[TMP42]], 0
+// CHECK11-NEXT:    br i1 [[CMP60]], label [[COND_TRUE61:%.*]], label [[COND_FALSE62:%.*]]
+// CHECK11:       cond.true61:
+// CHECK11-NEXT:    br label [[COND_END66:%.*]]
+// CHECK11:       cond.false62:
+// CHECK11-NEXT:    [[TMP43:%.*]] = load i64, ptr [[DOTDIFF11]], align 8
+// CHECK11-NEXT:    [[SUB63:%.*]] = sub nsw i64 [[TMP43]], 1
+// CHECK11-NEXT:    [[DIV64:%.*]] = sdiv i64 [[SUB63]], 1
+// CHECK11-NEXT:    [[ADD65:%.*]] = add nsw i64 [[DIV64]], 1
+// CHECK11-NEXT:    br label [[COND_END66]]
+// CHECK11:       cond.end66:
+// CHECK11-NEXT:    [[COND67:%.*]] = phi i64 [ 0, [[COND_TRUE61]] ], [ [[ADD65]], [[COND_FALSE62]] ]
+// CHECK11-NEXT:    [[MUL68:%.*]] = mul nsw i64 1, [[COND67]]
+// CHECK11-NEXT:    [[MUL69:%.*]] = mul nsw i64 [[DIV59]], [[MUL68]]
+// CHECK11-NEXT:    [[SUB70:%.*]] = sub nsw i64 [[TMP38]], [[MUL69]]
+// CHECK11-NEXT:    [[MUL71:%.*]] = mul nsw i64 [[SUB70]], 1
+// CHECK11-NEXT:    [[ADD_PTR72:%.*]] = getelementptr inbounds i32, ptr [[TMP37]], i64 [[MUL71]]
+// CHECK11-NEXT:    store ptr [[ADD_PTR72]], ptr [[__BEGIN231]], align 8
+// CHECK11-NEXT:    [[TMP44:%.*]] = load ptr, ptr [[__BEGIN130]], align 8
+// CHECK11-NEXT:    store ptr [[TMP44]], ptr [[A]], align 8
+// CHECK11-NEXT:    [[TMP45:%.*]] = load ptr, ptr [[__BEGIN231]], align 8
+// CHECK11-NEXT:    [[TMP46:%.*]] = load i32, ptr [[TMP45]], align 4
+// CHECK11-NEXT:    store i32 [[TMP46]], ptr [[B]], align 4
+// CHECK11-NEXT:    [[TMP47:%.*]] = load i32, ptr [[B]], align 4
+// CHECK11-NEXT:    [[TMP48:%.*]] = load ptr, ptr [[A]], align 8, !nonnull [[META2]], !align [[META3]]
+// CHECK11-NEXT:    store i32 [[TMP47]], ptr [[TMP48]], align 4
 // CHECK11-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // CHECK11:       omp.body.continue:
 // CHECK11-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // CHECK11:       omp.inner.for.inc:
-// CHECK11-NEXT:    [[TMP45:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK11-NEXT:    [[ADD59:%.*]] = add nsw i64 [[TMP45]], 1
-// CHECK11-NEXT:    store i64 [[ADD59]], ptr [[DOTOMP_IV]], align 8
+// CHECK11-NEXT:    [[TMP49:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK11-NEXT:    [[ADD73:%.*]] = add nsw i64 [[TMP49]], 1
+// CHECK11-NEXT:    store i64 [[ADD73]], ptr [[DOTOMP_IV]], align 8
 // CHECK11-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // CHECK11:       omp.inner.for.end:
 // CHECK11-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // CHECK11:       omp.loop.exit:
-// CHECK11-NEXT:    [[TMP46:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// CHECK11-NEXT:    [[TMP47:%.*]] = load i32, ptr [[TMP46]], align 4
-// CHECK11-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP47]])
+// CHECK11-NEXT:    [[TMP50:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// CHECK11-NEXT:    [[TMP51:%.*]] = load i32, ptr [[TMP50]], align 4
+// CHECK11-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP51]])
 // CHECK11-NEXT:    br label [[OMP_PRECOND_END]]
 // CHECK11:       omp.precond.end:
 // CHECK11-NEXT:    ret void

@@ -86,10 +86,15 @@ void loop_with_counter_collapse() {
   // CHECK: [[J_UB_VAL:%.+]] = load i32, ptr [[J_UB]],
   // CHECK: [[J_LB_VAL:%.+]] = load i32, ptr [[J_LB]],
   // CHECK: [[SUB:%.+]] = sub i32 [[J_UB_VAL]], [[J_LB_VAL]]
-  // CHECK: [[SUB_ST:%.+]] = sub i32 [[SUB]], 1
-  // CHECK: [[ADD_ST:%.+]] = add i32 [[SUB_ST]], 1
-  // CHECK: [[DIV_ST:%.+]] = udiv i32 [[ADD_ST]], 1
-  // CHECK: [[CAST:%.+]] = zext i32 [[DIV_ST]] to i64
+  // CHECK: store i32 [[SUB]], ptr [[DIFF_CAPTURE:%[^,]+]]
+  // CHECK: [[EMPTY_DIFF:%.+]] = load i32, ptr [[DIFF_CAPTURE]]
+  // CHECK: icmp eq i32 [[EMPTY_DIFF]], 0
+  // CHECK: [[COUNT_DIFF:%.+]] = load i32, ptr [[DIFF_CAPTURE]]
+  // CHECK: [[SUB_ST:%.+]] = sub i32 [[COUNT_DIFF]], 1
+  // CHECK: [[DIV_ST:%.+]] = udiv i32 [[SUB_ST]], 1
+  // CHECK: [[ADD_ST:%.+]] = add i32 [[DIV_ST]], 1
+  // CHECK: [[COUNT:%.+]] = phi i32 [ 0, %{{.*}} ], [ [[ADD_ST]], %{{.*}} ]
+  // CHECK: [[CAST:%.+]] = zext i32 [[COUNT]] to i64
   // CHECK: [[MUL:%.+]] = mul nsw i64 4, [[CAST]]
   // CHECK: [[NUM_ITERS_VAL:%.+]] = sub nsw i64 [[MUL]], 1
   // CHECK: store i64 [[NUM_ITERS_VAL]], ptr [[NUM_ITERS:%.+]],
@@ -125,13 +130,14 @@ void loop_with_counter_collapse() {
   // LIFETIME: br label %[[CLEANUP:[^,]+]]
   // CHECK: [[BODY]]:
   // CHECK: [[IV_VAL:%.+]] = load i64, ptr [[IV]],
-  // CHECK: [[J_UB_VAL:%.+]] = load i32, ptr [[J_UB]],
-  // CHECK: [[J_LB_VAL:%.+]] = load i32, ptr [[J_LB]],
-  // CHECK: [[SUB:%.+]] = sub i32 [[J_UB_VAL]], [[J_LB_VAL]]
-  // CHECK: [[SUB_ST:%.+]] = sub i32 [[SUB]], 1
-  // CHECK: [[ADD_ST:%.+]] = add i32 [[SUB_ST]], 1
-  // CHECK: [[DIV_ST:%.+]] = udiv i32 [[ADD_ST]], 1
-  // CHECK: [[MUL:%.+]] = mul i32 1, [[DIV_ST]]
+  // CHECK: [[EMPTY_DIFF:%.+]] = load i32, ptr [[DIFF_CAPTURE]],
+  // CHECK: icmp eq i32 [[EMPTY_DIFF]], 0
+  // CHECK: [[COUNT_DIFF:%.+]] = load i32, ptr [[DIFF_CAPTURE]],
+  // CHECK: [[SUB_ST:%.+]] = sub i32 [[COUNT_DIFF]], 1
+  // CHECK: [[DIV_ST:%.+]] = udiv i32 [[SUB_ST]], 1
+  // CHECK: [[ADD_ST:%.+]] = add i32 [[DIV_ST]], 1
+  // CHECK: [[COUNT:%.+]] = phi i32 [ 0, %{{.*}} ], [ [[ADD_ST]], %{{.*}} ]
+  // CHECK: [[MUL:%.+]] = mul i32 1, [[COUNT]]
   // CHECK: [[CAST:%.+]] = zext i32 [[MUL]] to i64
   // CHECK: [[DIV:%.+]] = sdiv i64 [[IV_VAL]], [[CAST]]
   // CHECK: [[MUL:%.+]] = mul nsw i64 [[DIV]], 1
@@ -142,22 +148,24 @@ void loop_with_counter_collapse() {
   // CHECK: [[CONV:%.+]] = sext i32 [[I_VAL]] to i64
   // CHECK: [[IV_VAL:%.+]] = load i64, ptr [[IV]],
   // CHECK: [[IV_VAL1:%.+]] = load i64, ptr [[IV]],
-  // CHECK: [[J_UB_VAL:%.+]] = load i32, ptr [[J_UB]],
-  // CHECK: [[J_LB_VAL:%.+]] = load i32, ptr [[J_LB]],
-  // CHECK: [[SUB:%.+]] = sub i32 [[J_UB_VAL]], [[J_LB_VAL]]
-  // CHECK: [[SUB_ST:%.+]] = sub i32 [[SUB]], 1
-  // CHECK: [[ADD_ST:%.+]] = add i32 [[SUB_ST]], 1
-  // CHECK: [[DIV_ST:%.+]] = udiv i32 [[ADD_ST]], 1
-  // CHECK: [[MUL:%.+]] = mul i32 1, [[DIV_ST]]
+  // CHECK: [[EMPTY_DIFF:%.+]] = load i32, ptr [[DIFF_CAPTURE]],
+  // CHECK: icmp eq i32 [[EMPTY_DIFF]], 0
+  // CHECK: [[COUNT_DIFF:%.+]] = load i32, ptr [[DIFF_CAPTURE]],
+  // CHECK: [[SUB_ST:%.+]] = sub i32 [[COUNT_DIFF]], 1
+  // CHECK: [[DIV_ST:%.+]] = udiv i32 [[SUB_ST]], 1
+  // CHECK: [[ADD_ST:%.+]] = add i32 [[DIV_ST]], 1
+  // CHECK: [[COUNT:%.+]] = phi i32 [ 0, %{{.*}} ], [ [[ADD_ST]], %{{.*}} ]
+  // CHECK: [[MUL:%.+]] = mul i32 1, [[COUNT]]
   // CHECK: [[CAST:%.+]] = zext i32 [[MUL]] to i64
   // CHECK: [[DIV:%.+]] = sdiv i64 [[IV_VAL1]], [[CAST]]
-  // CHECK: [[J_UB_VAL:%.+]] = load i32, ptr [[J_UB]],
-  // CHECK: [[J_LB_VAL:%.+]] = load i32, ptr [[J_LB]],
-  // CHECK: [[SUB:%.+]] = sub i32 [[J_UB_VAL]], [[J_LB_VAL]]
-  // CHECK: [[SUB_ST:%.+]] = sub i32 [[SUB]], 1
-  // CHECK: [[ADD_ST:%.+]] = add i32 [[SUB_ST]], 1
-  // CHECK: [[DIV_ST:%.+]] = udiv i32 [[ADD_ST]], 1
-  // CHECK: [[MUL:%.+]] = mul i32 1, [[DIV_ST]]
+  // CHECK: [[EMPTY_DIFF:%.+]] = load i32, ptr [[DIFF_CAPTURE]],
+  // CHECK: icmp eq i32 [[EMPTY_DIFF]], 0
+  // CHECK: [[COUNT_DIFF:%.+]] = load i32, ptr [[DIFF_CAPTURE]],
+  // CHECK: [[SUB_ST:%.+]] = sub i32 [[COUNT_DIFF]], 1
+  // CHECK: [[DIV_ST:%.+]] = udiv i32 [[SUB_ST]], 1
+  // CHECK: [[ADD_ST:%.+]] = add i32 [[DIV_ST]], 1
+  // CHECK: [[COUNT:%.+]] = phi i32 [ 0, %{{.*}} ], [ [[ADD_ST]], %{{.*}} ]
+  // CHECK: [[MUL:%.+]] = mul i32 1, [[COUNT]]
   // CHECK: [[CAST:%.+]] = zext i32 [[MUL]] to i64
   // CHECK: [[MUL:%.+]] = mul nsw i64 [[DIV]], [[CAST]]
   // CHECK: [[SUB:%.+]] = sub nsw i64 [[IV_VAL]], [[MUL]]

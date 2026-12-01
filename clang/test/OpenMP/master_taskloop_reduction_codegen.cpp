@@ -55,6 +55,7 @@ sum = 0.0;
 // CHECK:    [[DOTRD_INPUT_:%.*]] = alloca [4 x %struct.kmp_taskred_input_t],
 // CHECK:    alloca i32,
 // CHECK:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32,
+// CHECK:    [[DOTDIFF:%.*]] = alloca i32,
 // CHECK:    [[DOTCAPTURE_EXPR_9:%.*]] = alloca i32,
 // CHECK:    [[TMP0:%.*]] = call i32 @__kmpc_global_thread_num(ptr
 // CHECK:    store i32 0, ptr [[RETVAL]],
@@ -146,8 +147,15 @@ sum = 0.0;
 // CHECK:    store i32 [[TMP63]], ptr [[DOTCAPTURE_EXPR_]],
 // CHECK:    [[TMP64:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]],
 // CHECK:    [[SUB:%.*]] = sub nsw i32 [[TMP64]], 0
-// CHECK:    [[DIV:%.*]] = sdiv i32 [[SUB]], 1
-// CHECK:    [[SUB12:%.*]] = sub nsw i32 [[DIV]], 1
+// CHECK:    store i32 [[SUB]], ptr [[DOTDIFF]],
+// CHECK:    [[EMPTY_DIFF:%.*]] = load i32, ptr [[DOTDIFF]],
+// CHECK:    icmp eq i32 [[EMPTY_DIFF]], 0
+// CHECK:    [[COUNT_DIFF:%.*]] = load i32, ptr [[DOTDIFF]],
+// CHECK:    [[COUNT_SUB:%.*]] = sub nsw i32 [[COUNT_DIFF]], 1
+// CHECK:    [[DIV:%.*]] = sdiv i32 [[COUNT_SUB]], 1
+// CHECK:    [[COUNT_ADD:%.*]] = add nsw i32 [[DIV]], 1
+// CHECK:    [[COUNT:%.*]] = phi i32 [ 0, %{{.*}} ], [ [[COUNT_ADD]], %{{.*}} ]
+// CHECK:    [[SUB12:%.*]] = sub nsw i32 [[COUNT]], 1
 // CHECK:    store i32 [[SUB12]], ptr [[DOTCAPTURE_EXPR_9]],
 // CHECK:    [[TMP65:%.*]] = call ptr @__kmpc_omp_task_alloc(ptr {{.+}}, i32 [[TMP0]], i32 1, i64 888, i64 40, ptr @[[TASK:.+]])
 // CHECK:    call void @__kmpc_taskloop(ptr {{.+}}, i32 [[TMP0]], ptr [[TMP65]], i32 1, ptr %{{.+}}, ptr %{{.+}}, i64 %{{.+}}, i32 1, i32 0, i64 0, ptr null)

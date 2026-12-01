@@ -30,116 +30,194 @@ void foo(int t) {
 // IR-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // IR-NEXT:    [[TMP2TMP1:%.*]] = alloca i32, align 4
 // IR-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// IR-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // IR-NEXT:    [[DOTCAPTURE_EXPR_2:%.*]] = alloca i32, align 4
-// IR-NEXT:    [[DOTCAPTURE_EXPR_3:%.*]] = alloca i64, align 8
+// IR-NEXT:    [[DOTDIFF3:%.*]] = alloca i32, align 4
+// IR-NEXT:    [[DOTCAPTURE_EXPR_5:%.*]] = alloca i64, align 8
 // IR-NEXT:    [[DOTOMP_LB:%.*]] = alloca i64, align 8
 // IR-NEXT:    [[DOTOMP_UB:%.*]] = alloca i64, align 8
-// IR-NEXT:    [[I8:%.*]] = alloca i32, align 4
-// IR-NEXT:    [[J9:%.*]] = alloca i32, align 4
+// IR-NEXT:    [[I17:%.*]] = alloca i32, align 4
+// IR-NEXT:    [[J18:%.*]] = alloca i32, align 4
 // IR-NEXT:    [[DOTOMP_IV:%.*]] = alloca i64, align 8
-// IR-NEXT:    [[I11:%.*]] = alloca i32, align 4
-// IR-NEXT:    [[J12:%.*]] = alloca i32, align 4
-// IR-NEXT:    [[Z13:%.*]] = alloca i32, align 4
+// IR-NEXT:    [[I21:%.*]] = alloca i32, align 4
+// IR-NEXT:    [[J22:%.*]] = alloca i32, align 4
+// IR-NEXT:    [[Z23:%.*]] = alloca i32, align 4
 // IR-NEXT:    store i32 [[T]], ptr [[T_ADDR]], align 4
 // IR-NEXT:    [[TMP0:%.*]] = load i32, ptr [[T_ADDR]], align 4
 // IR-NEXT:    store i32 [[TMP0]], ptr [[DOTCAPTURE_EXPR_]], align 4
-// IR-NEXT:    [[TMP1:%.*]] = load i32, ptr [[T_ADDR]], align 4
-// IR-NEXT:    store i32 [[TMP1]], ptr [[DOTCAPTURE_EXPR_2]], align 4
-// IR-NEXT:    [[TMP2:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// IR-NEXT:    [[SUB:%.*]] = sub nsw i32 [[TMP2]], 0
-// IR-NEXT:    [[DIV:%.*]] = sdiv i32 [[SUB]], 1
-// IR-NEXT:    [[CONV:%.*]] = sext i32 [[DIV]] to i64
+// IR-NEXT:    [[TMP1:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// IR-NEXT:    [[SUB:%.*]] = sub nsw i32 [[TMP1]], 0
+// IR-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// IR-NEXT:    [[TMP2:%.*]] = load i32, ptr [[T_ADDR]], align 4
+// IR-NEXT:    store i32 [[TMP2]], ptr [[DOTCAPTURE_EXPR_2]], align 4
 // IR-NEXT:    [[TMP3:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
 // IR-NEXT:    [[SUB4:%.*]] = sub nsw i32 [[TMP3]], 0
-// IR-NEXT:    [[DIV5:%.*]] = sdiv i32 [[SUB4]], 1
-// IR-NEXT:    [[CONV6:%.*]] = sext i32 [[DIV5]] to i64
-// IR-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV]], [[CONV6]]
-// IR-NEXT:    [[SUB7:%.*]] = sub nsw i64 [[MUL]], 1
-// IR-NEXT:    store i64 [[SUB7]], ptr [[DOTCAPTURE_EXPR_3]], align 8
+// IR-NEXT:    store i32 [[SUB4]], ptr [[DOTDIFF3]], align 4
+// IR-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// IR-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP4]], 0
+// IR-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// IR:       cond.true:
+// IR-NEXT:    br label [[COND_END:%.*]]
+// IR:       cond.false:
+// IR-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// IR-NEXT:    [[SUB6:%.*]] = sub nsw i32 [[TMP5]], 1
+// IR-NEXT:    [[DIV:%.*]] = sdiv i32 [[SUB6]], 1
+// IR-NEXT:    [[ADD:%.*]] = add nsw i32 [[DIV]], 1
+// IR-NEXT:    br label [[COND_END]]
+// IR:       cond.end:
+// IR-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// IR-NEXT:    [[CONV:%.*]] = sext i32 [[COND]] to i64
+// IR-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF3]], align 4
+// IR-NEXT:    [[CMP7:%.*]] = icmp eq i32 [[TMP6]], 0
+// IR-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// IR:       cond.true8:
+// IR-NEXT:    br label [[COND_END13:%.*]]
+// IR:       cond.false9:
+// IR-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTDIFF3]], align 4
+// IR-NEXT:    [[SUB10:%.*]] = sub nsw i32 [[TMP7]], 1
+// IR-NEXT:    [[DIV11:%.*]] = sdiv i32 [[SUB10]], 1
+// IR-NEXT:    [[ADD12:%.*]] = add nsw i32 [[DIV11]], 1
+// IR-NEXT:    br label [[COND_END13]]
+// IR:       cond.end13:
+// IR-NEXT:    [[COND14:%.*]] = phi i32 [ 0, [[COND_TRUE8]] ], [ [[ADD12]], [[COND_FALSE9]] ]
+// IR-NEXT:    [[CONV15:%.*]] = sext i32 [[COND14]] to i64
+// IR-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV]], [[CONV15]]
+// IR-NEXT:    [[SUB16:%.*]] = sub nsw i64 [[MUL]], 1
+// IR-NEXT:    store i64 [[SUB16]], ptr [[DOTCAPTURE_EXPR_5]], align 8
 // IR-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
-// IR-NEXT:    [[TMP4:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_3]], align 8
-// IR-NEXT:    store i64 [[TMP4]], ptr [[DOTOMP_UB]], align 8
-// IR-NEXT:    store i32 0, ptr [[I8]], align 4
-// IR-NEXT:    store i32 0, ptr [[J9]], align 4
-// IR-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// IR-NEXT:    [[CMP:%.*]] = icmp slt i32 0, [[TMP5]]
-// IR-NEXT:    br i1 [[CMP]], label [[LAND_LHS_TRUE:%.*]], label [[SIMD_IF_END:%.*]]
+// IR-NEXT:    [[TMP8:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_5]], align 8
+// IR-NEXT:    store i64 [[TMP8]], ptr [[DOTOMP_UB]], align 8
+// IR-NEXT:    store i32 0, ptr [[I17]], align 4
+// IR-NEXT:    store i32 0, ptr [[J18]], align 4
+// IR-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// IR-NEXT:    [[CMP19:%.*]] = icmp slt i32 0, [[TMP9]]
+// IR-NEXT:    br i1 [[CMP19]], label [[LAND_LHS_TRUE:%.*]], label [[SIMD_IF_END:%.*]]
 // IR:       land.lhs.true:
-// IR-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
-// IR-NEXT:    [[CMP10:%.*]] = icmp slt i32 0, [[TMP6]]
-// IR-NEXT:    br i1 [[CMP10]], label [[SIMD_IF_THEN:%.*]], label [[SIMD_IF_END]]
+// IR-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
+// IR-NEXT:    [[CMP20:%.*]] = icmp slt i32 0, [[TMP10]]
+// IR-NEXT:    br i1 [[CMP20]], label [[SIMD_IF_THEN:%.*]], label [[SIMD_IF_END]]
 // IR:       simd.if.then:
-// IR-NEXT:    [[TMP7:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// IR-NEXT:    store i64 [[TMP7]], ptr [[DOTOMP_IV]], align 8
-// IR-NEXT:    store i32 0, ptr [[Z13]], align 4
+// IR-NEXT:    [[TMP11:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
+// IR-NEXT:    store i64 [[TMP11]], ptr [[DOTOMP_IV]], align 8
+// IR-NEXT:    store i32 0, ptr [[Z23]], align 4
 // IR-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // IR:       omp.inner.for.cond:
-// IR-NEXT:    [[TMP8:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP3:![0-9]+]]
-// IR-NEXT:    [[TMP9:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8, !llvm.access.group [[ACC_GRP3]]
-// IR-NEXT:    [[CMP14:%.*]] = icmp sle i64 [[TMP8]], [[TMP9]]
-// IR-NEXT:    br i1 [[CMP14]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// IR-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP2:![0-9]+]]
+// IR-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[CMP24:%.*]] = icmp sle i64 [[TMP12]], [[TMP13]]
+// IR-NEXT:    br i1 [[CMP24]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
 // IR:       omp.inner.for.body:
-// IR-NEXT:    [[TMP10:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP3]]
-// IR-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-NEXT:    [[SUB15:%.*]] = sub nsw i32 [[TMP11]], 0
-// IR-NEXT:    [[DIV16:%.*]] = sdiv i32 [[SUB15]], 1
-// IR-NEXT:    [[MUL17:%.*]] = mul nsw i32 1, [[DIV16]]
-// IR-NEXT:    [[CONV18:%.*]] = sext i32 [[MUL17]] to i64
-// IR-NEXT:    [[DIV19:%.*]] = sdiv i64 [[TMP10]], [[CONV18]]
-// IR-NEXT:    [[MUL20:%.*]] = mul nsw i64 [[DIV19]], 1
-// IR-NEXT:    [[ADD21:%.*]] = add nsw i64 0, [[MUL20]]
-// IR-NEXT:    [[CONV22:%.*]] = trunc i64 [[ADD21]] to i32
-// IR-NEXT:    store i32 [[CONV22]], ptr [[I11]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP3]]
-// IR-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP3]]
-// IR-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-NEXT:    [[SUB23:%.*]] = sub nsw i32 [[TMP14]], 0
-// IR-NEXT:    [[DIV24:%.*]] = sdiv i32 [[SUB23]], 1
-// IR-NEXT:    [[MUL25:%.*]] = mul nsw i32 1, [[DIV24]]
-// IR-NEXT:    [[CONV26:%.*]] = sext i32 [[MUL25]] to i64
-// IR-NEXT:    [[DIV27:%.*]] = sdiv i64 [[TMP13]], [[CONV26]]
-// IR-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-NEXT:    [[SUB28:%.*]] = sub nsw i32 [[TMP15]], 0
+// IR-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTDIFF3]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[CMP25:%.*]] = icmp eq i32 [[TMP15]], 0
+// IR-NEXT:    br i1 [[CMP25]], label [[COND_TRUE26:%.*]], label [[COND_FALSE27:%.*]]
+// IR:       cond.true26:
+// IR-NEXT:    br label [[COND_END31:%.*]]
+// IR:       cond.false27:
+// IR-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTDIFF3]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[SUB28:%.*]] = sub nsw i32 [[TMP16]], 1
 // IR-NEXT:    [[DIV29:%.*]] = sdiv i32 [[SUB28]], 1
-// IR-NEXT:    [[MUL30:%.*]] = mul nsw i32 1, [[DIV29]]
-// IR-NEXT:    [[CONV31:%.*]] = sext i32 [[MUL30]] to i64
-// IR-NEXT:    [[MUL32:%.*]] = mul nsw i64 [[DIV27]], [[CONV31]]
-// IR-NEXT:    [[SUB33:%.*]] = sub nsw i64 [[TMP12]], [[MUL32]]
-// IR-NEXT:    [[MUL34:%.*]] = mul nsw i64 [[SUB33]], 1
-// IR-NEXT:    [[ADD35:%.*]] = add nsw i64 0, [[MUL34]]
-// IR-NEXT:    [[CONV36:%.*]] = trunc i64 [[ADD35]] to i32
-// IR-NEXT:    store i32 [[CONV36]], ptr [[J12]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-NEXT:    [[TMP16:%.*]] = load i32, ptr [[I11]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-NEXT:    [[TMP17:%.*]] = load i32, ptr [[J12]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-NEXT:    [[ADD37:%.*]] = add nsw i32 [[TMP16]], [[TMP17]]
-// IR-NEXT:    [[TMP18:%.*]] = load i32, ptr [[Z13]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-NEXT:    [[ADD38:%.*]] = add nsw i32 [[TMP18]], [[ADD37]]
-// IR-NEXT:    store i32 [[ADD38]], ptr [[Z13]], align 4, !llvm.access.group [[ACC_GRP3]]
+// IR-NEXT:    [[ADD30:%.*]] = add nsw i32 [[DIV29]], 1
+// IR-NEXT:    br label [[COND_END31]]
+// IR:       cond.end31:
+// IR-NEXT:    [[COND32:%.*]] = phi i32 [ 0, [[COND_TRUE26]] ], [ [[ADD30]], [[COND_FALSE27]] ]
+// IR-NEXT:    [[MUL33:%.*]] = mul nsw i32 1, [[COND32]]
+// IR-NEXT:    [[CONV34:%.*]] = sext i32 [[MUL33]] to i64
+// IR-NEXT:    [[DIV35:%.*]] = sdiv i64 [[TMP14]], [[CONV34]]
+// IR-NEXT:    [[MUL36:%.*]] = mul nsw i64 [[DIV35]], 1
+// IR-NEXT:    [[ADD37:%.*]] = add nsw i64 0, [[MUL36]]
+// IR-NEXT:    [[CONV38:%.*]] = trunc i64 [[ADD37]] to i32
+// IR-NEXT:    store i32 [[CONV38]], ptr [[I21]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTDIFF3]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[CMP39:%.*]] = icmp eq i32 [[TMP19]], 0
+// IR-NEXT:    br i1 [[CMP39]], label [[COND_TRUE40:%.*]], label [[COND_FALSE41:%.*]]
+// IR:       cond.true40:
+// IR-NEXT:    br label [[COND_END45:%.*]]
+// IR:       cond.false41:
+// IR-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTDIFF3]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[SUB42:%.*]] = sub nsw i32 [[TMP20]], 1
+// IR-NEXT:    [[DIV43:%.*]] = sdiv i32 [[SUB42]], 1
+// IR-NEXT:    [[ADD44:%.*]] = add nsw i32 [[DIV43]], 1
+// IR-NEXT:    br label [[COND_END45]]
+// IR:       cond.end45:
+// IR-NEXT:    [[COND46:%.*]] = phi i32 [ 0, [[COND_TRUE40]] ], [ [[ADD44]], [[COND_FALSE41]] ]
+// IR-NEXT:    [[MUL47:%.*]] = mul nsw i32 1, [[COND46]]
+// IR-NEXT:    [[CONV48:%.*]] = sext i32 [[MUL47]] to i64
+// IR-NEXT:    [[DIV49:%.*]] = sdiv i64 [[TMP18]], [[CONV48]]
+// IR-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTDIFF3]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[CMP50:%.*]] = icmp eq i32 [[TMP21]], 0
+// IR-NEXT:    br i1 [[CMP50]], label [[COND_TRUE51:%.*]], label [[COND_FALSE52:%.*]]
+// IR:       cond.true51:
+// IR-NEXT:    br label [[COND_END56:%.*]]
+// IR:       cond.false52:
+// IR-NEXT:    [[TMP22:%.*]] = load i32, ptr [[DOTDIFF3]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[SUB53:%.*]] = sub nsw i32 [[TMP22]], 1
+// IR-NEXT:    [[DIV54:%.*]] = sdiv i32 [[SUB53]], 1
+// IR-NEXT:    [[ADD55:%.*]] = add nsw i32 [[DIV54]], 1
+// IR-NEXT:    br label [[COND_END56]]
+// IR:       cond.end56:
+// IR-NEXT:    [[COND57:%.*]] = phi i32 [ 0, [[COND_TRUE51]] ], [ [[ADD55]], [[COND_FALSE52]] ]
+// IR-NEXT:    [[MUL58:%.*]] = mul nsw i32 1, [[COND57]]
+// IR-NEXT:    [[CONV59:%.*]] = sext i32 [[MUL58]] to i64
+// IR-NEXT:    [[MUL60:%.*]] = mul nsw i64 [[DIV49]], [[CONV59]]
+// IR-NEXT:    [[SUB61:%.*]] = sub nsw i64 [[TMP17]], [[MUL60]]
+// IR-NEXT:    [[MUL62:%.*]] = mul nsw i64 [[SUB61]], 1
+// IR-NEXT:    [[ADD63:%.*]] = add nsw i64 0, [[MUL62]]
+// IR-NEXT:    [[CONV64:%.*]] = trunc i64 [[ADD63]] to i32
+// IR-NEXT:    store i32 [[CONV64]], ptr [[J22]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[TMP23:%.*]] = load i32, ptr [[I21]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[TMP24:%.*]] = load i32, ptr [[J22]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[ADD65:%.*]] = add nsw i32 [[TMP23]], [[TMP24]]
+// IR-NEXT:    [[TMP25:%.*]] = load i32, ptr [[Z23]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[ADD66:%.*]] = add nsw i32 [[TMP25]], [[ADD65]]
+// IR-NEXT:    store i32 [[ADD66]], ptr [[Z23]], align 4, !llvm.access.group [[ACC_GRP2]]
 // IR-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // IR:       omp.body.continue:
 // IR-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // IR:       omp.inner.for.inc:
-// IR-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP3]]
-// IR-NEXT:    [[ADD39:%.*]] = add nsw i64 [[TMP19]], 1
-// IR-NEXT:    store i64 [[ADD39]], ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP3]]
-// IR-NEXT:    br label [[OMP_INNER_FOR_COND]], !llvm.loop [[LOOP4:![0-9]+]]
+// IR-NEXT:    [[TMP26:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    [[ADD67:%.*]] = add nsw i64 [[TMP26]], 1
+// IR-NEXT:    store i64 [[ADD67]], ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP2]]
+// IR-NEXT:    br label [[OMP_INNER_FOR_COND]], !llvm.loop [[LOOP3:![0-9]+]]
 // IR:       omp.inner.for.end:
-// IR-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// IR-NEXT:    [[SUB40:%.*]] = sub nsw i32 [[TMP20]], 0
-// IR-NEXT:    [[DIV41:%.*]] = sdiv i32 [[SUB40]], 1
-// IR-NEXT:    [[MUL42:%.*]] = mul nsw i32 [[DIV41]], 1
-// IR-NEXT:    [[ADD43:%.*]] = add nsw i32 0, [[MUL42]]
-// IR-NEXT:    store i32 [[ADD43]], ptr [[I11]], align 4
-// IR-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
-// IR-NEXT:    [[SUB44:%.*]] = sub nsw i32 [[TMP21]], 0
-// IR-NEXT:    [[DIV45:%.*]] = sdiv i32 [[SUB44]], 1
-// IR-NEXT:    [[MUL46:%.*]] = mul nsw i32 [[DIV45]], 1
-// IR-NEXT:    [[ADD47:%.*]] = add nsw i32 0, [[MUL46]]
-// IR-NEXT:    store i32 [[ADD47]], ptr [[J]], align 4
-// IR-NEXT:    [[TMP22:%.*]] = load i32, ptr [[Z]], align 4
-// IR-NEXT:    [[TMP23:%.*]] = load i32, ptr [[Z13]], align 4
-// IR-NEXT:    [[ADD48:%.*]] = add nsw i32 [[TMP22]], [[TMP23]]
-// IR-NEXT:    store i32 [[ADD48]], ptr [[Z]], align 4
+// IR-NEXT:    [[TMP27:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// IR-NEXT:    [[CMP68:%.*]] = icmp eq i32 [[TMP27]], 0
+// IR-NEXT:    br i1 [[CMP68]], label [[COND_TRUE69:%.*]], label [[COND_FALSE70:%.*]]
+// IR:       cond.true69:
+// IR-NEXT:    br label [[COND_END74:%.*]]
+// IR:       cond.false70:
+// IR-NEXT:    [[TMP28:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// IR-NEXT:    [[SUB71:%.*]] = sub nsw i32 [[TMP28]], 1
+// IR-NEXT:    [[DIV72:%.*]] = sdiv i32 [[SUB71]], 1
+// IR-NEXT:    [[ADD73:%.*]] = add nsw i32 [[DIV72]], 1
+// IR-NEXT:    br label [[COND_END74]]
+// IR:       cond.end74:
+// IR-NEXT:    [[COND75:%.*]] = phi i32 [ 0, [[COND_TRUE69]] ], [ [[ADD73]], [[COND_FALSE70]] ]
+// IR-NEXT:    [[MUL76:%.*]] = mul nsw i32 [[COND75]], 1
+// IR-NEXT:    [[ADD77:%.*]] = add nsw i32 0, [[MUL76]]
+// IR-NEXT:    store i32 [[ADD77]], ptr [[I21]], align 4
+// IR-NEXT:    [[TMP29:%.*]] = load i32, ptr [[DOTDIFF3]], align 4
+// IR-NEXT:    [[CMP78:%.*]] = icmp eq i32 [[TMP29]], 0
+// IR-NEXT:    br i1 [[CMP78]], label [[COND_TRUE79:%.*]], label [[COND_FALSE80:%.*]]
+// IR:       cond.true79:
+// IR-NEXT:    br label [[COND_END84:%.*]]
+// IR:       cond.false80:
+// IR-NEXT:    [[TMP30:%.*]] = load i32, ptr [[DOTDIFF3]], align 4
+// IR-NEXT:    [[SUB81:%.*]] = sub nsw i32 [[TMP30]], 1
+// IR-NEXT:    [[DIV82:%.*]] = sdiv i32 [[SUB81]], 1
+// IR-NEXT:    [[ADD83:%.*]] = add nsw i32 [[DIV82]], 1
+// IR-NEXT:    br label [[COND_END84]]
+// IR:       cond.end84:
+// IR-NEXT:    [[COND85:%.*]] = phi i32 [ 0, [[COND_TRUE79]] ], [ [[ADD83]], [[COND_FALSE80]] ]
+// IR-NEXT:    [[MUL86:%.*]] = mul nsw i32 [[COND85]], 1
+// IR-NEXT:    [[ADD87:%.*]] = add nsw i32 0, [[MUL86]]
+// IR-NEXT:    store i32 [[ADD87]], ptr [[J]], align 4
+// IR-NEXT:    [[TMP31:%.*]] = load i32, ptr [[Z]], align 4
+// IR-NEXT:    [[TMP32:%.*]] = load i32, ptr [[Z23]], align 4
+// IR-NEXT:    [[ADD88:%.*]] = add nsw i32 [[TMP31]], [[TMP32]]
+// IR-NEXT:    store i32 [[ADD88]], ptr [[Z]], align 4
 // IR-NEXT:    br label [[SIMD_IF_END]]
 // IR:       simd.if.end:
 // IR-NEXT:    ret void
@@ -155,116 +233,194 @@ void foo(int t) {
 // IR-PCH-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // IR-PCH-NEXT:    [[TMP2TMP1:%.*]] = alloca i32, align 4
 // IR-PCH-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// IR-PCH-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // IR-PCH-NEXT:    [[DOTCAPTURE_EXPR_2:%.*]] = alloca i32, align 4
-// IR-PCH-NEXT:    [[DOTCAPTURE_EXPR_3:%.*]] = alloca i64, align 8
+// IR-PCH-NEXT:    [[DOTDIFF3:%.*]] = alloca i32, align 4
+// IR-PCH-NEXT:    [[DOTCAPTURE_EXPR_5:%.*]] = alloca i64, align 8
 // IR-PCH-NEXT:    [[DOTOMP_LB:%.*]] = alloca i64, align 8
 // IR-PCH-NEXT:    [[DOTOMP_UB:%.*]] = alloca i64, align 8
-// IR-PCH-NEXT:    [[I8:%.*]] = alloca i32, align 4
-// IR-PCH-NEXT:    [[J9:%.*]] = alloca i32, align 4
+// IR-PCH-NEXT:    [[I17:%.*]] = alloca i32, align 4
+// IR-PCH-NEXT:    [[J18:%.*]] = alloca i32, align 4
 // IR-PCH-NEXT:    [[DOTOMP_IV:%.*]] = alloca i64, align 8
-// IR-PCH-NEXT:    [[I11:%.*]] = alloca i32, align 4
-// IR-PCH-NEXT:    [[J12:%.*]] = alloca i32, align 4
-// IR-PCH-NEXT:    [[Z13:%.*]] = alloca i32, align 4
+// IR-PCH-NEXT:    [[I21:%.*]] = alloca i32, align 4
+// IR-PCH-NEXT:    [[J22:%.*]] = alloca i32, align 4
+// IR-PCH-NEXT:    [[Z23:%.*]] = alloca i32, align 4
 // IR-PCH-NEXT:    store i32 [[T]], ptr [[T_ADDR]], align 4
 // IR-PCH-NEXT:    [[TMP0:%.*]] = load i32, ptr [[T_ADDR]], align 4
 // IR-PCH-NEXT:    store i32 [[TMP0]], ptr [[DOTCAPTURE_EXPR_]], align 4
-// IR-PCH-NEXT:    [[TMP1:%.*]] = load i32, ptr [[T_ADDR]], align 4
-// IR-PCH-NEXT:    store i32 [[TMP1]], ptr [[DOTCAPTURE_EXPR_2]], align 4
-// IR-PCH-NEXT:    [[TMP2:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// IR-PCH-NEXT:    [[SUB:%.*]] = sub nsw i32 [[TMP2]], 0
-// IR-PCH-NEXT:    [[DIV:%.*]] = sdiv i32 [[SUB]], 1
-// IR-PCH-NEXT:    [[CONV:%.*]] = sext i32 [[DIV]] to i64
+// IR-PCH-NEXT:    [[TMP1:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// IR-PCH-NEXT:    [[SUB:%.*]] = sub nsw i32 [[TMP1]], 0
+// IR-PCH-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// IR-PCH-NEXT:    [[TMP2:%.*]] = load i32, ptr [[T_ADDR]], align 4
+// IR-PCH-NEXT:    store i32 [[TMP2]], ptr [[DOTCAPTURE_EXPR_2]], align 4
 // IR-PCH-NEXT:    [[TMP3:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
 // IR-PCH-NEXT:    [[SUB4:%.*]] = sub nsw i32 [[TMP3]], 0
-// IR-PCH-NEXT:    [[DIV5:%.*]] = sdiv i32 [[SUB4]], 1
-// IR-PCH-NEXT:    [[CONV6:%.*]] = sext i32 [[DIV5]] to i64
-// IR-PCH-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV]], [[CONV6]]
-// IR-PCH-NEXT:    [[SUB7:%.*]] = sub nsw i64 [[MUL]], 1
-// IR-PCH-NEXT:    store i64 [[SUB7]], ptr [[DOTCAPTURE_EXPR_3]], align 8
+// IR-PCH-NEXT:    store i32 [[SUB4]], ptr [[DOTDIFF3]], align 4
+// IR-PCH-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// IR-PCH-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP4]], 0
+// IR-PCH-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// IR-PCH:       cond.true:
+// IR-PCH-NEXT:    br label [[COND_END:%.*]]
+// IR-PCH:       cond.false:
+// IR-PCH-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// IR-PCH-NEXT:    [[SUB6:%.*]] = sub nsw i32 [[TMP5]], 1
+// IR-PCH-NEXT:    [[DIV:%.*]] = sdiv i32 [[SUB6]], 1
+// IR-PCH-NEXT:    [[ADD:%.*]] = add nsw i32 [[DIV]], 1
+// IR-PCH-NEXT:    br label [[COND_END]]
+// IR-PCH:       cond.end:
+// IR-PCH-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// IR-PCH-NEXT:    [[CONV:%.*]] = sext i32 [[COND]] to i64
+// IR-PCH-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF3]], align 4
+// IR-PCH-NEXT:    [[CMP7:%.*]] = icmp eq i32 [[TMP6]], 0
+// IR-PCH-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// IR-PCH:       cond.true8:
+// IR-PCH-NEXT:    br label [[COND_END13:%.*]]
+// IR-PCH:       cond.false9:
+// IR-PCH-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTDIFF3]], align 4
+// IR-PCH-NEXT:    [[SUB10:%.*]] = sub nsw i32 [[TMP7]], 1
+// IR-PCH-NEXT:    [[DIV11:%.*]] = sdiv i32 [[SUB10]], 1
+// IR-PCH-NEXT:    [[ADD12:%.*]] = add nsw i32 [[DIV11]], 1
+// IR-PCH-NEXT:    br label [[COND_END13]]
+// IR-PCH:       cond.end13:
+// IR-PCH-NEXT:    [[COND14:%.*]] = phi i32 [ 0, [[COND_TRUE8]] ], [ [[ADD12]], [[COND_FALSE9]] ]
+// IR-PCH-NEXT:    [[CONV15:%.*]] = sext i32 [[COND14]] to i64
+// IR-PCH-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV]], [[CONV15]]
+// IR-PCH-NEXT:    [[SUB16:%.*]] = sub nsw i64 [[MUL]], 1
+// IR-PCH-NEXT:    store i64 [[SUB16]], ptr [[DOTCAPTURE_EXPR_5]], align 8
 // IR-PCH-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
-// IR-PCH-NEXT:    [[TMP4:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_3]], align 8
-// IR-PCH-NEXT:    store i64 [[TMP4]], ptr [[DOTOMP_UB]], align 8
-// IR-PCH-NEXT:    store i32 0, ptr [[I8]], align 4
-// IR-PCH-NEXT:    store i32 0, ptr [[J9]], align 4
-// IR-PCH-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// IR-PCH-NEXT:    [[CMP:%.*]] = icmp slt i32 0, [[TMP5]]
-// IR-PCH-NEXT:    br i1 [[CMP]], label [[LAND_LHS_TRUE:%.*]], label [[SIMD_IF_END:%.*]]
+// IR-PCH-NEXT:    [[TMP8:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_5]], align 8
+// IR-PCH-NEXT:    store i64 [[TMP8]], ptr [[DOTOMP_UB]], align 8
+// IR-PCH-NEXT:    store i32 0, ptr [[I17]], align 4
+// IR-PCH-NEXT:    store i32 0, ptr [[J18]], align 4
+// IR-PCH-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// IR-PCH-NEXT:    [[CMP19:%.*]] = icmp slt i32 0, [[TMP9]]
+// IR-PCH-NEXT:    br i1 [[CMP19]], label [[LAND_LHS_TRUE:%.*]], label [[SIMD_IF_END:%.*]]
 // IR-PCH:       land.lhs.true:
-// IR-PCH-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
-// IR-PCH-NEXT:    [[CMP10:%.*]] = icmp slt i32 0, [[TMP6]]
-// IR-PCH-NEXT:    br i1 [[CMP10]], label [[SIMD_IF_THEN:%.*]], label [[SIMD_IF_END]]
+// IR-PCH-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
+// IR-PCH-NEXT:    [[CMP20:%.*]] = icmp slt i32 0, [[TMP10]]
+// IR-PCH-NEXT:    br i1 [[CMP20]], label [[SIMD_IF_THEN:%.*]], label [[SIMD_IF_END]]
 // IR-PCH:       simd.if.then:
-// IR-PCH-NEXT:    [[TMP7:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// IR-PCH-NEXT:    store i64 [[TMP7]], ptr [[DOTOMP_IV]], align 8
-// IR-PCH-NEXT:    store i32 0, ptr [[Z13]], align 4
+// IR-PCH-NEXT:    [[TMP11:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
+// IR-PCH-NEXT:    store i64 [[TMP11]], ptr [[DOTOMP_IV]], align 8
+// IR-PCH-NEXT:    store i32 0, ptr [[Z23]], align 4
 // IR-PCH-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // IR-PCH:       omp.inner.for.cond:
-// IR-PCH-NEXT:    [[TMP8:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP3:![0-9]+]]
-// IR-PCH-NEXT:    [[TMP9:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8, !llvm.access.group [[ACC_GRP3]]
-// IR-PCH-NEXT:    [[CMP14:%.*]] = icmp sle i64 [[TMP8]], [[TMP9]]
-// IR-PCH-NEXT:    br i1 [[CMP14]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// IR-PCH-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP2:![0-9]+]]
+// IR-PCH-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[CMP24:%.*]] = icmp sle i64 [[TMP12]], [[TMP13]]
+// IR-PCH-NEXT:    br i1 [[CMP24]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
 // IR-PCH:       omp.inner.for.body:
-// IR-PCH-NEXT:    [[TMP10:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP3]]
-// IR-PCH-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-PCH-NEXT:    [[SUB15:%.*]] = sub nsw i32 [[TMP11]], 0
-// IR-PCH-NEXT:    [[DIV16:%.*]] = sdiv i32 [[SUB15]], 1
-// IR-PCH-NEXT:    [[MUL17:%.*]] = mul nsw i32 1, [[DIV16]]
-// IR-PCH-NEXT:    [[CONV18:%.*]] = sext i32 [[MUL17]] to i64
-// IR-PCH-NEXT:    [[DIV19:%.*]] = sdiv i64 [[TMP10]], [[CONV18]]
-// IR-PCH-NEXT:    [[MUL20:%.*]] = mul nsw i64 [[DIV19]], 1
-// IR-PCH-NEXT:    [[ADD21:%.*]] = add nsw i64 0, [[MUL20]]
-// IR-PCH-NEXT:    [[CONV22:%.*]] = trunc i64 [[ADD21]] to i32
-// IR-PCH-NEXT:    store i32 [[CONV22]], ptr [[I11]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-PCH-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP3]]
-// IR-PCH-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP3]]
-// IR-PCH-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-PCH-NEXT:    [[SUB23:%.*]] = sub nsw i32 [[TMP14]], 0
-// IR-PCH-NEXT:    [[DIV24:%.*]] = sdiv i32 [[SUB23]], 1
-// IR-PCH-NEXT:    [[MUL25:%.*]] = mul nsw i32 1, [[DIV24]]
-// IR-PCH-NEXT:    [[CONV26:%.*]] = sext i32 [[MUL25]] to i64
-// IR-PCH-NEXT:    [[DIV27:%.*]] = sdiv i64 [[TMP13]], [[CONV26]]
-// IR-PCH-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-PCH-NEXT:    [[SUB28:%.*]] = sub nsw i32 [[TMP15]], 0
+// IR-PCH-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTDIFF3]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[CMP25:%.*]] = icmp eq i32 [[TMP15]], 0
+// IR-PCH-NEXT:    br i1 [[CMP25]], label [[COND_TRUE26:%.*]], label [[COND_FALSE27:%.*]]
+// IR-PCH:       cond.true26:
+// IR-PCH-NEXT:    br label [[COND_END31:%.*]]
+// IR-PCH:       cond.false27:
+// IR-PCH-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTDIFF3]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[SUB28:%.*]] = sub nsw i32 [[TMP16]], 1
 // IR-PCH-NEXT:    [[DIV29:%.*]] = sdiv i32 [[SUB28]], 1
-// IR-PCH-NEXT:    [[MUL30:%.*]] = mul nsw i32 1, [[DIV29]]
-// IR-PCH-NEXT:    [[CONV31:%.*]] = sext i32 [[MUL30]] to i64
-// IR-PCH-NEXT:    [[MUL32:%.*]] = mul nsw i64 [[DIV27]], [[CONV31]]
-// IR-PCH-NEXT:    [[SUB33:%.*]] = sub nsw i64 [[TMP12]], [[MUL32]]
-// IR-PCH-NEXT:    [[MUL34:%.*]] = mul nsw i64 [[SUB33]], 1
-// IR-PCH-NEXT:    [[ADD35:%.*]] = add nsw i64 0, [[MUL34]]
-// IR-PCH-NEXT:    [[CONV36:%.*]] = trunc i64 [[ADD35]] to i32
-// IR-PCH-NEXT:    store i32 [[CONV36]], ptr [[J12]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-PCH-NEXT:    [[TMP16:%.*]] = load i32, ptr [[I11]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-PCH-NEXT:    [[TMP17:%.*]] = load i32, ptr [[J12]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-PCH-NEXT:    [[ADD37:%.*]] = add nsw i32 [[TMP16]], [[TMP17]]
-// IR-PCH-NEXT:    [[TMP18:%.*]] = load i32, ptr [[Z13]], align 4, !llvm.access.group [[ACC_GRP3]]
-// IR-PCH-NEXT:    [[ADD38:%.*]] = add nsw i32 [[TMP18]], [[ADD37]]
-// IR-PCH-NEXT:    store i32 [[ADD38]], ptr [[Z13]], align 4, !llvm.access.group [[ACC_GRP3]]
+// IR-PCH-NEXT:    [[ADD30:%.*]] = add nsw i32 [[DIV29]], 1
+// IR-PCH-NEXT:    br label [[COND_END31]]
+// IR-PCH:       cond.end31:
+// IR-PCH-NEXT:    [[COND32:%.*]] = phi i32 [ 0, [[COND_TRUE26]] ], [ [[ADD30]], [[COND_FALSE27]] ]
+// IR-PCH-NEXT:    [[MUL33:%.*]] = mul nsw i32 1, [[COND32]]
+// IR-PCH-NEXT:    [[CONV34:%.*]] = sext i32 [[MUL33]] to i64
+// IR-PCH-NEXT:    [[DIV35:%.*]] = sdiv i64 [[TMP14]], [[CONV34]]
+// IR-PCH-NEXT:    [[MUL36:%.*]] = mul nsw i64 [[DIV35]], 1
+// IR-PCH-NEXT:    [[ADD37:%.*]] = add nsw i64 0, [[MUL36]]
+// IR-PCH-NEXT:    [[CONV38:%.*]] = trunc i64 [[ADD37]] to i32
+// IR-PCH-NEXT:    store i32 [[CONV38]], ptr [[I21]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTDIFF3]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[CMP39:%.*]] = icmp eq i32 [[TMP19]], 0
+// IR-PCH-NEXT:    br i1 [[CMP39]], label [[COND_TRUE40:%.*]], label [[COND_FALSE41:%.*]]
+// IR-PCH:       cond.true40:
+// IR-PCH-NEXT:    br label [[COND_END45:%.*]]
+// IR-PCH:       cond.false41:
+// IR-PCH-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTDIFF3]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[SUB42:%.*]] = sub nsw i32 [[TMP20]], 1
+// IR-PCH-NEXT:    [[DIV43:%.*]] = sdiv i32 [[SUB42]], 1
+// IR-PCH-NEXT:    [[ADD44:%.*]] = add nsw i32 [[DIV43]], 1
+// IR-PCH-NEXT:    br label [[COND_END45]]
+// IR-PCH:       cond.end45:
+// IR-PCH-NEXT:    [[COND46:%.*]] = phi i32 [ 0, [[COND_TRUE40]] ], [ [[ADD44]], [[COND_FALSE41]] ]
+// IR-PCH-NEXT:    [[MUL47:%.*]] = mul nsw i32 1, [[COND46]]
+// IR-PCH-NEXT:    [[CONV48:%.*]] = sext i32 [[MUL47]] to i64
+// IR-PCH-NEXT:    [[DIV49:%.*]] = sdiv i64 [[TMP18]], [[CONV48]]
+// IR-PCH-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTDIFF3]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[CMP50:%.*]] = icmp eq i32 [[TMP21]], 0
+// IR-PCH-NEXT:    br i1 [[CMP50]], label [[COND_TRUE51:%.*]], label [[COND_FALSE52:%.*]]
+// IR-PCH:       cond.true51:
+// IR-PCH-NEXT:    br label [[COND_END56:%.*]]
+// IR-PCH:       cond.false52:
+// IR-PCH-NEXT:    [[TMP22:%.*]] = load i32, ptr [[DOTDIFF3]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[SUB53:%.*]] = sub nsw i32 [[TMP22]], 1
+// IR-PCH-NEXT:    [[DIV54:%.*]] = sdiv i32 [[SUB53]], 1
+// IR-PCH-NEXT:    [[ADD55:%.*]] = add nsw i32 [[DIV54]], 1
+// IR-PCH-NEXT:    br label [[COND_END56]]
+// IR-PCH:       cond.end56:
+// IR-PCH-NEXT:    [[COND57:%.*]] = phi i32 [ 0, [[COND_TRUE51]] ], [ [[ADD55]], [[COND_FALSE52]] ]
+// IR-PCH-NEXT:    [[MUL58:%.*]] = mul nsw i32 1, [[COND57]]
+// IR-PCH-NEXT:    [[CONV59:%.*]] = sext i32 [[MUL58]] to i64
+// IR-PCH-NEXT:    [[MUL60:%.*]] = mul nsw i64 [[DIV49]], [[CONV59]]
+// IR-PCH-NEXT:    [[SUB61:%.*]] = sub nsw i64 [[TMP17]], [[MUL60]]
+// IR-PCH-NEXT:    [[MUL62:%.*]] = mul nsw i64 [[SUB61]], 1
+// IR-PCH-NEXT:    [[ADD63:%.*]] = add nsw i64 0, [[MUL62]]
+// IR-PCH-NEXT:    [[CONV64:%.*]] = trunc i64 [[ADD63]] to i32
+// IR-PCH-NEXT:    store i32 [[CONV64]], ptr [[J22]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[TMP23:%.*]] = load i32, ptr [[I21]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[TMP24:%.*]] = load i32, ptr [[J22]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[ADD65:%.*]] = add nsw i32 [[TMP23]], [[TMP24]]
+// IR-PCH-NEXT:    [[TMP25:%.*]] = load i32, ptr [[Z23]], align 4, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[ADD66:%.*]] = add nsw i32 [[TMP25]], [[ADD65]]
+// IR-PCH-NEXT:    store i32 [[ADD66]], ptr [[Z23]], align 4, !llvm.access.group [[ACC_GRP2]]
 // IR-PCH-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // IR-PCH:       omp.body.continue:
 // IR-PCH-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // IR-PCH:       omp.inner.for.inc:
-// IR-PCH-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP3]]
-// IR-PCH-NEXT:    [[ADD39:%.*]] = add nsw i64 [[TMP19]], 1
-// IR-PCH-NEXT:    store i64 [[ADD39]], ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP3]]
-// IR-PCH-NEXT:    br label [[OMP_INNER_FOR_COND]], !llvm.loop [[LOOP4:![0-9]+]]
+// IR-PCH-NEXT:    [[TMP26:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    [[ADD67:%.*]] = add nsw i64 [[TMP26]], 1
+// IR-PCH-NEXT:    store i64 [[ADD67]], ptr [[DOTOMP_IV]], align 8, !llvm.access.group [[ACC_GRP2]]
+// IR-PCH-NEXT:    br label [[OMP_INNER_FOR_COND]], !llvm.loop [[LOOP3:![0-9]+]]
 // IR-PCH:       omp.inner.for.end:
-// IR-PCH-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// IR-PCH-NEXT:    [[SUB40:%.*]] = sub nsw i32 [[TMP20]], 0
-// IR-PCH-NEXT:    [[DIV41:%.*]] = sdiv i32 [[SUB40]], 1
-// IR-PCH-NEXT:    [[MUL42:%.*]] = mul nsw i32 [[DIV41]], 1
-// IR-PCH-NEXT:    [[ADD43:%.*]] = add nsw i32 0, [[MUL42]]
-// IR-PCH-NEXT:    store i32 [[ADD43]], ptr [[I11]], align 4
-// IR-PCH-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
-// IR-PCH-NEXT:    [[SUB44:%.*]] = sub nsw i32 [[TMP21]], 0
-// IR-PCH-NEXT:    [[DIV45:%.*]] = sdiv i32 [[SUB44]], 1
-// IR-PCH-NEXT:    [[MUL46:%.*]] = mul nsw i32 [[DIV45]], 1
-// IR-PCH-NEXT:    [[ADD47:%.*]] = add nsw i32 0, [[MUL46]]
-// IR-PCH-NEXT:    store i32 [[ADD47]], ptr [[J]], align 4
-// IR-PCH-NEXT:    [[TMP22:%.*]] = load i32, ptr [[Z]], align 4
-// IR-PCH-NEXT:    [[TMP23:%.*]] = load i32, ptr [[Z13]], align 4
-// IR-PCH-NEXT:    [[ADD48:%.*]] = add nsw i32 [[TMP22]], [[TMP23]]
-// IR-PCH-NEXT:    store i32 [[ADD48]], ptr [[Z]], align 4
+// IR-PCH-NEXT:    [[TMP27:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// IR-PCH-NEXT:    [[CMP68:%.*]] = icmp eq i32 [[TMP27]], 0
+// IR-PCH-NEXT:    br i1 [[CMP68]], label [[COND_TRUE69:%.*]], label [[COND_FALSE70:%.*]]
+// IR-PCH:       cond.true69:
+// IR-PCH-NEXT:    br label [[COND_END74:%.*]]
+// IR-PCH:       cond.false70:
+// IR-PCH-NEXT:    [[TMP28:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// IR-PCH-NEXT:    [[SUB71:%.*]] = sub nsw i32 [[TMP28]], 1
+// IR-PCH-NEXT:    [[DIV72:%.*]] = sdiv i32 [[SUB71]], 1
+// IR-PCH-NEXT:    [[ADD73:%.*]] = add nsw i32 [[DIV72]], 1
+// IR-PCH-NEXT:    br label [[COND_END74]]
+// IR-PCH:       cond.end74:
+// IR-PCH-NEXT:    [[COND75:%.*]] = phi i32 [ 0, [[COND_TRUE69]] ], [ [[ADD73]], [[COND_FALSE70]] ]
+// IR-PCH-NEXT:    [[MUL76:%.*]] = mul nsw i32 [[COND75]], 1
+// IR-PCH-NEXT:    [[ADD77:%.*]] = add nsw i32 0, [[MUL76]]
+// IR-PCH-NEXT:    store i32 [[ADD77]], ptr [[I21]], align 4
+// IR-PCH-NEXT:    [[TMP29:%.*]] = load i32, ptr [[DOTDIFF3]], align 4
+// IR-PCH-NEXT:    [[CMP78:%.*]] = icmp eq i32 [[TMP29]], 0
+// IR-PCH-NEXT:    br i1 [[CMP78]], label [[COND_TRUE79:%.*]], label [[COND_FALSE80:%.*]]
+// IR-PCH:       cond.true79:
+// IR-PCH-NEXT:    br label [[COND_END84:%.*]]
+// IR-PCH:       cond.false80:
+// IR-PCH-NEXT:    [[TMP30:%.*]] = load i32, ptr [[DOTDIFF3]], align 4
+// IR-PCH-NEXT:    [[SUB81:%.*]] = sub nsw i32 [[TMP30]], 1
+// IR-PCH-NEXT:    [[DIV82:%.*]] = sdiv i32 [[SUB81]], 1
+// IR-PCH-NEXT:    [[ADD83:%.*]] = add nsw i32 [[DIV82]], 1
+// IR-PCH-NEXT:    br label [[COND_END84]]
+// IR-PCH:       cond.end84:
+// IR-PCH-NEXT:    [[COND85:%.*]] = phi i32 [ 0, [[COND_TRUE79]] ], [ [[ADD83]], [[COND_FALSE80]] ]
+// IR-PCH-NEXT:    [[MUL86:%.*]] = mul nsw i32 [[COND85]], 1
+// IR-PCH-NEXT:    [[ADD87:%.*]] = add nsw i32 0, [[MUL86]]
+// IR-PCH-NEXT:    store i32 [[ADD87]], ptr [[J]], align 4
+// IR-PCH-NEXT:    [[TMP31:%.*]] = load i32, ptr [[Z]], align 4
+// IR-PCH-NEXT:    [[TMP32:%.*]] = load i32, ptr [[Z23]], align 4
+// IR-PCH-NEXT:    [[ADD88:%.*]] = add nsw i32 [[TMP31]], [[TMP32]]
+// IR-PCH-NEXT:    store i32 [[ADD88]], ptr [[Z]], align 4
 // IR-PCH-NEXT:    br label [[SIMD_IF_END]]
 // IR-PCH:       simd.if.end:
 // IR-PCH-NEXT:    ret void

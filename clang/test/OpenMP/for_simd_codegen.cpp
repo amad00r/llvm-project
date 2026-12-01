@@ -525,10 +525,15 @@ void iter_simple(IterDouble ia, IterDouble ib, IterDouble ic) {
 //
 // Calculate number of iterations before the loop body.
 // CHECK: [[DIFF1:%.+]] = invoke {{.*}}i32 @{{.*}}IterDouble{{.*}}
-// CHECK: [[DIFF2:%.+]] = sub nsw i32 [[DIFF1]], 1
-// CHECK-NEXT: [[DIFF3:%.+]] = add nsw i32 [[DIFF2]], 1
-// CHECK-NEXT: [[DIFF4:%.+]] = sdiv i32 [[DIFF3]], 1
-// CHECK-NEXT: [[DIFF5:%.+]] = sub nsw i32 [[DIFF4]], 1
+// CHECK: store i32 [[DIFF1]], ptr [[DIFF_CAPTURE:%[^,]+]]
+// CHECK: [[EMPTY_DIFF:%.+]] = load i32, ptr [[DIFF_CAPTURE]]
+// CHECK: icmp eq i32 [[EMPTY_DIFF]], 0
+// CHECK: [[COUNT_DIFF:%.+]] = load i32, ptr [[DIFF_CAPTURE]]
+// CHECK-NEXT: [[DIFF2:%.+]] = sub nsw i32 [[COUNT_DIFF]], 1
+// CHECK-NEXT: [[DIFF4:%.+]] = sdiv i32 [[DIFF2]], 1
+// CHECK-NEXT: [[DIFF3:%.+]] = add nsw i32 [[DIFF4]], 1
+// CHECK: [[COUNT:%.+]] = phi i32 [ 0, %{{.*}} ], [ [[DIFF3]], %{{.*}} ]
+// CHECK-NEXT: [[DIFF5:%.+]] = sub nsw i32 [[COUNT]], 1
 // CHECK-NEXT: store i32 [[DIFF5]], ptr [[OMP_LAST_IT:%[^,]+]]{{.+}}
   #pragma omp for simd
 

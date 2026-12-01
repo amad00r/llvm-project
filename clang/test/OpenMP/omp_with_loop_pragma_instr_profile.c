@@ -16,7 +16,7 @@ void sub(double *restrict a, double *restrict b, int n) {
 // CHECK:         call void @llvm.instrprof.increment(
 // CHECK:       omp.precond.then:
 // CHECK-NEXT:    call void @llvm.instrprof.increment(
-// CHECK:       cond.true:
+// CHECK:       cond.true{{[0-9]*}}:
 // CHECK-NEXT:    call void @llvm.instrprof.increment(
 // CHECK:       omp.inner.for.body:
 // CHECK-NEXT:    call void @llvm.instrprof.increment(

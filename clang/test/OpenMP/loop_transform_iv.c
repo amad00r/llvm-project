@@ -52,7 +52,7 @@ void test_tile_variable_bound(int n) {
   #pragma omp tile sizes(3)
   for (i = 0; i < n; i++) {
   }
-  // CHECK: for.end14:
+  // CHECK: for.end{{[0-9]+}}:
   // CHECK: store i32 {{.*}}, ptr %i
   // After loop: i should equal n (loop-exit value per OpenMP 6.0 spec)
 }
@@ -142,16 +142,14 @@ void test_pointer_tile(void) {
   // CHECK: br i1 [[PRECOND]], label %[[IFTHEN:.*]], label %[[IFEND:.*]]
   // CHECK: [[IFTHEN]]:
   // CHECK: [[START:%.*]] = load ptr, ptr %.capture_expr.
-  // CHECK: [[END:%.*]] = load ptr, ptr %.capture_expr.{{[0-9]+}}
-  // CHECK: [[STARTDUP:%.*]] = load ptr, ptr %.capture_expr.
-  // CHECK: [[STARTCAST:%.*]] = ptrtoaddr ptr [[END]] to i64
-  // CHECK: [[ENDCAST:%.*]] = ptrtoaddr ptr [[STARTDUP]] to i64
-  // CHECK: [[DIFF:%.*]] = sub i64 [[STARTCAST]], [[ENDCAST]]
-  // CHECK: [[NUMELEM:%.*]] = sdiv exact i64 [[DIFF]], 4
-  // CHECK: [[SUB:%.*]] = sub nsw i64 [[NUMELEM]], 1
-  // CHECK: [[ADD:%.*]] = add nsw i64 [[SUB]], 1
-  // CHECK: [[DIV:%.*]] = sdiv i64 [[ADD]], 1
-  // CHECK: [[OFFSET:%.*]] = mul nsw i64 [[DIV]], 1
+  // CHECK: [[EMPTY_DIFF:%.*]] = load i64, ptr %.diff
+  // CHECK: icmp eq i64 [[EMPTY_DIFF]], 0
+  // CHECK: [[DIFF:%.*]] = load i64, ptr %.diff
+  // CHECK: [[SUB:%.*]] = sub nsw i64 [[DIFF]], 1
+  // CHECK-NEXT: [[DIV:%.*]] = sdiv i64 [[SUB]], 1
+  // CHECK-NEXT: [[ADD:%.*]] = add nsw i64 [[DIV]], 1
+  // CHECK: [[COUNT:%.*]] = phi i64 [ 0, %{{.*}} ], [ [[ADD]], %{{.*}} ]
+  // CHECK-NEXT: [[OFFSET:%.*]] = mul nsw i64 [[COUNT]], 1
   // CHECK: [[FINALPTR:%.*]] = getelementptr inbounds i32, ptr [[START]], i64 [[OFFSET]]
   // CHECK: store ptr [[FINALPTR]], ptr %p
   // CHECK: br label %[[IFEND]]
@@ -170,10 +168,9 @@ void test_pointer_reverse(void) {
   // CHECK: for.end{{.*}}:
   // CHECK: load ptr, ptr %.capture_expr.
   // CHECK: load ptr, ptr %.capture_expr.{{[0-9]+}}
-  // CHECK: ptrtoaddr ptr
-  // CHECK: ptrtoaddr ptr
-  // CHECK: sub i64
-  // CHECK: sdiv exact i64
+  // CHECK: load i64, ptr %.diff
+  // CHECK: icmp eq i64 {{.*}}, 0
+  // CHECK: phi i64 [ 0, %{{.*}} ], [ %{{.*}}, %{{.*}} ]
   // CHECK: mul nsw i64 {{.*}}, 1
   // CHECK: [[FINALPTR:%.*]] = getelementptr inbounds i32, ptr {{.*}}, i64
   // CHECK: store ptr [[FINALPTR]], ptr %q
@@ -182,6 +179,11 @@ void test_pointer_reverse(void) {
 
 void test_pointer_step(void) {
   // CHECK-LABEL: define {{.*}} @test_pointer_step
+  // The bound difference is captured before the loop and reused at loop exit.
+  // CHECK: [[ENDADDR:%.*]] = ptrtoaddr ptr {{.*}} to i64
+  // CHECK: [[STARTADDR:%.*]] = ptrtoaddr ptr {{.*}} to i64
+  // CHECK: [[DIFF:%.*]] = sub i64 [[ENDADDR]], [[STARTADDR]]
+  // CHECK: store i64 [[DIFF]], ptr [[DIFFCAPTURE:%.*]], align 8
   char buffer[30];
   char *ptr;
   #pragma omp tile sizes(4)
@@ -191,10 +193,9 @@ void test_pointer_step(void) {
   // CHECK: for.end{{.*}}:
   // CHECK: load ptr, ptr %.capture_expr.
   // CHECK: load ptr, ptr %.capture_expr.{{[0-9]+}}
-  // CHECK: ptrtoaddr ptr
-  // CHECK: ptrtoaddr ptr
-  // CHECK: sub i64
-  // CHECK: mul nsw i64 {{.*}}, 2
+  // CHECK: load i64, ptr [[DIFFCAPTURE]]
+  // CHECK: [[COUNT:%.*]] = phi i64 [ 0, %{{.*}} ], [ %{{.*}}, %{{.*}} ]
+  // CHECK: mul nsw i64 [[COUNT]], 2
   // CHECK: [[FINALPTR:%.*]] = getelementptr inbounds i8, ptr {{.*}}, i64
   // CHECK: store ptr [[FINALPTR]], ptr %ptr
   // After loop: ptr should point to buffer + 30 (loop-exit value)
@@ -218,10 +219,9 @@ void test_pointer_fuse(void) {
   // CHECK: for.end{{.*}}:
   // Finalization for p (first fused loop)
   // CHECK: load ptr, ptr %.capture_expr.
-  // CHECK: ptrtoaddr ptr
-  // CHECK: ptrtoaddr ptr
-  // CHECK: sub i64
-  // CHECK: sdiv exact i64
+  // CHECK: load i64, ptr %.diff
+  // CHECK: icmp eq i64 {{.*}}, 0
+  // CHECK: phi i64 [ 0, %{{.*}} ], [ %{{.*}}, %{{.*}} ]
   // CHECK: mul nsw i64 {{.*}}, 1
   // CHECK: [[P_FINAL:%.*]] = getelementptr inbounds i32, ptr {{.*}}, i64
   // CHECK: store ptr [[P_FINAL]], ptr %p

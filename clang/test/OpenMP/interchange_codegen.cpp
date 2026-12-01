@@ -175,12 +175,14 @@ extern "C" void foo10() {
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTNEW_STEP:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_2:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[J:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_5:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_6:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTNEW_STEP7:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_8:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTDIFF8:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_10:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTPERMUTED_0_IV_J:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTPERMUTED_1_IV_I:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    store i32 [[START1]], ptr [[START1_ADDR]], align 4
@@ -200,91 +202,113 @@ extern "C" void foo10() {
 // CHECK1-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // CHECK1-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // CHECK1-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], [[TMP5]]
-// CHECK1-NEXT:    [[SUB3:%.*]] = sub i32 [[SUB]], 1
-// CHECK1-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
-// CHECK1-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB3]], [[TMP6]]
+// CHECK1-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// CHECK1-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// CHECK1-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP6]], 0
+// CHECK1-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK1:       cond.true:
+// CHECK1-NEXT:    br label [[COND_END:%.*]]
+// CHECK1:       cond.false:
+// CHECK1-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// CHECK1-NEXT:    [[SUB3:%.*]] = sub i32 [[TMP7]], 1
+// CHECK1-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
+// CHECK1-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB3]], [[TMP8]]
 // CHECK1-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
-// CHECK1-NEXT:    [[SUB4:%.*]] = sub i32 [[ADD]], 1
+// CHECK1-NEXT:    br label [[COND_END]]
+// CHECK1:       cond.end:
+// CHECK1-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// CHECK1-NEXT:    [[SUB4:%.*]] = sub i32 [[COND]], 1
 // CHECK1-NEXT:    store i32 [[SUB4]], ptr [[DOTCAPTURE_EXPR_2]], align 4
-// CHECK1-NEXT:    [[TMP8:%.*]] = load i32, ptr [[START2_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP8]], ptr [[J]], align 4
 // CHECK1-NEXT:    [[TMP9:%.*]] = load i32, ptr [[START2_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP9]], ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[TMP10:%.*]] = load i32, ptr [[END2_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP10]], ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP11:%.*]] = load i32, ptr [[STEP2_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP11]], ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB9:%.*]] = sub i32 [[TMP12]], [[TMP13]]
-// CHECK1-NEXT:    [[SUB10:%.*]] = sub i32 [[SUB9]], 1
-// CHECK1-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV12:%.*]] = udiv i32 [[SUB10]], [[TMP14]]
-// CHECK1-NEXT:    [[ADD11:%.*]] = add i32 [[DIV12]], 1
-// CHECK1-NEXT:    [[SUB13:%.*]] = sub i32 [[ADD11]], 1
-// CHECK1-NEXT:    store i32 [[SUB13]], ptr [[DOTCAPTURE_EXPR_8]], align 4
+// CHECK1-NEXT:    store i32 [[TMP9]], ptr [[J]], align 4
+// CHECK1-NEXT:    [[TMP10:%.*]] = load i32, ptr [[START2_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP10]], ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK1-NEXT:    [[TMP11:%.*]] = load i32, ptr [[END2_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP11]], ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK1-NEXT:    [[TMP12:%.*]] = load i32, ptr [[STEP2_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP12]], ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK1-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK1-NEXT:    [[SUB9:%.*]] = sub i32 [[TMP13]], [[TMP14]]
+// CHECK1-NEXT:    store i32 [[SUB9]], ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP11:%.*]] = icmp eq i32 [[TMP15]], 0
+// CHECK1-NEXT:    br i1 [[CMP11]], label [[COND_TRUE12:%.*]], label [[COND_FALSE13:%.*]]
+// CHECK1:       cond.true12:
+// CHECK1-NEXT:    br label [[COND_END17:%.*]]
+// CHECK1:       cond.false13:
+// CHECK1-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB14:%.*]] = sub i32 [[TMP16]], 1
+// CHECK1-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV15:%.*]] = udiv i32 [[SUB14]], [[TMP17]]
+// CHECK1-NEXT:    [[ADD16:%.*]] = add i32 [[DIV15]], 1
+// CHECK1-NEXT:    br label [[COND_END17]]
+// CHECK1:       cond.end17:
+// CHECK1-NEXT:    [[COND18:%.*]] = phi i32 [ 0, [[COND_TRUE12]] ], [ [[ADD16]], [[COND_FALSE13]] ]
+// CHECK1-NEXT:    [[SUB19:%.*]] = sub i32 [[COND18]], 1
+// CHECK1-NEXT:    store i32 [[SUB19]], ptr [[DOTCAPTURE_EXPR_10]], align 4
 // CHECK1-NEXT:    store i32 0, ptr [[DOTPERMUTED_0_IV_J]], align 4
 // CHECK1-NEXT:    br label [[FOR_COND:%.*]]
 // CHECK1:       for.cond:
-// CHECK1-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_J]], align 4
-// CHECK1-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
-// CHECK1-NEXT:    [[ADD14:%.*]] = add i32 [[TMP17]], 1
-// CHECK1-NEXT:    [[CMP:%.*]] = icmp ne i32 [[ADD14]], 0
-// CHECK1-NEXT:    br i1 [[CMP]], label [[LAND_LHS_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK1-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_J]], align 4
+// CHECK1-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
+// CHECK1-NEXT:    [[ADD20:%.*]] = add i32 [[TMP19]], 1
+// CHECK1-NEXT:    [[CMP21:%.*]] = icmp ne i32 [[ADD20]], 0
+// CHECK1-NEXT:    br i1 [[CMP21]], label [[LAND_LHS_TRUE:%.*]], label [[COND_FALSE26:%.*]]
 // CHECK1:       land.lhs.true:
-// CHECK1-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK1-NEXT:    [[ADD15:%.*]] = add i32 [[TMP18]], 1
-// CHECK1-NEXT:    [[CMP16:%.*]] = icmp ne i32 [[ADD15]], 0
-// CHECK1-NEXT:    br i1 [[CMP16]], label [[COND_TRUE:%.*]], label [[COND_FALSE]]
-// CHECK1:       cond.true:
-// CHECK1-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK1-NEXT:    [[ADD17:%.*]] = add i32 [[TMP19]], 1
-// CHECK1-NEXT:    br label [[COND_END:%.*]]
-// CHECK1:       cond.false:
-// CHECK1-NEXT:    br label [[COND_END]]
-// CHECK1:       cond.end:
-// CHECK1-NEXT:    [[COND:%.*]] = phi i32 [ [[ADD17]], [[COND_TRUE]] ], [ 0, [[COND_FALSE]] ]
-// CHECK1-NEXT:    [[CMP18:%.*]] = icmp ult i32 [[TMP16]], [[COND]]
-// CHECK1-NEXT:    br i1 [[CMP18]], label [[FOR_BODY:%.*]], label [[FOR_END28:%.*]]
+// CHECK1-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK1-NEXT:    [[ADD22:%.*]] = add i32 [[TMP20]], 1
+// CHECK1-NEXT:    [[CMP23:%.*]] = icmp ne i32 [[ADD22]], 0
+// CHECK1-NEXT:    br i1 [[CMP23]], label [[COND_TRUE24:%.*]], label [[COND_FALSE26]]
+// CHECK1:       cond.true24:
+// CHECK1-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK1-NEXT:    [[ADD25:%.*]] = add i32 [[TMP21]], 1
+// CHECK1-NEXT:    br label [[COND_END27:%.*]]
+// CHECK1:       cond.false26:
+// CHECK1-NEXT:    br label [[COND_END27]]
+// CHECK1:       cond.end27:
+// CHECK1-NEXT:    [[COND28:%.*]] = phi i32 [ [[ADD25]], [[COND_TRUE24]] ], [ 0, [[COND_FALSE26]] ]
+// CHECK1-NEXT:    [[CMP29:%.*]] = icmp ult i32 [[TMP18]], [[COND28]]
+// CHECK1-NEXT:    br i1 [[CMP29]], label [[FOR_BODY:%.*]], label [[FOR_END39:%.*]]
 // CHECK1:       for.body:
-// CHECK1-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_J]], align 4
-// CHECK1-NEXT:    [[TMP22:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[MUL:%.*]] = mul i32 [[TMP21]], [[TMP22]]
-// CHECK1-NEXT:    [[ADD19:%.*]] = add i32 [[TMP20]], [[MUL]]
-// CHECK1-NEXT:    store i32 [[ADD19]], ptr [[J]], align 4
+// CHECK1-NEXT:    [[TMP22:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK1-NEXT:    [[TMP23:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_J]], align 4
+// CHECK1-NEXT:    [[TMP24:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[MUL:%.*]] = mul i32 [[TMP23]], [[TMP24]]
+// CHECK1-NEXT:    [[ADD30:%.*]] = add i32 [[TMP22]], [[MUL]]
+// CHECK1-NEXT:    store i32 [[ADD30]], ptr [[J]], align 4
 // CHECK1-NEXT:    store i32 0, ptr [[DOTPERMUTED_1_IV_I]], align 4
-// CHECK1-NEXT:    br label [[FOR_COND20:%.*]]
-// CHECK1:       for.cond20:
-// CHECK1-NEXT:    [[TMP23:%.*]] = load i32, ptr [[DOTPERMUTED_1_IV_I]], align 4
-// CHECK1-NEXT:    [[TMP24:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
-// CHECK1-NEXT:    [[ADD21:%.*]] = add i32 [[TMP24]], 1
-// CHECK1-NEXT:    [[CMP22:%.*]] = icmp ult i32 [[TMP23]], [[ADD21]]
-// CHECK1-NEXT:    br i1 [[CMP22]], label [[FOR_BODY23:%.*]], label [[FOR_END:%.*]]
-// CHECK1:       for.body23:
-// CHECK1-NEXT:    [[TMP25:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK1-NEXT:    [[TMP26:%.*]] = load i32, ptr [[DOTPERMUTED_1_IV_I]], align 4
-// CHECK1-NEXT:    [[TMP27:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
-// CHECK1-NEXT:    [[MUL24:%.*]] = mul i32 [[TMP26]], [[TMP27]]
-// CHECK1-NEXT:    [[ADD25:%.*]] = add i32 [[TMP25]], [[MUL24]]
-// CHECK1-NEXT:    store i32 [[ADD25]], ptr [[I]], align 4
-// CHECK1-NEXT:    [[TMP28:%.*]] = load i32, ptr [[I]], align 4
-// CHECK1-NEXT:    [[TMP29:%.*]] = load i32, ptr [[J]], align 4
-// CHECK1-NEXT:    call void (...) @body(i32 noundef [[TMP28]], i32 noundef [[TMP29]])
+// CHECK1-NEXT:    br label [[FOR_COND31:%.*]]
+// CHECK1:       for.cond31:
+// CHECK1-NEXT:    [[TMP25:%.*]] = load i32, ptr [[DOTPERMUTED_1_IV_I]], align 4
+// CHECK1-NEXT:    [[TMP26:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
+// CHECK1-NEXT:    [[ADD32:%.*]] = add i32 [[TMP26]], 1
+// CHECK1-NEXT:    [[CMP33:%.*]] = icmp ult i32 [[TMP25]], [[ADD32]]
+// CHECK1-NEXT:    br i1 [[CMP33]], label [[FOR_BODY34:%.*]], label [[FOR_END:%.*]]
+// CHECK1:       for.body34:
+// CHECK1-NEXT:    [[TMP27:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK1-NEXT:    [[TMP28:%.*]] = load i32, ptr [[DOTPERMUTED_1_IV_I]], align 4
+// CHECK1-NEXT:    [[TMP29:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
+// CHECK1-NEXT:    [[MUL35:%.*]] = mul i32 [[TMP28]], [[TMP29]]
+// CHECK1-NEXT:    [[ADD36:%.*]] = add i32 [[TMP27]], [[MUL35]]
+// CHECK1-NEXT:    store i32 [[ADD36]], ptr [[I]], align 4
+// CHECK1-NEXT:    [[TMP30:%.*]] = load i32, ptr [[I]], align 4
+// CHECK1-NEXT:    [[TMP31:%.*]] = load i32, ptr [[J]], align 4
+// CHECK1-NEXT:    call void (...) @body(i32 noundef [[TMP30]], i32 noundef [[TMP31]])
 // CHECK1-NEXT:    br label [[FOR_INC:%.*]]
 // CHECK1:       for.inc:
-// CHECK1-NEXT:    [[TMP30:%.*]] = load i32, ptr [[DOTPERMUTED_1_IV_I]], align 4
-// CHECK1-NEXT:    [[INC:%.*]] = add i32 [[TMP30]], 1
+// CHECK1-NEXT:    [[TMP32:%.*]] = load i32, ptr [[DOTPERMUTED_1_IV_I]], align 4
+// CHECK1-NEXT:    [[INC:%.*]] = add i32 [[TMP32]], 1
 // CHECK1-NEXT:    store i32 [[INC]], ptr [[DOTPERMUTED_1_IV_I]], align 4
-// CHECK1-NEXT:    br label [[FOR_COND20]], !llvm.loop [[LOOP4:![0-9]+]]
+// CHECK1-NEXT:    br label [[FOR_COND31]], !llvm.loop [[LOOP4:![0-9]+]]
 // CHECK1:       for.end:
-// CHECK1-NEXT:    br label [[FOR_INC26:%.*]]
-// CHECK1:       for.inc26:
-// CHECK1-NEXT:    [[TMP31:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_J]], align 4
-// CHECK1-NEXT:    [[INC27:%.*]] = add i32 [[TMP31]], 1
-// CHECK1-NEXT:    store i32 [[INC27]], ptr [[DOTPERMUTED_0_IV_J]], align 4
+// CHECK1-NEXT:    br label [[FOR_INC37:%.*]]
+// CHECK1:       for.inc37:
+// CHECK1-NEXT:    [[TMP33:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_J]], align 4
+// CHECK1-NEXT:    [[INC38:%.*]] = add i32 [[TMP33]], 1
+// CHECK1-NEXT:    store i32 [[INC38]], ptr [[DOTPERMUTED_0_IV_J]], align 4
 // CHECK1-NEXT:    br label [[FOR_COND]], !llvm.loop [[LOOP5:![0-9]+]]
-// CHECK1:       for.end28:
+// CHECK1:       for.end39:
 // CHECK1-NEXT:    ret void
 //
 //
@@ -816,31 +840,35 @@ extern "C" void foo10() {
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_4:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTNEW_STEP:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_5:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_6:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTNEW_STEP7:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTDIFF8:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[K:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_8:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_9:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTNEW_STEP10:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_10:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_11:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_14:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_16:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_17:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_19:%.*]] = alloca i64, align 8
+// CHECK1-NEXT:    [[DOTNEW_STEP12:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTDIFF13:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_15:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_18:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTDIFF20:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_22:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_23:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_25:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[I:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[J:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTFLOOR_0_IV_K:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTTILE_0_IV_K:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[_TMP35:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[_TMP55:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTOMP_LB:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[DOTOMP_UB:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[I39:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[J40:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTFLOOR_0_IV_K41:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTTILE_0_IV_K42:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[I60:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[J61:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTFLOOR_0_IV_K62:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTTILE_0_IV_K63:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[TMP0:%.*]] = call i32 @__kmpc_global_thread_num(ptr @[[GLOB2]])
 // CHECK1-NEXT:    store i32 [[START]], ptr [[START_ADDR]], align 4
 // CHECK1-NEXT:    store i32 [[END]], ptr [[END_ADDR]], align 4
@@ -851,510 +879,835 @@ extern "C" void foo10() {
 // CHECK1-NEXT:    store i32 [[TMP2]], ptr [[DOTCAPTURE_EXPR_4]], align 4
 // CHECK1-NEXT:    [[TMP3:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
 // CHECK1-NEXT:    store i32 [[TMP3]], ptr [[DOTNEW_STEP]], align 4
-// CHECK1-NEXT:    [[TMP4:%.*]] = load i32, ptr [[START_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP4]], ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[TMP5:%.*]] = load i32, ptr [[END_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP5]], ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP6:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP6]], ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[TMP7:%.*]] = load i32, ptr [[START_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP7]], ptr [[K]], align 4
-// CHECK1-NEXT:    [[TMP8:%.*]] = load i32, ptr [[START_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP8]], ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK1-NEXT:    [[TMP9:%.*]] = load i32, ptr [[END_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP9]], ptr [[DOTCAPTURE_EXPR_9]], align 4
-// CHECK1-NEXT:    [[TMP10:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP10]], ptr [[DOTNEW_STEP10]], align 4
-// CHECK1-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_9]], align 4
-// CHECK1-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK1-NEXT:    [[SUB:%.*]] = sub i32 [[TMP11]], [[TMP12]]
-// CHECK1-NEXT:    [[SUB12:%.*]] = sub i32 [[SUB]], 1
-// CHECK1-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTNEW_STEP10]], align 4
-// CHECK1-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB12]], [[TMP13]]
-// CHECK1-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
-// CHECK1-NEXT:    [[SUB13:%.*]] = sub i32 [[ADD]], 1
-// CHECK1-NEXT:    store i32 [[SUB13]], ptr [[DOTCAPTURE_EXPR_11]], align 4
+// CHECK1-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
+// CHECK1-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK1-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], [[TMP5]]
+// CHECK1-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// CHECK1-NEXT:    [[TMP6:%.*]] = load i32, ptr [[START_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP6]], ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK1-NEXT:    [[TMP7:%.*]] = load i32, ptr [[END_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP7]], ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK1-NEXT:    [[TMP8:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP8]], ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK1-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK1-NEXT:    [[SUB9:%.*]] = sub i32 [[TMP9]], [[TMP10]]
+// CHECK1-NEXT:    store i32 [[SUB9]], ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[TMP11:%.*]] = load i32, ptr [[START_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP11]], ptr [[K]], align 4
+// CHECK1-NEXT:    [[TMP12:%.*]] = load i32, ptr [[START_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP12]], ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK1-NEXT:    [[TMP13:%.*]] = load i32, ptr [[END_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP13]], ptr [[DOTCAPTURE_EXPR_11]], align 4
+// CHECK1-NEXT:    [[TMP14:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP14]], ptr [[DOTNEW_STEP12]], align 4
 // CHECK1-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_11]], align 4
-// CHECK1-NEXT:    [[ADD15:%.*]] = add i32 [[TMP15]], 1
-// CHECK1-NEXT:    store i32 [[ADD15]], ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[TMP16:%.*]] = load i32, ptr [[_TMP2]], align 4
-// CHECK1-NEXT:    store i32 [[TMP16]], ptr [[DOTCAPTURE_EXPR_16]], align 4
-// CHECK1-NEXT:    [[TMP17:%.*]] = load i32, ptr [[_TMP2]], align 4
-// CHECK1-NEXT:    [[ADD18:%.*]] = add i32 [[TMP17]], 32
-// CHECK1-NEXT:    store i32 [[ADD18]], ptr [[DOTCAPTURE_EXPR_17]], align 4
-// CHECK1-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
-// CHECK1-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK1-NEXT:    [[SUB20:%.*]] = sub i32 [[TMP18]], [[TMP19]]
-// CHECK1-NEXT:    [[SUB21:%.*]] = sub i32 [[SUB20]], 1
-// CHECK1-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
-// CHECK1-NEXT:    [[DIV23:%.*]] = udiv i32 [[SUB21]], [[TMP20]]
-// CHECK1-NEXT:    [[ADD22:%.*]] = add i32 [[DIV23]], 1
-// CHECK1-NEXT:    [[CONV:%.*]] = zext i32 [[ADD22]] to i64
-// CHECK1-NEXT:    [[TMP22:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP23:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB24:%.*]] = sub i32 [[TMP22]], [[TMP23]]
-// CHECK1-NEXT:    [[SUB25:%.*]] = sub i32 [[SUB24]], 1
-// CHECK1-NEXT:    [[TMP24:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV27:%.*]] = udiv i32 [[SUB25]], [[TMP24]]
-// CHECK1-NEXT:    [[ADD26:%.*]] = add i32 [[DIV27]], 1
-// CHECK1-NEXT:    [[CONV28:%.*]] = zext i32 [[ADD26]] to i64
-// CHECK1-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV]], [[CONV28]]
-// CHECK1-NEXT:    [[TMP26:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB29:%.*]] = sub i32 [[TMP26]], 0
-// CHECK1-NEXT:    [[SUB29_SPAN:%.*]] = sub i32 [[SUB29]], 1
-// CHECK1-NEXT:    [[DIV30:%.*]] = udiv i32 [[SUB29_SPAN]], 32
-// CHECK1-NEXT:    [[DIV30_COUNT:%.*]] = add i32 [[DIV30]], 1
-// CHECK1-NEXT:    [[CONV31:%.*]] = zext i32 [[DIV30_COUNT]] to i64
-// CHECK1-NEXT:    [[MUL32:%.*]] = mul nsw i64 [[MUL]], [[CONV31]]
-// CHECK1-NEXT:    [[MUL33:%.*]] = mul nsw i64 [[MUL32]], 32
-// CHECK1-NEXT:    [[SUB34:%.*]] = sub nsw i64 [[MUL33]], 1
-// CHECK1-NEXT:    store i64 [[SUB34]], ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK1-NEXT:    [[TMP27:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK1-NEXT:    store i32 [[TMP27]], ptr [[I]], align 4
-// CHECK1-NEXT:    [[TMP28:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    store i32 [[TMP28]], ptr [[J]], align 4
+// CHECK1-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK1-NEXT:    [[SUB14:%.*]] = sub i32 [[TMP15]], [[TMP16]]
+// CHECK1-NEXT:    store i32 [[SUB14]], ptr [[DOTDIFF13]], align 4
+// CHECK1-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTDIFF13]], align 4
+// CHECK1-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP17]], 0
+// CHECK1-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK1:       cond.true:
+// CHECK1-NEXT:    br label [[COND_END:%.*]]
+// CHECK1:       cond.false:
+// CHECK1-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTDIFF13]], align 4
+// CHECK1-NEXT:    [[SUB16:%.*]] = sub i32 [[TMP18]], 1
+// CHECK1-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTNEW_STEP12]], align 4
+// CHECK1-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB16]], [[TMP19]]
+// CHECK1-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
+// CHECK1-NEXT:    br label [[COND_END]]
+// CHECK1:       cond.end:
+// CHECK1-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// CHECK1-NEXT:    [[SUB17:%.*]] = sub i32 [[COND]], 1
+// CHECK1-NEXT:    store i32 [[SUB17]], ptr [[DOTCAPTURE_EXPR_15]], align 4
+// CHECK1-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_15]], align 4
+// CHECK1-NEXT:    [[ADD19:%.*]] = add i32 [[TMP20]], 1
+// CHECK1-NEXT:    store i32 [[ADD19]], ptr [[DOTCAPTURE_EXPR_18]], align 4
+// CHECK1-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_18]], align 4
+// CHECK1-NEXT:    [[SUB21:%.*]] = sub i32 [[TMP21]], 0
+// CHECK1-NEXT:    store i32 [[SUB21]], ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[TMP22:%.*]] = load i32, ptr [[_TMP2]], align 4
+// CHECK1-NEXT:    store i32 [[TMP22]], ptr [[DOTCAPTURE_EXPR_22]], align 4
+// CHECK1-NEXT:    [[TMP23:%.*]] = load i32, ptr [[_TMP2]], align 4
+// CHECK1-NEXT:    [[ADD24:%.*]] = add i32 [[TMP23]], 32
+// CHECK1-NEXT:    store i32 [[ADD24]], ptr [[DOTCAPTURE_EXPR_23]], align 4
+// CHECK1-NEXT:    [[TMP24:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// CHECK1-NEXT:    [[CMP26:%.*]] = icmp eq i32 [[TMP24]], 0
+// CHECK1-NEXT:    br i1 [[CMP26]], label [[COND_TRUE27:%.*]], label [[COND_FALSE28:%.*]]
+// CHECK1:       cond.true27:
+// CHECK1-NEXT:    br label [[COND_END32:%.*]]
+// CHECK1:       cond.false28:
+// CHECK1-NEXT:    [[TMP25:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// CHECK1-NEXT:    [[SUB29:%.*]] = sub i32 [[TMP25]], 1
+// CHECK1-NEXT:    [[TMP26:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
+// CHECK1-NEXT:    [[DIV30:%.*]] = udiv i32 [[SUB29]], [[TMP26]]
+// CHECK1-NEXT:    [[ADD31:%.*]] = add i32 [[DIV30]], 1
+// CHECK1-NEXT:    br label [[COND_END32]]
+// CHECK1:       cond.end32:
+// CHECK1-NEXT:    [[COND33:%.*]] = phi i32 [ 0, [[COND_TRUE27]] ], [ [[ADD31]], [[COND_FALSE28]] ]
+// CHECK1-NEXT:    [[CONV:%.*]] = zext i32 [[COND33]] to i64
+// CHECK1-NEXT:    [[TMP27:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP34:%.*]] = icmp eq i32 [[TMP27]], 0
+// CHECK1-NEXT:    br i1 [[CMP34]], label [[COND_TRUE35:%.*]], label [[COND_FALSE36:%.*]]
+// CHECK1:       cond.true35:
+// CHECK1-NEXT:    br label [[COND_END40:%.*]]
+// CHECK1:       cond.false36:
+// CHECK1-NEXT:    [[TMP28:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB37:%.*]] = sub i32 [[TMP28]], 1
+// CHECK1-NEXT:    [[TMP29:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV38:%.*]] = udiv i32 [[SUB37]], [[TMP29]]
+// CHECK1-NEXT:    [[ADD39:%.*]] = add i32 [[DIV38]], 1
+// CHECK1-NEXT:    br label [[COND_END40]]
+// CHECK1:       cond.end40:
+// CHECK1-NEXT:    [[COND41:%.*]] = phi i32 [ 0, [[COND_TRUE35]] ], [ [[ADD39]], [[COND_FALSE36]] ]
+// CHECK1-NEXT:    [[CONV42:%.*]] = zext i32 [[COND41]] to i64
+// CHECK1-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV]], [[CONV42]]
+// CHECK1-NEXT:    [[TMP30:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP43:%.*]] = icmp eq i32 [[TMP30]], 0
+// CHECK1-NEXT:    br i1 [[CMP43]], label [[COND_TRUE44:%.*]], label [[COND_FALSE45:%.*]]
+// CHECK1:       cond.true44:
+// CHECK1-NEXT:    br label [[COND_END49:%.*]]
+// CHECK1:       cond.false45:
+// CHECK1-NEXT:    [[TMP31:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB46:%.*]] = sub i32 [[TMP31]], 1
+// CHECK1-NEXT:    [[DIV47:%.*]] = udiv i32 [[SUB46]], 32
+// CHECK1-NEXT:    [[ADD48:%.*]] = add i32 [[DIV47]], 1
+// CHECK1-NEXT:    br label [[COND_END49]]
+// CHECK1:       cond.end49:
+// CHECK1-NEXT:    [[COND50:%.*]] = phi i32 [ 0, [[COND_TRUE44]] ], [ [[ADD48]], [[COND_FALSE45]] ]
+// CHECK1-NEXT:    [[CONV51:%.*]] = zext i32 [[COND50]] to i64
+// CHECK1-NEXT:    [[MUL52:%.*]] = mul nsw i64 [[MUL]], [[CONV51]]
+// CHECK1-NEXT:    [[MUL53:%.*]] = mul nsw i64 [[MUL52]], 32
+// CHECK1-NEXT:    [[SUB54:%.*]] = sub nsw i64 [[MUL53]], 1
+// CHECK1-NEXT:    store i64 [[SUB54]], ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK1-NEXT:    [[TMP32:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK1-NEXT:    store i32 [[TMP32]], ptr [[I]], align 4
+// CHECK1-NEXT:    [[TMP33:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK1-NEXT:    store i32 [[TMP33]], ptr [[J]], align 4
 // CHECK1-NEXT:    store i32 0, ptr [[DOTFLOOR_0_IV_K]], align 4
-// CHECK1-NEXT:    [[TMP29:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K]], align 4
-// CHECK1-NEXT:    store i32 [[TMP29]], ptr [[DOTTILE_0_IV_K]], align 4
-// CHECK1-NEXT:    store i32 0, ptr [[_TMP35]], align 4
-// CHECK1-NEXT:    [[TMP30:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK1-NEXT:    [[TMP31:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
-// CHECK1-NEXT:    [[CMP:%.*]] = icmp slt i32 [[TMP30]], [[TMP31]]
-// CHECK1-NEXT:    br i1 [[CMP]], label [[LAND_LHS_TRUE:%.*]], label [[OMP_PRECOND_END:%.*]]
+// CHECK1-NEXT:    [[TMP34:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K]], align 4
+// CHECK1-NEXT:    store i32 [[TMP34]], ptr [[DOTTILE_0_IV_K]], align 4
+// CHECK1-NEXT:    store i32 0, ptr [[_TMP55]], align 4
+// CHECK1-NEXT:    [[TMP35:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK1-NEXT:    [[TMP36:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
+// CHECK1-NEXT:    [[CMP56:%.*]] = icmp slt i32 [[TMP35]], [[TMP36]]
+// CHECK1-NEXT:    br i1 [[CMP56]], label [[LAND_LHS_TRUE:%.*]], label [[OMP_PRECOND_END:%.*]]
 // CHECK1:       land.lhs.true:
-// CHECK1-NEXT:    [[TMP32:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[TMP33:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[CMP36:%.*]] = icmp slt i32 [[TMP32]], [[TMP33]]
-// CHECK1-NEXT:    br i1 [[CMP36]], label [[LAND_LHS_TRUE37:%.*]], label [[OMP_PRECOND_END]]
-// CHECK1:       land.lhs.true39:
-// CHECK1-NEXT:    [[TMP34:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[CMP38:%.*]] = icmp ult i32 0, [[TMP34]]
-// CHECK1-NEXT:    br i1 [[CMP38]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END]]
+// CHECK1-NEXT:    [[TMP37:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK1-NEXT:    [[TMP38:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK1-NEXT:    [[CMP57:%.*]] = icmp slt i32 [[TMP37]], [[TMP38]]
+// CHECK1-NEXT:    br i1 [[CMP57]], label [[LAND_LHS_TRUE58:%.*]], label [[OMP_PRECOND_END]]
+// CHECK1:       land.lhs.true58:
+// CHECK1-NEXT:    [[TMP39:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_18]], align 4
+// CHECK1-NEXT:    [[CMP59:%.*]] = icmp ult i32 0, [[TMP39]]
+// CHECK1-NEXT:    br i1 [[CMP59]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END]]
 // CHECK1:       omp.precond.then:
 // CHECK1-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
-// CHECK1-NEXT:    [[TMP35:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK1-NEXT:    store i64 [[TMP35]], ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[TMP40:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK1-NEXT:    store i64 [[TMP40]], ptr [[DOTOMP_UB]], align 8
 // CHECK1-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
 // CHECK1-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
 // CHECK1-NEXT:    call void @__kmpc_for_static_init_8(ptr @[[GLOB1]], i32 [[TMP0]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 1)
-// CHECK1-NEXT:    [[TMP36:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    [[TMP37:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK1-NEXT:    [[CMP43:%.*]] = icmp sgt i64 [[TMP36]], [[TMP37]]
-// CHECK1-NEXT:    br i1 [[CMP43]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
-// CHECK1:       cond.true:
-// CHECK1-NEXT:    [[TMP38:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK1-NEXT:    br label [[COND_END:%.*]]
-// CHECK1:       cond.false:
-// CHECK1-NEXT:    [[TMP39:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    br label [[COND_END]]
-// CHECK1:       cond.end:
-// CHECK1-NEXT:    [[COND:%.*]] = phi i64 [ [[TMP38]], [[COND_TRUE]] ], [ [[TMP39]], [[COND_FALSE]] ]
-// CHECK1-NEXT:    store i64 [[COND]], ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    [[TMP40:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// CHECK1-NEXT:    store i64 [[TMP40]], ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP41:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[TMP42:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK1-NEXT:    [[CMP64:%.*]] = icmp sgt i64 [[TMP41]], [[TMP42]]
+// CHECK1-NEXT:    br i1 [[CMP64]], label [[COND_TRUE65:%.*]], label [[COND_FALSE66:%.*]]
+// CHECK1:       cond.true65:
+// CHECK1-NEXT:    [[TMP43:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK1-NEXT:    br label [[COND_END67:%.*]]
+// CHECK1:       cond.false66:
+// CHECK1-NEXT:    [[TMP44:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    br label [[COND_END67]]
+// CHECK1:       cond.end67:
+// CHECK1-NEXT:    [[COND68:%.*]] = phi i64 [ [[TMP43]], [[COND_TRUE65]] ], [ [[TMP44]], [[COND_FALSE66]] ]
+// CHECK1-NEXT:    store i64 [[COND68]], ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[TMP45:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
+// CHECK1-NEXT:    store i64 [[TMP45]], ptr [[DOTOMP_IV]], align 8
 // CHECK1-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // CHECK1:       omp.inner.for.cond:
-// CHECK1-NEXT:    [[TMP41:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP42:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    [[CMP44:%.*]] = icmp sle i64 [[TMP41]], [[TMP42]]
-// CHECK1-NEXT:    br i1 [[CMP44]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// CHECK1-NEXT:    [[TMP46:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP47:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[CMP69:%.*]] = icmp sle i64 [[TMP46]], [[TMP47]]
+// CHECK1-NEXT:    br i1 [[CMP69]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
 // CHECK1:       omp.inner.for.body:
-// CHECK1-NEXT:    [[TMP43:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK1-NEXT:    [[CONV45:%.*]] = sext i32 [[TMP43]] to i64
-// CHECK1-NEXT:    [[TMP44:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP45:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP46:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB46:%.*]] = sub i32 [[TMP45]], [[TMP46]]
-// CHECK1-NEXT:    [[SUB47:%.*]] = sub i32 [[SUB46]], 1
-// CHECK1-NEXT:    [[TMP47:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV49:%.*]] = udiv i32 [[SUB47]], [[TMP47]]
-// CHECK1-NEXT:    [[ADD48:%.*]] = add i32 [[DIV49]], 1
-// CHECK1-NEXT:    [[MUL50:%.*]] = mul i32 1, [[ADD48]]
-// CHECK1-NEXT:    [[TMP49:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB51:%.*]] = sub i32 [[TMP49]], 0
-// CHECK1-NEXT:    [[SUB51_SPAN:%.*]] = sub i32 [[SUB51]], 1
-// CHECK1-NEXT:    [[DIV52:%.*]] = udiv i32 [[SUB51_SPAN]], 32
-// CHECK1-NEXT:    [[DIV52_COUNT:%.*]] = add i32 [[DIV52]], 1
-// CHECK1-NEXT:    [[MUL53:%.*]] = mul i32 [[MUL50]], [[DIV52_COUNT]]
-// CHECK1-NEXT:    [[MUL54:%.*]] = mul i32 [[MUL53]], 32
-// CHECK1-NEXT:    [[CONV55:%.*]] = zext i32 [[MUL54]] to i64
-// CHECK1-NEXT:    [[DIV56:%.*]] = sdiv i64 [[TMP44]], [[CONV55]]
-// CHECK1-NEXT:    [[TMP50:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
-// CHECK1-NEXT:    [[CONV57:%.*]] = sext i32 [[TMP50]] to i64
-// CHECK1-NEXT:    [[MUL58:%.*]] = mul nsw i64 [[DIV56]], [[CONV57]]
-// CHECK1-NEXT:    [[ADD59:%.*]] = add nsw i64 [[CONV45]], [[MUL58]]
-// CHECK1-NEXT:    [[CONV60:%.*]] = trunc i64 [[ADD59]] to i32
-// CHECK1-NEXT:    store i32 [[CONV60]], ptr [[I39]], align 4
-// CHECK1-NEXT:    [[TMP51:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[CONV61:%.*]] = sext i32 [[TMP51]] to i64
-// CHECK1-NEXT:    [[TMP52:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP53:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP54:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP55:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB62:%.*]] = sub i32 [[TMP54]], [[TMP55]]
-// CHECK1-NEXT:    [[SUB63:%.*]] = sub i32 [[SUB62]], 1
-// CHECK1-NEXT:    [[TMP56:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV65:%.*]] = udiv i32 [[SUB63]], [[TMP56]]
-// CHECK1-NEXT:    [[ADD64:%.*]] = add i32 [[DIV65]], 1
-// CHECK1-NEXT:    [[MUL66:%.*]] = mul i32 1, [[ADD64]]
-// CHECK1-NEXT:    [[TMP58:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB67:%.*]] = sub i32 [[TMP58]], 0
-// CHECK1-NEXT:    [[SUB67_SPAN:%.*]] = sub i32 [[SUB67]], 1
-// CHECK1-NEXT:    [[DIV68:%.*]] = udiv i32 [[SUB67_SPAN]], 32
-// CHECK1-NEXT:    [[DIV68_COUNT:%.*]] = add i32 [[DIV68]], 1
-// CHECK1-NEXT:    [[MUL69:%.*]] = mul i32 [[MUL66]], [[DIV68_COUNT]]
-// CHECK1-NEXT:    [[MUL70:%.*]] = mul i32 [[MUL69]], 32
-// CHECK1-NEXT:    [[CONV71:%.*]] = zext i32 [[MUL70]] to i64
-// CHECK1-NEXT:    [[DIV72:%.*]] = sdiv i64 [[TMP53]], [[CONV71]]
-// CHECK1-NEXT:    [[TMP59:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP60:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB73:%.*]] = sub i32 [[TMP59]], [[TMP60]]
-// CHECK1-NEXT:    [[SUB74:%.*]] = sub i32 [[SUB73]], 1
+// CHECK1-NEXT:    [[TMP48:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK1-NEXT:    [[CONV70:%.*]] = sext i32 [[TMP48]] to i64
+// CHECK1-NEXT:    [[TMP49:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP50:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP71:%.*]] = icmp eq i32 [[TMP50]], 0
+// CHECK1-NEXT:    br i1 [[CMP71]], label [[COND_TRUE72:%.*]], label [[COND_FALSE73:%.*]]
+// CHECK1:       cond.true72:
+// CHECK1-NEXT:    br label [[COND_END77:%.*]]
+// CHECK1:       cond.false73:
+// CHECK1-NEXT:    [[TMP51:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB74:%.*]] = sub i32 [[TMP51]], 1
+// CHECK1-NEXT:    [[TMP52:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV75:%.*]] = udiv i32 [[SUB74]], [[TMP52]]
+// CHECK1-NEXT:    [[ADD76:%.*]] = add i32 [[DIV75]], 1
+// CHECK1-NEXT:    br label [[COND_END77]]
+// CHECK1:       cond.end77:
+// CHECK1-NEXT:    [[COND78:%.*]] = phi i32 [ 0, [[COND_TRUE72]] ], [ [[ADD76]], [[COND_FALSE73]] ]
+// CHECK1-NEXT:    [[MUL79:%.*]] = mul i32 1, [[COND78]]
+// CHECK1-NEXT:    [[TMP53:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP80:%.*]] = icmp eq i32 [[TMP53]], 0
+// CHECK1-NEXT:    br i1 [[CMP80]], label [[COND_TRUE81:%.*]], label [[COND_FALSE82:%.*]]
+// CHECK1:       cond.true81:
+// CHECK1-NEXT:    br label [[COND_END86:%.*]]
+// CHECK1:       cond.false82:
+// CHECK1-NEXT:    [[TMP54:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB83:%.*]] = sub i32 [[TMP54]], 1
+// CHECK1-NEXT:    [[DIV84:%.*]] = udiv i32 [[SUB83]], 32
+// CHECK1-NEXT:    [[ADD85:%.*]] = add i32 [[DIV84]], 1
+// CHECK1-NEXT:    br label [[COND_END86]]
+// CHECK1:       cond.end86:
+// CHECK1-NEXT:    [[COND87:%.*]] = phi i32 [ 0, [[COND_TRUE81]] ], [ [[ADD85]], [[COND_FALSE82]] ]
+// CHECK1-NEXT:    [[MUL88:%.*]] = mul i32 [[MUL79]], [[COND87]]
+// CHECK1-NEXT:    [[MUL89:%.*]] = mul i32 [[MUL88]], 32
+// CHECK1-NEXT:    [[CONV90:%.*]] = zext i32 [[MUL89]] to i64
+// CHECK1-NEXT:    [[DIV91:%.*]] = sdiv i64 [[TMP49]], [[CONV90]]
+// CHECK1-NEXT:    [[TMP55:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
+// CHECK1-NEXT:    [[CONV92:%.*]] = sext i32 [[TMP55]] to i64
+// CHECK1-NEXT:    [[MUL93:%.*]] = mul nsw i64 [[DIV91]], [[CONV92]]
+// CHECK1-NEXT:    [[ADD94:%.*]] = add nsw i64 [[CONV70]], [[MUL93]]
+// CHECK1-NEXT:    [[CONV95:%.*]] = trunc i64 [[ADD94]] to i32
+// CHECK1-NEXT:    store i32 [[CONV95]], ptr [[I60]], align 4
+// CHECK1-NEXT:    [[TMP56:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK1-NEXT:    [[CONV96:%.*]] = sext i32 [[TMP56]] to i64
+// CHECK1-NEXT:    [[TMP57:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP58:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP59:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP97:%.*]] = icmp eq i32 [[TMP59]], 0
+// CHECK1-NEXT:    br i1 [[CMP97]], label [[COND_TRUE98:%.*]], label [[COND_FALSE99:%.*]]
+// CHECK1:       cond.true98:
+// CHECK1-NEXT:    br label [[COND_END103:%.*]]
+// CHECK1:       cond.false99:
+// CHECK1-NEXT:    [[TMP60:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB100:%.*]] = sub i32 [[TMP60]], 1
 // CHECK1-NEXT:    [[TMP61:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV76:%.*]] = udiv i32 [[SUB74]], [[TMP61]]
-// CHECK1-NEXT:    [[ADD75:%.*]] = add i32 [[DIV76]], 1
-// CHECK1-NEXT:    [[MUL77:%.*]] = mul i32 1, [[ADD75]]
-// CHECK1-NEXT:    [[TMP63:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB78:%.*]] = sub i32 [[TMP63]], 0
-// CHECK1-NEXT:    [[SUB78_SPAN:%.*]] = sub i32 [[SUB78]], 1
-// CHECK1-NEXT:    [[DIV79:%.*]] = udiv i32 [[SUB78_SPAN]], 32
-// CHECK1-NEXT:    [[DIV79_COUNT:%.*]] = add i32 [[DIV79]], 1
-// CHECK1-NEXT:    [[MUL80:%.*]] = mul i32 [[MUL77]], [[DIV79_COUNT]]
-// CHECK1-NEXT:    [[MUL81:%.*]] = mul i32 [[MUL80]], 32
-// CHECK1-NEXT:    [[CONV82:%.*]] = zext i32 [[MUL81]] to i64
-// CHECK1-NEXT:    [[MUL83:%.*]] = mul nsw i64 [[DIV72]], [[CONV82]]
-// CHECK1-NEXT:    [[SUB84:%.*]] = sub nsw i64 [[TMP52]], [[MUL83]]
-// CHECK1-NEXT:    [[TMP64:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB85:%.*]] = sub i32 [[TMP64]], 0
-// CHECK1-NEXT:    [[SUB85_SPAN:%.*]] = sub i32 [[SUB85]], 1
-// CHECK1-NEXT:    [[DIV86:%.*]] = udiv i32 [[SUB85_SPAN]], 32
-// CHECK1-NEXT:    [[DIV86_COUNT:%.*]] = add i32 [[DIV86]], 1
-// CHECK1-NEXT:    [[MUL87:%.*]] = mul i32 1, [[DIV86_COUNT]]
-// CHECK1-NEXT:    [[MUL88:%.*]] = mul i32 [[MUL87]], 32
-// CHECK1-NEXT:    [[CONV89:%.*]] = zext i32 [[MUL88]] to i64
-// CHECK1-NEXT:    [[DIV90:%.*]] = sdiv i64 [[SUB84]], [[CONV89]]
-// CHECK1-NEXT:    [[TMP65:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[CONV91:%.*]] = sext i32 [[TMP65]] to i64
-// CHECK1-NEXT:    [[MUL92:%.*]] = mul nsw i64 [[DIV90]], [[CONV91]]
-// CHECK1-NEXT:    [[ADD93:%.*]] = add nsw i64 [[CONV61]], [[MUL92]]
-// CHECK1-NEXT:    [[CONV94:%.*]] = trunc i64 [[ADD93]] to i32
-// CHECK1-NEXT:    store i32 [[CONV94]], ptr [[J40]], align 4
-// CHECK1-NEXT:    [[TMP66:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP67:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP68:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP69:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB95:%.*]] = sub i32 [[TMP68]], [[TMP69]]
-// CHECK1-NEXT:    [[SUB96:%.*]] = sub i32 [[SUB95]], 1
-// CHECK1-NEXT:    [[TMP70:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV98:%.*]] = udiv i32 [[SUB96]], [[TMP70]]
-// CHECK1-NEXT:    [[ADD97:%.*]] = add i32 [[DIV98]], 1
-// CHECK1-NEXT:    [[MUL99:%.*]] = mul i32 1, [[ADD97]]
-// CHECK1-NEXT:    [[TMP72:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB100:%.*]] = sub i32 [[TMP72]], 0
-// CHECK1-NEXT:    [[SUB100_SPAN:%.*]] = sub i32 [[SUB100]], 1
-// CHECK1-NEXT:    [[DIV101:%.*]] = udiv i32 [[SUB100_SPAN]], 32
-// CHECK1-NEXT:    [[DIV101_COUNT:%.*]] = add i32 [[DIV101]], 1
-// CHECK1-NEXT:    [[MUL102:%.*]] = mul i32 [[MUL99]], [[DIV101_COUNT]]
-// CHECK1-NEXT:    [[MUL103:%.*]] = mul i32 [[MUL102]], 32
-// CHECK1-NEXT:    [[CONV104:%.*]] = zext i32 [[MUL103]] to i64
-// CHECK1-NEXT:    [[DIV105:%.*]] = sdiv i64 [[TMP67]], [[CONV104]]
-// CHECK1-NEXT:    [[TMP73:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP74:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB106:%.*]] = sub i32 [[TMP73]], [[TMP74]]
-// CHECK1-NEXT:    [[SUB107:%.*]] = sub i32 [[SUB106]], 1
-// CHECK1-NEXT:    [[TMP75:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV109:%.*]] = udiv i32 [[SUB107]], [[TMP75]]
-// CHECK1-NEXT:    [[ADD108:%.*]] = add i32 [[DIV109]], 1
-// CHECK1-NEXT:    [[MUL110:%.*]] = mul i32 1, [[ADD108]]
-// CHECK1-NEXT:    [[TMP77:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB111:%.*]] = sub i32 [[TMP77]], 0
-// CHECK1-NEXT:    [[SUB111_SPAN:%.*]] = sub i32 [[SUB111]], 1
-// CHECK1-NEXT:    [[DIV112:%.*]] = udiv i32 [[SUB111_SPAN]], 32
-// CHECK1-NEXT:    [[DIV112_COUNT:%.*]] = add i32 [[DIV112]], 1
-// CHECK1-NEXT:    [[MUL113:%.*]] = mul i32 [[MUL110]], [[DIV112_COUNT]]
-// CHECK1-NEXT:    [[MUL114:%.*]] = mul i32 [[MUL113]], 32
-// CHECK1-NEXT:    [[CONV115:%.*]] = zext i32 [[MUL114]] to i64
-// CHECK1-NEXT:    [[MUL116:%.*]] = mul nsw i64 [[DIV105]], [[CONV115]]
-// CHECK1-NEXT:    [[SUB117:%.*]] = sub nsw i64 [[TMP66]], [[MUL116]]
-// CHECK1-NEXT:    [[TMP78:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP79:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP80:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP81:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB118:%.*]] = sub i32 [[TMP80]], [[TMP81]]
-// CHECK1-NEXT:    [[SUB119:%.*]] = sub i32 [[SUB118]], 1
-// CHECK1-NEXT:    [[TMP82:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV121:%.*]] = udiv i32 [[SUB119]], [[TMP82]]
-// CHECK1-NEXT:    [[ADD120:%.*]] = add i32 [[DIV121]], 1
-// CHECK1-NEXT:    [[MUL122:%.*]] = mul i32 1, [[ADD120]]
-// CHECK1-NEXT:    [[TMP84:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB123:%.*]] = sub i32 [[TMP84]], 0
-// CHECK1-NEXT:    [[SUB123_SPAN:%.*]] = sub i32 [[SUB123]], 1
-// CHECK1-NEXT:    [[DIV124:%.*]] = udiv i32 [[SUB123_SPAN]], 32
-// CHECK1-NEXT:    [[DIV124_COUNT:%.*]] = add i32 [[DIV124]], 1
-// CHECK1-NEXT:    [[MUL125:%.*]] = mul i32 [[MUL122]], [[DIV124_COUNT]]
-// CHECK1-NEXT:    [[MUL126:%.*]] = mul i32 [[MUL125]], 32
-// CHECK1-NEXT:    [[CONV127:%.*]] = zext i32 [[MUL126]] to i64
-// CHECK1-NEXT:    [[DIV128:%.*]] = sdiv i64 [[TMP79]], [[CONV127]]
-// CHECK1-NEXT:    [[TMP85:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP86:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB129:%.*]] = sub i32 [[TMP85]], [[TMP86]]
-// CHECK1-NEXT:    [[SUB130:%.*]] = sub i32 [[SUB129]], 1
-// CHECK1-NEXT:    [[TMP87:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV132:%.*]] = udiv i32 [[SUB130]], [[TMP87]]
-// CHECK1-NEXT:    [[ADD131:%.*]] = add i32 [[DIV132]], 1
-// CHECK1-NEXT:    [[MUL133:%.*]] = mul i32 1, [[ADD131]]
-// CHECK1-NEXT:    [[TMP89:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB134:%.*]] = sub i32 [[TMP89]], 0
-// CHECK1-NEXT:    [[SUB134_SPAN:%.*]] = sub i32 [[SUB134]], 1
-// CHECK1-NEXT:    [[DIV135:%.*]] = udiv i32 [[SUB134_SPAN]], 32
-// CHECK1-NEXT:    [[DIV135_COUNT:%.*]] = add i32 [[DIV135]], 1
-// CHECK1-NEXT:    [[MUL136:%.*]] = mul i32 [[MUL133]], [[DIV135_COUNT]]
-// CHECK1-NEXT:    [[MUL137:%.*]] = mul i32 [[MUL136]], 32
-// CHECK1-NEXT:    [[CONV138:%.*]] = zext i32 [[MUL137]] to i64
-// CHECK1-NEXT:    [[MUL139:%.*]] = mul nsw i64 [[DIV128]], [[CONV138]]
-// CHECK1-NEXT:    [[SUB140:%.*]] = sub nsw i64 [[TMP78]], [[MUL139]]
-// CHECK1-NEXT:    [[TMP90:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB141:%.*]] = sub i32 [[TMP90]], 0
-// CHECK1-NEXT:    [[SUB141_SPAN:%.*]] = sub i32 [[SUB141]], 1
-// CHECK1-NEXT:    [[DIV142:%.*]] = udiv i32 [[SUB141_SPAN]], 32
-// CHECK1-NEXT:    [[DIV142_COUNT:%.*]] = add i32 [[DIV142]], 1
-// CHECK1-NEXT:    [[MUL143:%.*]] = mul i32 1, [[DIV142_COUNT]]
-// CHECK1-NEXT:    [[MUL144:%.*]] = mul i32 [[MUL143]], 32
-// CHECK1-NEXT:    [[CONV145:%.*]] = zext i32 [[MUL144]] to i64
-// CHECK1-NEXT:    [[DIV146:%.*]] = sdiv i64 [[SUB140]], [[CONV145]]
-// CHECK1-NEXT:    [[TMP91:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB147:%.*]] = sub i32 [[TMP91]], 0
-// CHECK1-NEXT:    [[SUB147_SPAN:%.*]] = sub i32 [[SUB147]], 1
-// CHECK1-NEXT:    [[DIV148:%.*]] = udiv i32 [[SUB147_SPAN]], 32
-// CHECK1-NEXT:    [[DIV148_COUNT:%.*]] = add i32 [[DIV148]], 1
-// CHECK1-NEXT:    [[MUL149:%.*]] = mul i32 1, [[DIV148_COUNT]]
-// CHECK1-NEXT:    [[MUL150:%.*]] = mul i32 [[MUL149]], 32
-// CHECK1-NEXT:    [[CONV151:%.*]] = zext i32 [[MUL150]] to i64
-// CHECK1-NEXT:    [[MUL152:%.*]] = mul nsw i64 [[DIV146]], [[CONV151]]
-// CHECK1-NEXT:    [[SUB153:%.*]] = sub nsw i64 [[SUB117]], [[MUL152]]
-// CHECK1-NEXT:    [[DIV154:%.*]] = sdiv i64 [[SUB153]], 32
-// CHECK1-NEXT:    [[MUL155:%.*]] = mul nsw i64 [[DIV154]], 32
-// CHECK1-NEXT:    [[ADD156:%.*]] = add nsw i64 0, [[MUL155]]
-// CHECK1-NEXT:    [[CONV157:%.*]] = trunc i64 [[ADD156]] to i32
-// CHECK1-NEXT:    store i32 [[CONV157]], ptr [[DOTFLOOR_0_IV_K41]], align 4
-// CHECK1-NEXT:    [[TMP92:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K41]], align 4
-// CHECK1-NEXT:    [[CONV158:%.*]] = zext i32 [[TMP92]] to i64
-// CHECK1-NEXT:    [[TMP93:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP94:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP95:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP96:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB159:%.*]] = sub i32 [[TMP95]], [[TMP96]]
-// CHECK1-NEXT:    [[SUB160:%.*]] = sub i32 [[SUB159]], 1
-// CHECK1-NEXT:    [[TMP97:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV162:%.*]] = udiv i32 [[SUB160]], [[TMP97]]
-// CHECK1-NEXT:    [[ADD161:%.*]] = add i32 [[DIV162]], 1
-// CHECK1-NEXT:    [[MUL163:%.*]] = mul i32 1, [[ADD161]]
-// CHECK1-NEXT:    [[TMP99:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB164:%.*]] = sub i32 [[TMP99]], 0
-// CHECK1-NEXT:    [[SUB164_SPAN:%.*]] = sub i32 [[SUB164]], 1
-// CHECK1-NEXT:    [[DIV165:%.*]] = udiv i32 [[SUB164_SPAN]], 32
-// CHECK1-NEXT:    [[DIV165_COUNT:%.*]] = add i32 [[DIV165]], 1
-// CHECK1-NEXT:    [[MUL166:%.*]] = mul i32 [[MUL163]], [[DIV165_COUNT]]
-// CHECK1-NEXT:    [[MUL167:%.*]] = mul i32 [[MUL166]], 32
-// CHECK1-NEXT:    [[CONV168:%.*]] = zext i32 [[MUL167]] to i64
-// CHECK1-NEXT:    [[DIV169:%.*]] = sdiv i64 [[TMP94]], [[CONV168]]
-// CHECK1-NEXT:    [[TMP100:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP101:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB170:%.*]] = sub i32 [[TMP100]], [[TMP101]]
-// CHECK1-NEXT:    [[SUB171:%.*]] = sub i32 [[SUB170]], 1
-// CHECK1-NEXT:    [[TMP102:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV173:%.*]] = udiv i32 [[SUB171]], [[TMP102]]
-// CHECK1-NEXT:    [[ADD172:%.*]] = add i32 [[DIV173]], 1
-// CHECK1-NEXT:    [[MUL174:%.*]] = mul i32 1, [[ADD172]]
-// CHECK1-NEXT:    [[TMP104:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB175:%.*]] = sub i32 [[TMP104]], 0
-// CHECK1-NEXT:    [[SUB175_SPAN:%.*]] = sub i32 [[SUB175]], 1
-// CHECK1-NEXT:    [[DIV176:%.*]] = udiv i32 [[SUB175_SPAN]], 32
-// CHECK1-NEXT:    [[DIV176_COUNT:%.*]] = add i32 [[DIV176]], 1
-// CHECK1-NEXT:    [[MUL177:%.*]] = mul i32 [[MUL174]], [[DIV176_COUNT]]
-// CHECK1-NEXT:    [[MUL178:%.*]] = mul i32 [[MUL177]], 32
-// CHECK1-NEXT:    [[CONV179:%.*]] = zext i32 [[MUL178]] to i64
-// CHECK1-NEXT:    [[MUL180:%.*]] = mul nsw i64 [[DIV169]], [[CONV179]]
-// CHECK1-NEXT:    [[SUB181:%.*]] = sub nsw i64 [[TMP93]], [[MUL180]]
-// CHECK1-NEXT:    [[TMP105:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP106:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP107:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP108:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB182:%.*]] = sub i32 [[TMP107]], [[TMP108]]
-// CHECK1-NEXT:    [[SUB183:%.*]] = sub i32 [[SUB182]], 1
-// CHECK1-NEXT:    [[TMP109:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV185:%.*]] = udiv i32 [[SUB183]], [[TMP109]]
-// CHECK1-NEXT:    [[ADD184:%.*]] = add i32 [[DIV185]], 1
-// CHECK1-NEXT:    [[MUL186:%.*]] = mul i32 1, [[ADD184]]
-// CHECK1-NEXT:    [[TMP111:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB187:%.*]] = sub i32 [[TMP111]], 0
-// CHECK1-NEXT:    [[SUB187_SPAN:%.*]] = sub i32 [[SUB187]], 1
-// CHECK1-NEXT:    [[DIV188:%.*]] = udiv i32 [[SUB187_SPAN]], 32
-// CHECK1-NEXT:    [[DIV188_COUNT:%.*]] = add i32 [[DIV188]], 1
-// CHECK1-NEXT:    [[MUL189:%.*]] = mul i32 [[MUL186]], [[DIV188_COUNT]]
-// CHECK1-NEXT:    [[MUL190:%.*]] = mul i32 [[MUL189]], 32
-// CHECK1-NEXT:    [[CONV191:%.*]] = zext i32 [[MUL190]] to i64
-// CHECK1-NEXT:    [[DIV192:%.*]] = sdiv i64 [[TMP106]], [[CONV191]]
-// CHECK1-NEXT:    [[TMP112:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP113:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB193:%.*]] = sub i32 [[TMP112]], [[TMP113]]
-// CHECK1-NEXT:    [[SUB194:%.*]] = sub i32 [[SUB193]], 1
-// CHECK1-NEXT:    [[TMP114:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV196:%.*]] = udiv i32 [[SUB194]], [[TMP114]]
-// CHECK1-NEXT:    [[ADD195:%.*]] = add i32 [[DIV196]], 1
-// CHECK1-NEXT:    [[MUL197:%.*]] = mul i32 1, [[ADD195]]
-// CHECK1-NEXT:    [[TMP116:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB198:%.*]] = sub i32 [[TMP116]], 0
-// CHECK1-NEXT:    [[SUB198_SPAN:%.*]] = sub i32 [[SUB198]], 1
-// CHECK1-NEXT:    [[DIV199:%.*]] = udiv i32 [[SUB198_SPAN]], 32
-// CHECK1-NEXT:    [[DIV199_COUNT:%.*]] = add i32 [[DIV199]], 1
-// CHECK1-NEXT:    [[MUL200:%.*]] = mul i32 [[MUL197]], [[DIV199_COUNT]]
-// CHECK1-NEXT:    [[MUL201:%.*]] = mul i32 [[MUL200]], 32
-// CHECK1-NEXT:    [[CONV202:%.*]] = zext i32 [[MUL201]] to i64
-// CHECK1-NEXT:    [[MUL203:%.*]] = mul nsw i64 [[DIV192]], [[CONV202]]
-// CHECK1-NEXT:    [[SUB204:%.*]] = sub nsw i64 [[TMP105]], [[MUL203]]
-// CHECK1-NEXT:    [[TMP117:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB205:%.*]] = sub i32 [[TMP117]], 0
-// CHECK1-NEXT:    [[SUB205_SPAN:%.*]] = sub i32 [[SUB205]], 1
-// CHECK1-NEXT:    [[DIV206:%.*]] = udiv i32 [[SUB205_SPAN]], 32
-// CHECK1-NEXT:    [[DIV206_COUNT:%.*]] = add i32 [[DIV206]], 1
-// CHECK1-NEXT:    [[MUL207:%.*]] = mul i32 1, [[DIV206_COUNT]]
-// CHECK1-NEXT:    [[MUL208:%.*]] = mul i32 [[MUL207]], 32
-// CHECK1-NEXT:    [[CONV209:%.*]] = zext i32 [[MUL208]] to i64
-// CHECK1-NEXT:    [[DIV210:%.*]] = sdiv i64 [[SUB204]], [[CONV209]]
-// CHECK1-NEXT:    [[TMP118:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB211:%.*]] = sub i32 [[TMP118]], 0
-// CHECK1-NEXT:    [[SUB211_SPAN:%.*]] = sub i32 [[SUB211]], 1
-// CHECK1-NEXT:    [[DIV212:%.*]] = udiv i32 [[SUB211_SPAN]], 32
-// CHECK1-NEXT:    [[DIV212_COUNT:%.*]] = add i32 [[DIV212]], 1
-// CHECK1-NEXT:    [[MUL213:%.*]] = mul i32 1, [[DIV212_COUNT]]
-// CHECK1-NEXT:    [[MUL214:%.*]] = mul i32 [[MUL213]], 32
-// CHECK1-NEXT:    [[CONV215:%.*]] = zext i32 [[MUL214]] to i64
-// CHECK1-NEXT:    [[MUL216:%.*]] = mul nsw i64 [[DIV210]], [[CONV215]]
-// CHECK1-NEXT:    [[SUB217:%.*]] = sub nsw i64 [[SUB181]], [[MUL216]]
-// CHECK1-NEXT:    [[TMP119:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP120:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP121:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP122:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB218:%.*]] = sub i32 [[TMP121]], [[TMP122]]
-// CHECK1-NEXT:    [[SUB219:%.*]] = sub i32 [[SUB218]], 1
-// CHECK1-NEXT:    [[TMP123:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV221:%.*]] = udiv i32 [[SUB219]], [[TMP123]]
-// CHECK1-NEXT:    [[ADD220:%.*]] = add i32 [[DIV221]], 1
-// CHECK1-NEXT:    [[MUL222:%.*]] = mul i32 1, [[ADD220]]
-// CHECK1-NEXT:    [[TMP125:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB223:%.*]] = sub i32 [[TMP125]], 0
-// CHECK1-NEXT:    [[SUB223_SPAN:%.*]] = sub i32 [[SUB223]], 1
-// CHECK1-NEXT:    [[DIV224:%.*]] = udiv i32 [[SUB223_SPAN]], 32
-// CHECK1-NEXT:    [[DIV224_COUNT:%.*]] = add i32 [[DIV224]], 1
-// CHECK1-NEXT:    [[MUL225:%.*]] = mul i32 [[MUL222]], [[DIV224_COUNT]]
-// CHECK1-NEXT:    [[MUL226:%.*]] = mul i32 [[MUL225]], 32
-// CHECK1-NEXT:    [[CONV227:%.*]] = zext i32 [[MUL226]] to i64
-// CHECK1-NEXT:    [[DIV228:%.*]] = sdiv i64 [[TMP120]], [[CONV227]]
-// CHECK1-NEXT:    [[TMP126:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP127:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB229:%.*]] = sub i32 [[TMP126]], [[TMP127]]
-// CHECK1-NEXT:    [[SUB230:%.*]] = sub i32 [[SUB229]], 1
-// CHECK1-NEXT:    [[TMP128:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV232:%.*]] = udiv i32 [[SUB230]], [[TMP128]]
-// CHECK1-NEXT:    [[ADD231:%.*]] = add i32 [[DIV232]], 1
-// CHECK1-NEXT:    [[MUL233:%.*]] = mul i32 1, [[ADD231]]
-// CHECK1-NEXT:    [[TMP130:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB234:%.*]] = sub i32 [[TMP130]], 0
-// CHECK1-NEXT:    [[SUB234_SPAN:%.*]] = sub i32 [[SUB234]], 1
-// CHECK1-NEXT:    [[DIV235:%.*]] = udiv i32 [[SUB234_SPAN]], 32
-// CHECK1-NEXT:    [[DIV235_COUNT:%.*]] = add i32 [[DIV235]], 1
-// CHECK1-NEXT:    [[MUL236:%.*]] = mul i32 [[MUL233]], [[DIV235_COUNT]]
-// CHECK1-NEXT:    [[MUL237:%.*]] = mul i32 [[MUL236]], 32
-// CHECK1-NEXT:    [[CONV238:%.*]] = zext i32 [[MUL237]] to i64
-// CHECK1-NEXT:    [[MUL239:%.*]] = mul nsw i64 [[DIV228]], [[CONV238]]
-// CHECK1-NEXT:    [[SUB240:%.*]] = sub nsw i64 [[TMP119]], [[MUL239]]
-// CHECK1-NEXT:    [[TMP131:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP132:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP133:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP134:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB241:%.*]] = sub i32 [[TMP133]], [[TMP134]]
-// CHECK1-NEXT:    [[SUB242:%.*]] = sub i32 [[SUB241]], 1
-// CHECK1-NEXT:    [[TMP135:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV244:%.*]] = udiv i32 [[SUB242]], [[TMP135]]
-// CHECK1-NEXT:    [[ADD243:%.*]] = add i32 [[DIV244]], 1
-// CHECK1-NEXT:    [[MUL245:%.*]] = mul i32 1, [[ADD243]]
-// CHECK1-NEXT:    [[TMP137:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB246:%.*]] = sub i32 [[TMP137]], 0
-// CHECK1-NEXT:    [[SUB246_SPAN:%.*]] = sub i32 [[SUB246]], 1
-// CHECK1-NEXT:    [[DIV247:%.*]] = udiv i32 [[SUB246_SPAN]], 32
-// CHECK1-NEXT:    [[DIV247_COUNT:%.*]] = add i32 [[DIV247]], 1
-// CHECK1-NEXT:    [[MUL248:%.*]] = mul i32 [[MUL245]], [[DIV247_COUNT]]
-// CHECK1-NEXT:    [[MUL249:%.*]] = mul i32 [[MUL248]], 32
-// CHECK1-NEXT:    [[CONV250:%.*]] = zext i32 [[MUL249]] to i64
-// CHECK1-NEXT:    [[DIV251:%.*]] = sdiv i64 [[TMP132]], [[CONV250]]
-// CHECK1-NEXT:    [[TMP138:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP139:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB252:%.*]] = sub i32 [[TMP138]], [[TMP139]]
-// CHECK1-NEXT:    [[SUB253:%.*]] = sub i32 [[SUB252]], 1
-// CHECK1-NEXT:    [[TMP140:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV255:%.*]] = udiv i32 [[SUB253]], [[TMP140]]
-// CHECK1-NEXT:    [[ADD254:%.*]] = add i32 [[DIV255]], 1
-// CHECK1-NEXT:    [[MUL256:%.*]] = mul i32 1, [[ADD254]]
-// CHECK1-NEXT:    [[TMP142:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB257:%.*]] = sub i32 [[TMP142]], 0
-// CHECK1-NEXT:    [[SUB257_SPAN:%.*]] = sub i32 [[SUB257]], 1
-// CHECK1-NEXT:    [[DIV258:%.*]] = udiv i32 [[SUB257_SPAN]], 32
-// CHECK1-NEXT:    [[DIV258_COUNT:%.*]] = add i32 [[DIV258]], 1
-// CHECK1-NEXT:    [[MUL259:%.*]] = mul i32 [[MUL256]], [[DIV258_COUNT]]
-// CHECK1-NEXT:    [[MUL260:%.*]] = mul i32 [[MUL259]], 32
-// CHECK1-NEXT:    [[CONV261:%.*]] = zext i32 [[MUL260]] to i64
-// CHECK1-NEXT:    [[MUL262:%.*]] = mul nsw i64 [[DIV251]], [[CONV261]]
-// CHECK1-NEXT:    [[SUB263:%.*]] = sub nsw i64 [[TMP131]], [[MUL262]]
-// CHECK1-NEXT:    [[TMP143:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB264:%.*]] = sub i32 [[TMP143]], 0
-// CHECK1-NEXT:    [[SUB264_SPAN:%.*]] = sub i32 [[SUB264]], 1
-// CHECK1-NEXT:    [[DIV265:%.*]] = udiv i32 [[SUB264_SPAN]], 32
-// CHECK1-NEXT:    [[DIV265_COUNT:%.*]] = add i32 [[DIV265]], 1
-// CHECK1-NEXT:    [[MUL266:%.*]] = mul i32 1, [[DIV265_COUNT]]
-// CHECK1-NEXT:    [[MUL267:%.*]] = mul i32 [[MUL266]], 32
-// CHECK1-NEXT:    [[CONV268:%.*]] = zext i32 [[MUL267]] to i64
-// CHECK1-NEXT:    [[DIV269:%.*]] = sdiv i64 [[SUB263]], [[CONV268]]
-// CHECK1-NEXT:    [[TMP144:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB270:%.*]] = sub i32 [[TMP144]], 0
-// CHECK1-NEXT:    [[SUB270_SPAN:%.*]] = sub i32 [[SUB270]], 1
-// CHECK1-NEXT:    [[DIV271:%.*]] = udiv i32 [[SUB270_SPAN]], 32
-// CHECK1-NEXT:    [[DIV271_COUNT:%.*]] = add i32 [[DIV271]], 1
-// CHECK1-NEXT:    [[MUL272:%.*]] = mul i32 1, [[DIV271_COUNT]]
-// CHECK1-NEXT:    [[MUL273:%.*]] = mul i32 [[MUL272]], 32
-// CHECK1-NEXT:    [[CONV274:%.*]] = zext i32 [[MUL273]] to i64
-// CHECK1-NEXT:    [[MUL275:%.*]] = mul nsw i64 [[DIV269]], [[CONV274]]
-// CHECK1-NEXT:    [[SUB276:%.*]] = sub nsw i64 [[SUB240]], [[MUL275]]
-// CHECK1-NEXT:    [[DIV277:%.*]] = sdiv i64 [[SUB276]], 32
-// CHECK1-NEXT:    [[MUL278:%.*]] = mul nsw i64 [[DIV277]], 32
-// CHECK1-NEXT:    [[SUB279:%.*]] = sub nsw i64 [[SUB217]], [[MUL278]]
-// CHECK1-NEXT:    [[MUL280:%.*]] = mul nsw i64 [[SUB279]], 1
-// CHECK1-NEXT:    [[ADD281:%.*]] = add nsw i64 [[CONV158]], [[MUL280]]
-// CHECK1-NEXT:    [[CONV282:%.*]] = trunc i64 [[ADD281]] to i32
-// CHECK1-NEXT:    store i32 [[CONV282]], ptr [[DOTTILE_0_IV_K42]], align 4
-// CHECK1-NEXT:    [[TMP145:%.*]] = load i32, ptr [[DOTTILE_0_IV_K42]], align 4
-// CHECK1-NEXT:    [[TMP146:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_11]], align 4
-// CHECK1-NEXT:    [[ADD283:%.*]] = add i32 [[TMP146]], 1
-// CHECK1-NEXT:    [[CMP284:%.*]] = icmp ult i32 [[TMP145]], [[ADD283]]
-// CHECK1-NEXT:    br i1 [[CMP284]], label [[OMP_BODY_NEXT:%.*]], label [[OMP_BODY_CONTINUE:%.*]]
+// CHECK1-NEXT:    [[DIV101:%.*]] = udiv i32 [[SUB100]], [[TMP61]]
+// CHECK1-NEXT:    [[ADD102:%.*]] = add i32 [[DIV101]], 1
+// CHECK1-NEXT:    br label [[COND_END103]]
+// CHECK1:       cond.end103:
+// CHECK1-NEXT:    [[COND104:%.*]] = phi i32 [ 0, [[COND_TRUE98]] ], [ [[ADD102]], [[COND_FALSE99]] ]
+// CHECK1-NEXT:    [[MUL105:%.*]] = mul i32 1, [[COND104]]
+// CHECK1-NEXT:    [[TMP62:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP106:%.*]] = icmp eq i32 [[TMP62]], 0
+// CHECK1-NEXT:    br i1 [[CMP106]], label [[COND_TRUE107:%.*]], label [[COND_FALSE108:%.*]]
+// CHECK1:       cond.true107:
+// CHECK1-NEXT:    br label [[COND_END112:%.*]]
+// CHECK1:       cond.false108:
+// CHECK1-NEXT:    [[TMP63:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB109:%.*]] = sub i32 [[TMP63]], 1
+// CHECK1-NEXT:    [[DIV110:%.*]] = udiv i32 [[SUB109]], 32
+// CHECK1-NEXT:    [[ADD111:%.*]] = add i32 [[DIV110]], 1
+// CHECK1-NEXT:    br label [[COND_END112]]
+// CHECK1:       cond.end112:
+// CHECK1-NEXT:    [[COND113:%.*]] = phi i32 [ 0, [[COND_TRUE107]] ], [ [[ADD111]], [[COND_FALSE108]] ]
+// CHECK1-NEXT:    [[MUL114:%.*]] = mul i32 [[MUL105]], [[COND113]]
+// CHECK1-NEXT:    [[MUL115:%.*]] = mul i32 [[MUL114]], 32
+// CHECK1-NEXT:    [[CONV116:%.*]] = zext i32 [[MUL115]] to i64
+// CHECK1-NEXT:    [[DIV117:%.*]] = sdiv i64 [[TMP58]], [[CONV116]]
+// CHECK1-NEXT:    [[TMP64:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP118:%.*]] = icmp eq i32 [[TMP64]], 0
+// CHECK1-NEXT:    br i1 [[CMP118]], label [[COND_TRUE119:%.*]], label [[COND_FALSE120:%.*]]
+// CHECK1:       cond.true119:
+// CHECK1-NEXT:    br label [[COND_END124:%.*]]
+// CHECK1:       cond.false120:
+// CHECK1-NEXT:    [[TMP65:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB121:%.*]] = sub i32 [[TMP65]], 1
+// CHECK1-NEXT:    [[TMP66:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV122:%.*]] = udiv i32 [[SUB121]], [[TMP66]]
+// CHECK1-NEXT:    [[ADD123:%.*]] = add i32 [[DIV122]], 1
+// CHECK1-NEXT:    br label [[COND_END124]]
+// CHECK1:       cond.end124:
+// CHECK1-NEXT:    [[COND125:%.*]] = phi i32 [ 0, [[COND_TRUE119]] ], [ [[ADD123]], [[COND_FALSE120]] ]
+// CHECK1-NEXT:    [[MUL126:%.*]] = mul i32 1, [[COND125]]
+// CHECK1-NEXT:    [[TMP67:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP127:%.*]] = icmp eq i32 [[TMP67]], 0
+// CHECK1-NEXT:    br i1 [[CMP127]], label [[COND_TRUE128:%.*]], label [[COND_FALSE129:%.*]]
+// CHECK1:       cond.true128:
+// CHECK1-NEXT:    br label [[COND_END133:%.*]]
+// CHECK1:       cond.false129:
+// CHECK1-NEXT:    [[TMP68:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB130:%.*]] = sub i32 [[TMP68]], 1
+// CHECK1-NEXT:    [[DIV131:%.*]] = udiv i32 [[SUB130]], 32
+// CHECK1-NEXT:    [[ADD132:%.*]] = add i32 [[DIV131]], 1
+// CHECK1-NEXT:    br label [[COND_END133]]
+// CHECK1:       cond.end133:
+// CHECK1-NEXT:    [[COND134:%.*]] = phi i32 [ 0, [[COND_TRUE128]] ], [ [[ADD132]], [[COND_FALSE129]] ]
+// CHECK1-NEXT:    [[MUL135:%.*]] = mul i32 [[MUL126]], [[COND134]]
+// CHECK1-NEXT:    [[MUL136:%.*]] = mul i32 [[MUL135]], 32
+// CHECK1-NEXT:    [[CONV137:%.*]] = zext i32 [[MUL136]] to i64
+// CHECK1-NEXT:    [[MUL138:%.*]] = mul nsw i64 [[DIV117]], [[CONV137]]
+// CHECK1-NEXT:    [[SUB139:%.*]] = sub nsw i64 [[TMP57]], [[MUL138]]
+// CHECK1-NEXT:    [[TMP69:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP140:%.*]] = icmp eq i32 [[TMP69]], 0
+// CHECK1-NEXT:    br i1 [[CMP140]], label [[COND_TRUE141:%.*]], label [[COND_FALSE142:%.*]]
+// CHECK1:       cond.true141:
+// CHECK1-NEXT:    br label [[COND_END146:%.*]]
+// CHECK1:       cond.false142:
+// CHECK1-NEXT:    [[TMP70:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB143:%.*]] = sub i32 [[TMP70]], 1
+// CHECK1-NEXT:    [[DIV144:%.*]] = udiv i32 [[SUB143]], 32
+// CHECK1-NEXT:    [[ADD145:%.*]] = add i32 [[DIV144]], 1
+// CHECK1-NEXT:    br label [[COND_END146]]
+// CHECK1:       cond.end146:
+// CHECK1-NEXT:    [[COND147:%.*]] = phi i32 [ 0, [[COND_TRUE141]] ], [ [[ADD145]], [[COND_FALSE142]] ]
+// CHECK1-NEXT:    [[MUL148:%.*]] = mul i32 1, [[COND147]]
+// CHECK1-NEXT:    [[MUL149:%.*]] = mul i32 [[MUL148]], 32
+// CHECK1-NEXT:    [[CONV150:%.*]] = zext i32 [[MUL149]] to i64
+// CHECK1-NEXT:    [[DIV151:%.*]] = sdiv i64 [[SUB139]], [[CONV150]]
+// CHECK1-NEXT:    [[TMP71:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[CONV152:%.*]] = sext i32 [[TMP71]] to i64
+// CHECK1-NEXT:    [[MUL153:%.*]] = mul nsw i64 [[DIV151]], [[CONV152]]
+// CHECK1-NEXT:    [[ADD154:%.*]] = add nsw i64 [[CONV96]], [[MUL153]]
+// CHECK1-NEXT:    [[CONV155:%.*]] = trunc i64 [[ADD154]] to i32
+// CHECK1-NEXT:    store i32 [[CONV155]], ptr [[J61]], align 4
+// CHECK1-NEXT:    [[TMP72:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP73:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP74:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP156:%.*]] = icmp eq i32 [[TMP74]], 0
+// CHECK1-NEXT:    br i1 [[CMP156]], label [[COND_TRUE157:%.*]], label [[COND_FALSE158:%.*]]
+// CHECK1:       cond.true157:
+// CHECK1-NEXT:    br label [[COND_END162:%.*]]
+// CHECK1:       cond.false158:
+// CHECK1-NEXT:    [[TMP75:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB159:%.*]] = sub i32 [[TMP75]], 1
+// CHECK1-NEXT:    [[TMP76:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV160:%.*]] = udiv i32 [[SUB159]], [[TMP76]]
+// CHECK1-NEXT:    [[ADD161:%.*]] = add i32 [[DIV160]], 1
+// CHECK1-NEXT:    br label [[COND_END162]]
+// CHECK1:       cond.end162:
+// CHECK1-NEXT:    [[COND163:%.*]] = phi i32 [ 0, [[COND_TRUE157]] ], [ [[ADD161]], [[COND_FALSE158]] ]
+// CHECK1-NEXT:    [[MUL164:%.*]] = mul i32 1, [[COND163]]
+// CHECK1-NEXT:    [[TMP77:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP165:%.*]] = icmp eq i32 [[TMP77]], 0
+// CHECK1-NEXT:    br i1 [[CMP165]], label [[COND_TRUE166:%.*]], label [[COND_FALSE167:%.*]]
+// CHECK1:       cond.true166:
+// CHECK1-NEXT:    br label [[COND_END171:%.*]]
+// CHECK1:       cond.false167:
+// CHECK1-NEXT:    [[TMP78:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB168:%.*]] = sub i32 [[TMP78]], 1
+// CHECK1-NEXT:    [[DIV169:%.*]] = udiv i32 [[SUB168]], 32
+// CHECK1-NEXT:    [[ADD170:%.*]] = add i32 [[DIV169]], 1
+// CHECK1-NEXT:    br label [[COND_END171]]
+// CHECK1:       cond.end171:
+// CHECK1-NEXT:    [[COND172:%.*]] = phi i32 [ 0, [[COND_TRUE166]] ], [ [[ADD170]], [[COND_FALSE167]] ]
+// CHECK1-NEXT:    [[MUL173:%.*]] = mul i32 [[MUL164]], [[COND172]]
+// CHECK1-NEXT:    [[MUL174:%.*]] = mul i32 [[MUL173]], 32
+// CHECK1-NEXT:    [[CONV175:%.*]] = zext i32 [[MUL174]] to i64
+// CHECK1-NEXT:    [[DIV176:%.*]] = sdiv i64 [[TMP73]], [[CONV175]]
+// CHECK1-NEXT:    [[TMP79:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP177:%.*]] = icmp eq i32 [[TMP79]], 0
+// CHECK1-NEXT:    br i1 [[CMP177]], label [[COND_TRUE178:%.*]], label [[COND_FALSE179:%.*]]
+// CHECK1:       cond.true178:
+// CHECK1-NEXT:    br label [[COND_END183:%.*]]
+// CHECK1:       cond.false179:
+// CHECK1-NEXT:    [[TMP80:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB180:%.*]] = sub i32 [[TMP80]], 1
+// CHECK1-NEXT:    [[TMP81:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV181:%.*]] = udiv i32 [[SUB180]], [[TMP81]]
+// CHECK1-NEXT:    [[ADD182:%.*]] = add i32 [[DIV181]], 1
+// CHECK1-NEXT:    br label [[COND_END183]]
+// CHECK1:       cond.end183:
+// CHECK1-NEXT:    [[COND184:%.*]] = phi i32 [ 0, [[COND_TRUE178]] ], [ [[ADD182]], [[COND_FALSE179]] ]
+// CHECK1-NEXT:    [[MUL185:%.*]] = mul i32 1, [[COND184]]
+// CHECK1-NEXT:    [[TMP82:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP186:%.*]] = icmp eq i32 [[TMP82]], 0
+// CHECK1-NEXT:    br i1 [[CMP186]], label [[COND_TRUE187:%.*]], label [[COND_FALSE188:%.*]]
+// CHECK1:       cond.true187:
+// CHECK1-NEXT:    br label [[COND_END192:%.*]]
+// CHECK1:       cond.false188:
+// CHECK1-NEXT:    [[TMP83:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB189:%.*]] = sub i32 [[TMP83]], 1
+// CHECK1-NEXT:    [[DIV190:%.*]] = udiv i32 [[SUB189]], 32
+// CHECK1-NEXT:    [[ADD191:%.*]] = add i32 [[DIV190]], 1
+// CHECK1-NEXT:    br label [[COND_END192]]
+// CHECK1:       cond.end192:
+// CHECK1-NEXT:    [[COND193:%.*]] = phi i32 [ 0, [[COND_TRUE187]] ], [ [[ADD191]], [[COND_FALSE188]] ]
+// CHECK1-NEXT:    [[MUL194:%.*]] = mul i32 [[MUL185]], [[COND193]]
+// CHECK1-NEXT:    [[MUL195:%.*]] = mul i32 [[MUL194]], 32
+// CHECK1-NEXT:    [[CONV196:%.*]] = zext i32 [[MUL195]] to i64
+// CHECK1-NEXT:    [[MUL197:%.*]] = mul nsw i64 [[DIV176]], [[CONV196]]
+// CHECK1-NEXT:    [[SUB198:%.*]] = sub nsw i64 [[TMP72]], [[MUL197]]
+// CHECK1-NEXT:    [[TMP84:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP85:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP86:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP199:%.*]] = icmp eq i32 [[TMP86]], 0
+// CHECK1-NEXT:    br i1 [[CMP199]], label [[COND_TRUE200:%.*]], label [[COND_FALSE201:%.*]]
+// CHECK1:       cond.true200:
+// CHECK1-NEXT:    br label [[COND_END205:%.*]]
+// CHECK1:       cond.false201:
+// CHECK1-NEXT:    [[TMP87:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB202:%.*]] = sub i32 [[TMP87]], 1
+// CHECK1-NEXT:    [[TMP88:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV203:%.*]] = udiv i32 [[SUB202]], [[TMP88]]
+// CHECK1-NEXT:    [[ADD204:%.*]] = add i32 [[DIV203]], 1
+// CHECK1-NEXT:    br label [[COND_END205]]
+// CHECK1:       cond.end205:
+// CHECK1-NEXT:    [[COND206:%.*]] = phi i32 [ 0, [[COND_TRUE200]] ], [ [[ADD204]], [[COND_FALSE201]] ]
+// CHECK1-NEXT:    [[MUL207:%.*]] = mul i32 1, [[COND206]]
+// CHECK1-NEXT:    [[TMP89:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP208:%.*]] = icmp eq i32 [[TMP89]], 0
+// CHECK1-NEXT:    br i1 [[CMP208]], label [[COND_TRUE209:%.*]], label [[COND_FALSE210:%.*]]
+// CHECK1:       cond.true209:
+// CHECK1-NEXT:    br label [[COND_END214:%.*]]
+// CHECK1:       cond.false210:
+// CHECK1-NEXT:    [[TMP90:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB211:%.*]] = sub i32 [[TMP90]], 1
+// CHECK1-NEXT:    [[DIV212:%.*]] = udiv i32 [[SUB211]], 32
+// CHECK1-NEXT:    [[ADD213:%.*]] = add i32 [[DIV212]], 1
+// CHECK1-NEXT:    br label [[COND_END214]]
+// CHECK1:       cond.end214:
+// CHECK1-NEXT:    [[COND215:%.*]] = phi i32 [ 0, [[COND_TRUE209]] ], [ [[ADD213]], [[COND_FALSE210]] ]
+// CHECK1-NEXT:    [[MUL216:%.*]] = mul i32 [[MUL207]], [[COND215]]
+// CHECK1-NEXT:    [[MUL217:%.*]] = mul i32 [[MUL216]], 32
+// CHECK1-NEXT:    [[CONV218:%.*]] = zext i32 [[MUL217]] to i64
+// CHECK1-NEXT:    [[DIV219:%.*]] = sdiv i64 [[TMP85]], [[CONV218]]
+// CHECK1-NEXT:    [[TMP91:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP220:%.*]] = icmp eq i32 [[TMP91]], 0
+// CHECK1-NEXT:    br i1 [[CMP220]], label [[COND_TRUE221:%.*]], label [[COND_FALSE222:%.*]]
+// CHECK1:       cond.true221:
+// CHECK1-NEXT:    br label [[COND_END226:%.*]]
+// CHECK1:       cond.false222:
+// CHECK1-NEXT:    [[TMP92:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB223:%.*]] = sub i32 [[TMP92]], 1
+// CHECK1-NEXT:    [[TMP93:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV224:%.*]] = udiv i32 [[SUB223]], [[TMP93]]
+// CHECK1-NEXT:    [[ADD225:%.*]] = add i32 [[DIV224]], 1
+// CHECK1-NEXT:    br label [[COND_END226]]
+// CHECK1:       cond.end226:
+// CHECK1-NEXT:    [[COND227:%.*]] = phi i32 [ 0, [[COND_TRUE221]] ], [ [[ADD225]], [[COND_FALSE222]] ]
+// CHECK1-NEXT:    [[MUL228:%.*]] = mul i32 1, [[COND227]]
+// CHECK1-NEXT:    [[TMP94:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP229:%.*]] = icmp eq i32 [[TMP94]], 0
+// CHECK1-NEXT:    br i1 [[CMP229]], label [[COND_TRUE230:%.*]], label [[COND_FALSE231:%.*]]
+// CHECK1:       cond.true230:
+// CHECK1-NEXT:    br label [[COND_END235:%.*]]
+// CHECK1:       cond.false231:
+// CHECK1-NEXT:    [[TMP95:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB232:%.*]] = sub i32 [[TMP95]], 1
+// CHECK1-NEXT:    [[DIV233:%.*]] = udiv i32 [[SUB232]], 32
+// CHECK1-NEXT:    [[ADD234:%.*]] = add i32 [[DIV233]], 1
+// CHECK1-NEXT:    br label [[COND_END235]]
+// CHECK1:       cond.end235:
+// CHECK1-NEXT:    [[COND236:%.*]] = phi i32 [ 0, [[COND_TRUE230]] ], [ [[ADD234]], [[COND_FALSE231]] ]
+// CHECK1-NEXT:    [[MUL237:%.*]] = mul i32 [[MUL228]], [[COND236]]
+// CHECK1-NEXT:    [[MUL238:%.*]] = mul i32 [[MUL237]], 32
+// CHECK1-NEXT:    [[CONV239:%.*]] = zext i32 [[MUL238]] to i64
+// CHECK1-NEXT:    [[MUL240:%.*]] = mul nsw i64 [[DIV219]], [[CONV239]]
+// CHECK1-NEXT:    [[SUB241:%.*]] = sub nsw i64 [[TMP84]], [[MUL240]]
+// CHECK1-NEXT:    [[TMP96:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP242:%.*]] = icmp eq i32 [[TMP96]], 0
+// CHECK1-NEXT:    br i1 [[CMP242]], label [[COND_TRUE243:%.*]], label [[COND_FALSE244:%.*]]
+// CHECK1:       cond.true243:
+// CHECK1-NEXT:    br label [[COND_END248:%.*]]
+// CHECK1:       cond.false244:
+// CHECK1-NEXT:    [[TMP97:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB245:%.*]] = sub i32 [[TMP97]], 1
+// CHECK1-NEXT:    [[DIV246:%.*]] = udiv i32 [[SUB245]], 32
+// CHECK1-NEXT:    [[ADD247:%.*]] = add i32 [[DIV246]], 1
+// CHECK1-NEXT:    br label [[COND_END248]]
+// CHECK1:       cond.end248:
+// CHECK1-NEXT:    [[COND249:%.*]] = phi i32 [ 0, [[COND_TRUE243]] ], [ [[ADD247]], [[COND_FALSE244]] ]
+// CHECK1-NEXT:    [[MUL250:%.*]] = mul i32 1, [[COND249]]
+// CHECK1-NEXT:    [[MUL251:%.*]] = mul i32 [[MUL250]], 32
+// CHECK1-NEXT:    [[CONV252:%.*]] = zext i32 [[MUL251]] to i64
+// CHECK1-NEXT:    [[DIV253:%.*]] = sdiv i64 [[SUB241]], [[CONV252]]
+// CHECK1-NEXT:    [[TMP98:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP254:%.*]] = icmp eq i32 [[TMP98]], 0
+// CHECK1-NEXT:    br i1 [[CMP254]], label [[COND_TRUE255:%.*]], label [[COND_FALSE256:%.*]]
+// CHECK1:       cond.true255:
+// CHECK1-NEXT:    br label [[COND_END260:%.*]]
+// CHECK1:       cond.false256:
+// CHECK1-NEXT:    [[TMP99:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB257:%.*]] = sub i32 [[TMP99]], 1
+// CHECK1-NEXT:    [[DIV258:%.*]] = udiv i32 [[SUB257]], 32
+// CHECK1-NEXT:    [[ADD259:%.*]] = add i32 [[DIV258]], 1
+// CHECK1-NEXT:    br label [[COND_END260]]
+// CHECK1:       cond.end260:
+// CHECK1-NEXT:    [[COND261:%.*]] = phi i32 [ 0, [[COND_TRUE255]] ], [ [[ADD259]], [[COND_FALSE256]] ]
+// CHECK1-NEXT:    [[MUL262:%.*]] = mul i32 1, [[COND261]]
+// CHECK1-NEXT:    [[MUL263:%.*]] = mul i32 [[MUL262]], 32
+// CHECK1-NEXT:    [[CONV264:%.*]] = zext i32 [[MUL263]] to i64
+// CHECK1-NEXT:    [[MUL265:%.*]] = mul nsw i64 [[DIV253]], [[CONV264]]
+// CHECK1-NEXT:    [[SUB266:%.*]] = sub nsw i64 [[SUB198]], [[MUL265]]
+// CHECK1-NEXT:    [[DIV267:%.*]] = sdiv i64 [[SUB266]], 32
+// CHECK1-NEXT:    [[MUL268:%.*]] = mul nsw i64 [[DIV267]], 32
+// CHECK1-NEXT:    [[ADD269:%.*]] = add nsw i64 0, [[MUL268]]
+// CHECK1-NEXT:    [[CONV270:%.*]] = trunc i64 [[ADD269]] to i32
+// CHECK1-NEXT:    store i32 [[CONV270]], ptr [[DOTFLOOR_0_IV_K62]], align 4
+// CHECK1-NEXT:    [[TMP100:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K62]], align 4
+// CHECK1-NEXT:    [[CONV271:%.*]] = zext i32 [[TMP100]] to i64
+// CHECK1-NEXT:    [[TMP101:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP102:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP103:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP272:%.*]] = icmp eq i32 [[TMP103]], 0
+// CHECK1-NEXT:    br i1 [[CMP272]], label [[COND_TRUE273:%.*]], label [[COND_FALSE274:%.*]]
+// CHECK1:       cond.true273:
+// CHECK1-NEXT:    br label [[COND_END278:%.*]]
+// CHECK1:       cond.false274:
+// CHECK1-NEXT:    [[TMP104:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB275:%.*]] = sub i32 [[TMP104]], 1
+// CHECK1-NEXT:    [[TMP105:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV276:%.*]] = udiv i32 [[SUB275]], [[TMP105]]
+// CHECK1-NEXT:    [[ADD277:%.*]] = add i32 [[DIV276]], 1
+// CHECK1-NEXT:    br label [[COND_END278]]
+// CHECK1:       cond.end278:
+// CHECK1-NEXT:    [[COND279:%.*]] = phi i32 [ 0, [[COND_TRUE273]] ], [ [[ADD277]], [[COND_FALSE274]] ]
+// CHECK1-NEXT:    [[MUL280:%.*]] = mul i32 1, [[COND279]]
+// CHECK1-NEXT:    [[TMP106:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP281:%.*]] = icmp eq i32 [[TMP106]], 0
+// CHECK1-NEXT:    br i1 [[CMP281]], label [[COND_TRUE282:%.*]], label [[COND_FALSE283:%.*]]
+// CHECK1:       cond.true282:
+// CHECK1-NEXT:    br label [[COND_END287:%.*]]
+// CHECK1:       cond.false283:
+// CHECK1-NEXT:    [[TMP107:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB284:%.*]] = sub i32 [[TMP107]], 1
+// CHECK1-NEXT:    [[DIV285:%.*]] = udiv i32 [[SUB284]], 32
+// CHECK1-NEXT:    [[ADD286:%.*]] = add i32 [[DIV285]], 1
+// CHECK1-NEXT:    br label [[COND_END287]]
+// CHECK1:       cond.end287:
+// CHECK1-NEXT:    [[COND288:%.*]] = phi i32 [ 0, [[COND_TRUE282]] ], [ [[ADD286]], [[COND_FALSE283]] ]
+// CHECK1-NEXT:    [[MUL289:%.*]] = mul i32 [[MUL280]], [[COND288]]
+// CHECK1-NEXT:    [[MUL290:%.*]] = mul i32 [[MUL289]], 32
+// CHECK1-NEXT:    [[CONV291:%.*]] = zext i32 [[MUL290]] to i64
+// CHECK1-NEXT:    [[DIV292:%.*]] = sdiv i64 [[TMP102]], [[CONV291]]
+// CHECK1-NEXT:    [[TMP108:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP293:%.*]] = icmp eq i32 [[TMP108]], 0
+// CHECK1-NEXT:    br i1 [[CMP293]], label [[COND_TRUE294:%.*]], label [[COND_FALSE295:%.*]]
+// CHECK1:       cond.true294:
+// CHECK1-NEXT:    br label [[COND_END299:%.*]]
+// CHECK1:       cond.false295:
+// CHECK1-NEXT:    [[TMP109:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB296:%.*]] = sub i32 [[TMP109]], 1
+// CHECK1-NEXT:    [[TMP110:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV297:%.*]] = udiv i32 [[SUB296]], [[TMP110]]
+// CHECK1-NEXT:    [[ADD298:%.*]] = add i32 [[DIV297]], 1
+// CHECK1-NEXT:    br label [[COND_END299]]
+// CHECK1:       cond.end299:
+// CHECK1-NEXT:    [[COND300:%.*]] = phi i32 [ 0, [[COND_TRUE294]] ], [ [[ADD298]], [[COND_FALSE295]] ]
+// CHECK1-NEXT:    [[MUL301:%.*]] = mul i32 1, [[COND300]]
+// CHECK1-NEXT:    [[TMP111:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP302:%.*]] = icmp eq i32 [[TMP111]], 0
+// CHECK1-NEXT:    br i1 [[CMP302]], label [[COND_TRUE303:%.*]], label [[COND_FALSE304:%.*]]
+// CHECK1:       cond.true303:
+// CHECK1-NEXT:    br label [[COND_END308:%.*]]
+// CHECK1:       cond.false304:
+// CHECK1-NEXT:    [[TMP112:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB305:%.*]] = sub i32 [[TMP112]], 1
+// CHECK1-NEXT:    [[DIV306:%.*]] = udiv i32 [[SUB305]], 32
+// CHECK1-NEXT:    [[ADD307:%.*]] = add i32 [[DIV306]], 1
+// CHECK1-NEXT:    br label [[COND_END308]]
+// CHECK1:       cond.end308:
+// CHECK1-NEXT:    [[COND309:%.*]] = phi i32 [ 0, [[COND_TRUE303]] ], [ [[ADD307]], [[COND_FALSE304]] ]
+// CHECK1-NEXT:    [[MUL310:%.*]] = mul i32 [[MUL301]], [[COND309]]
+// CHECK1-NEXT:    [[MUL311:%.*]] = mul i32 [[MUL310]], 32
+// CHECK1-NEXT:    [[CONV312:%.*]] = zext i32 [[MUL311]] to i64
+// CHECK1-NEXT:    [[MUL313:%.*]] = mul nsw i64 [[DIV292]], [[CONV312]]
+// CHECK1-NEXT:    [[SUB314:%.*]] = sub nsw i64 [[TMP101]], [[MUL313]]
+// CHECK1-NEXT:    [[TMP113:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP114:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP115:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP315:%.*]] = icmp eq i32 [[TMP115]], 0
+// CHECK1-NEXT:    br i1 [[CMP315]], label [[COND_TRUE316:%.*]], label [[COND_FALSE317:%.*]]
+// CHECK1:       cond.true316:
+// CHECK1-NEXT:    br label [[COND_END321:%.*]]
+// CHECK1:       cond.false317:
+// CHECK1-NEXT:    [[TMP116:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB318:%.*]] = sub i32 [[TMP116]], 1
+// CHECK1-NEXT:    [[TMP117:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV319:%.*]] = udiv i32 [[SUB318]], [[TMP117]]
+// CHECK1-NEXT:    [[ADD320:%.*]] = add i32 [[DIV319]], 1
+// CHECK1-NEXT:    br label [[COND_END321]]
+// CHECK1:       cond.end321:
+// CHECK1-NEXT:    [[COND322:%.*]] = phi i32 [ 0, [[COND_TRUE316]] ], [ [[ADD320]], [[COND_FALSE317]] ]
+// CHECK1-NEXT:    [[MUL323:%.*]] = mul i32 1, [[COND322]]
+// CHECK1-NEXT:    [[TMP118:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP324:%.*]] = icmp eq i32 [[TMP118]], 0
+// CHECK1-NEXT:    br i1 [[CMP324]], label [[COND_TRUE325:%.*]], label [[COND_FALSE326:%.*]]
+// CHECK1:       cond.true325:
+// CHECK1-NEXT:    br label [[COND_END330:%.*]]
+// CHECK1:       cond.false326:
+// CHECK1-NEXT:    [[TMP119:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB327:%.*]] = sub i32 [[TMP119]], 1
+// CHECK1-NEXT:    [[DIV328:%.*]] = udiv i32 [[SUB327]], 32
+// CHECK1-NEXT:    [[ADD329:%.*]] = add i32 [[DIV328]], 1
+// CHECK1-NEXT:    br label [[COND_END330]]
+// CHECK1:       cond.end330:
+// CHECK1-NEXT:    [[COND331:%.*]] = phi i32 [ 0, [[COND_TRUE325]] ], [ [[ADD329]], [[COND_FALSE326]] ]
+// CHECK1-NEXT:    [[MUL332:%.*]] = mul i32 [[MUL323]], [[COND331]]
+// CHECK1-NEXT:    [[MUL333:%.*]] = mul i32 [[MUL332]], 32
+// CHECK1-NEXT:    [[CONV334:%.*]] = zext i32 [[MUL333]] to i64
+// CHECK1-NEXT:    [[DIV335:%.*]] = sdiv i64 [[TMP114]], [[CONV334]]
+// CHECK1-NEXT:    [[TMP120:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP336:%.*]] = icmp eq i32 [[TMP120]], 0
+// CHECK1-NEXT:    br i1 [[CMP336]], label [[COND_TRUE337:%.*]], label [[COND_FALSE338:%.*]]
+// CHECK1:       cond.true337:
+// CHECK1-NEXT:    br label [[COND_END342:%.*]]
+// CHECK1:       cond.false338:
+// CHECK1-NEXT:    [[TMP121:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB339:%.*]] = sub i32 [[TMP121]], 1
+// CHECK1-NEXT:    [[TMP122:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV340:%.*]] = udiv i32 [[SUB339]], [[TMP122]]
+// CHECK1-NEXT:    [[ADD341:%.*]] = add i32 [[DIV340]], 1
+// CHECK1-NEXT:    br label [[COND_END342]]
+// CHECK1:       cond.end342:
+// CHECK1-NEXT:    [[COND343:%.*]] = phi i32 [ 0, [[COND_TRUE337]] ], [ [[ADD341]], [[COND_FALSE338]] ]
+// CHECK1-NEXT:    [[MUL344:%.*]] = mul i32 1, [[COND343]]
+// CHECK1-NEXT:    [[TMP123:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP345:%.*]] = icmp eq i32 [[TMP123]], 0
+// CHECK1-NEXT:    br i1 [[CMP345]], label [[COND_TRUE346:%.*]], label [[COND_FALSE347:%.*]]
+// CHECK1:       cond.true346:
+// CHECK1-NEXT:    br label [[COND_END351:%.*]]
+// CHECK1:       cond.false347:
+// CHECK1-NEXT:    [[TMP124:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB348:%.*]] = sub i32 [[TMP124]], 1
+// CHECK1-NEXT:    [[DIV349:%.*]] = udiv i32 [[SUB348]], 32
+// CHECK1-NEXT:    [[ADD350:%.*]] = add i32 [[DIV349]], 1
+// CHECK1-NEXT:    br label [[COND_END351]]
+// CHECK1:       cond.end351:
+// CHECK1-NEXT:    [[COND352:%.*]] = phi i32 [ 0, [[COND_TRUE346]] ], [ [[ADD350]], [[COND_FALSE347]] ]
+// CHECK1-NEXT:    [[MUL353:%.*]] = mul i32 [[MUL344]], [[COND352]]
+// CHECK1-NEXT:    [[MUL354:%.*]] = mul i32 [[MUL353]], 32
+// CHECK1-NEXT:    [[CONV355:%.*]] = zext i32 [[MUL354]] to i64
+// CHECK1-NEXT:    [[MUL356:%.*]] = mul nsw i64 [[DIV335]], [[CONV355]]
+// CHECK1-NEXT:    [[SUB357:%.*]] = sub nsw i64 [[TMP113]], [[MUL356]]
+// CHECK1-NEXT:    [[TMP125:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP358:%.*]] = icmp eq i32 [[TMP125]], 0
+// CHECK1-NEXT:    br i1 [[CMP358]], label [[COND_TRUE359:%.*]], label [[COND_FALSE360:%.*]]
+// CHECK1:       cond.true359:
+// CHECK1-NEXT:    br label [[COND_END364:%.*]]
+// CHECK1:       cond.false360:
+// CHECK1-NEXT:    [[TMP126:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB361:%.*]] = sub i32 [[TMP126]], 1
+// CHECK1-NEXT:    [[DIV362:%.*]] = udiv i32 [[SUB361]], 32
+// CHECK1-NEXT:    [[ADD363:%.*]] = add i32 [[DIV362]], 1
+// CHECK1-NEXT:    br label [[COND_END364]]
+// CHECK1:       cond.end364:
+// CHECK1-NEXT:    [[COND365:%.*]] = phi i32 [ 0, [[COND_TRUE359]] ], [ [[ADD363]], [[COND_FALSE360]] ]
+// CHECK1-NEXT:    [[MUL366:%.*]] = mul i32 1, [[COND365]]
+// CHECK1-NEXT:    [[MUL367:%.*]] = mul i32 [[MUL366]], 32
+// CHECK1-NEXT:    [[CONV368:%.*]] = zext i32 [[MUL367]] to i64
+// CHECK1-NEXT:    [[DIV369:%.*]] = sdiv i64 [[SUB357]], [[CONV368]]
+// CHECK1-NEXT:    [[TMP127:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP370:%.*]] = icmp eq i32 [[TMP127]], 0
+// CHECK1-NEXT:    br i1 [[CMP370]], label [[COND_TRUE371:%.*]], label [[COND_FALSE372:%.*]]
+// CHECK1:       cond.true371:
+// CHECK1-NEXT:    br label [[COND_END376:%.*]]
+// CHECK1:       cond.false372:
+// CHECK1-NEXT:    [[TMP128:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB373:%.*]] = sub i32 [[TMP128]], 1
+// CHECK1-NEXT:    [[DIV374:%.*]] = udiv i32 [[SUB373]], 32
+// CHECK1-NEXT:    [[ADD375:%.*]] = add i32 [[DIV374]], 1
+// CHECK1-NEXT:    br label [[COND_END376]]
+// CHECK1:       cond.end376:
+// CHECK1-NEXT:    [[COND377:%.*]] = phi i32 [ 0, [[COND_TRUE371]] ], [ [[ADD375]], [[COND_FALSE372]] ]
+// CHECK1-NEXT:    [[MUL378:%.*]] = mul i32 1, [[COND377]]
+// CHECK1-NEXT:    [[MUL379:%.*]] = mul i32 [[MUL378]], 32
+// CHECK1-NEXT:    [[CONV380:%.*]] = zext i32 [[MUL379]] to i64
+// CHECK1-NEXT:    [[MUL381:%.*]] = mul nsw i64 [[DIV369]], [[CONV380]]
+// CHECK1-NEXT:    [[SUB382:%.*]] = sub nsw i64 [[SUB314]], [[MUL381]]
+// CHECK1-NEXT:    [[TMP129:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP130:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP131:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP383:%.*]] = icmp eq i32 [[TMP131]], 0
+// CHECK1-NEXT:    br i1 [[CMP383]], label [[COND_TRUE384:%.*]], label [[COND_FALSE385:%.*]]
+// CHECK1:       cond.true384:
+// CHECK1-NEXT:    br label [[COND_END389:%.*]]
+// CHECK1:       cond.false385:
+// CHECK1-NEXT:    [[TMP132:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB386:%.*]] = sub i32 [[TMP132]], 1
+// CHECK1-NEXT:    [[TMP133:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV387:%.*]] = udiv i32 [[SUB386]], [[TMP133]]
+// CHECK1-NEXT:    [[ADD388:%.*]] = add i32 [[DIV387]], 1
+// CHECK1-NEXT:    br label [[COND_END389]]
+// CHECK1:       cond.end389:
+// CHECK1-NEXT:    [[COND390:%.*]] = phi i32 [ 0, [[COND_TRUE384]] ], [ [[ADD388]], [[COND_FALSE385]] ]
+// CHECK1-NEXT:    [[MUL391:%.*]] = mul i32 1, [[COND390]]
+// CHECK1-NEXT:    [[TMP134:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP392:%.*]] = icmp eq i32 [[TMP134]], 0
+// CHECK1-NEXT:    br i1 [[CMP392]], label [[COND_TRUE393:%.*]], label [[COND_FALSE394:%.*]]
+// CHECK1:       cond.true393:
+// CHECK1-NEXT:    br label [[COND_END398:%.*]]
+// CHECK1:       cond.false394:
+// CHECK1-NEXT:    [[TMP135:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB395:%.*]] = sub i32 [[TMP135]], 1
+// CHECK1-NEXT:    [[DIV396:%.*]] = udiv i32 [[SUB395]], 32
+// CHECK1-NEXT:    [[ADD397:%.*]] = add i32 [[DIV396]], 1
+// CHECK1-NEXT:    br label [[COND_END398]]
+// CHECK1:       cond.end398:
+// CHECK1-NEXT:    [[COND399:%.*]] = phi i32 [ 0, [[COND_TRUE393]] ], [ [[ADD397]], [[COND_FALSE394]] ]
+// CHECK1-NEXT:    [[MUL400:%.*]] = mul i32 [[MUL391]], [[COND399]]
+// CHECK1-NEXT:    [[MUL401:%.*]] = mul i32 [[MUL400]], 32
+// CHECK1-NEXT:    [[CONV402:%.*]] = zext i32 [[MUL401]] to i64
+// CHECK1-NEXT:    [[DIV403:%.*]] = sdiv i64 [[TMP130]], [[CONV402]]
+// CHECK1-NEXT:    [[TMP136:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP404:%.*]] = icmp eq i32 [[TMP136]], 0
+// CHECK1-NEXT:    br i1 [[CMP404]], label [[COND_TRUE405:%.*]], label [[COND_FALSE406:%.*]]
+// CHECK1:       cond.true405:
+// CHECK1-NEXT:    br label [[COND_END410:%.*]]
+// CHECK1:       cond.false406:
+// CHECK1-NEXT:    [[TMP137:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB407:%.*]] = sub i32 [[TMP137]], 1
+// CHECK1-NEXT:    [[TMP138:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV408:%.*]] = udiv i32 [[SUB407]], [[TMP138]]
+// CHECK1-NEXT:    [[ADD409:%.*]] = add i32 [[DIV408]], 1
+// CHECK1-NEXT:    br label [[COND_END410]]
+// CHECK1:       cond.end410:
+// CHECK1-NEXT:    [[COND411:%.*]] = phi i32 [ 0, [[COND_TRUE405]] ], [ [[ADD409]], [[COND_FALSE406]] ]
+// CHECK1-NEXT:    [[MUL412:%.*]] = mul i32 1, [[COND411]]
+// CHECK1-NEXT:    [[TMP139:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP413:%.*]] = icmp eq i32 [[TMP139]], 0
+// CHECK1-NEXT:    br i1 [[CMP413]], label [[COND_TRUE414:%.*]], label [[COND_FALSE415:%.*]]
+// CHECK1:       cond.true414:
+// CHECK1-NEXT:    br label [[COND_END419:%.*]]
+// CHECK1:       cond.false415:
+// CHECK1-NEXT:    [[TMP140:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB416:%.*]] = sub i32 [[TMP140]], 1
+// CHECK1-NEXT:    [[DIV417:%.*]] = udiv i32 [[SUB416]], 32
+// CHECK1-NEXT:    [[ADD418:%.*]] = add i32 [[DIV417]], 1
+// CHECK1-NEXT:    br label [[COND_END419]]
+// CHECK1:       cond.end419:
+// CHECK1-NEXT:    [[COND420:%.*]] = phi i32 [ 0, [[COND_TRUE414]] ], [ [[ADD418]], [[COND_FALSE415]] ]
+// CHECK1-NEXT:    [[MUL421:%.*]] = mul i32 [[MUL412]], [[COND420]]
+// CHECK1-NEXT:    [[MUL422:%.*]] = mul i32 [[MUL421]], 32
+// CHECK1-NEXT:    [[CONV423:%.*]] = zext i32 [[MUL422]] to i64
+// CHECK1-NEXT:    [[MUL424:%.*]] = mul nsw i64 [[DIV403]], [[CONV423]]
+// CHECK1-NEXT:    [[SUB425:%.*]] = sub nsw i64 [[TMP129]], [[MUL424]]
+// CHECK1-NEXT:    [[TMP141:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP142:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP143:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP426:%.*]] = icmp eq i32 [[TMP143]], 0
+// CHECK1-NEXT:    br i1 [[CMP426]], label [[COND_TRUE427:%.*]], label [[COND_FALSE428:%.*]]
+// CHECK1:       cond.true427:
+// CHECK1-NEXT:    br label [[COND_END432:%.*]]
+// CHECK1:       cond.false428:
+// CHECK1-NEXT:    [[TMP144:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB429:%.*]] = sub i32 [[TMP144]], 1
+// CHECK1-NEXT:    [[TMP145:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV430:%.*]] = udiv i32 [[SUB429]], [[TMP145]]
+// CHECK1-NEXT:    [[ADD431:%.*]] = add i32 [[DIV430]], 1
+// CHECK1-NEXT:    br label [[COND_END432]]
+// CHECK1:       cond.end432:
+// CHECK1-NEXT:    [[COND433:%.*]] = phi i32 [ 0, [[COND_TRUE427]] ], [ [[ADD431]], [[COND_FALSE428]] ]
+// CHECK1-NEXT:    [[MUL434:%.*]] = mul i32 1, [[COND433]]
+// CHECK1-NEXT:    [[TMP146:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP435:%.*]] = icmp eq i32 [[TMP146]], 0
+// CHECK1-NEXT:    br i1 [[CMP435]], label [[COND_TRUE436:%.*]], label [[COND_FALSE437:%.*]]
+// CHECK1:       cond.true436:
+// CHECK1-NEXT:    br label [[COND_END441:%.*]]
+// CHECK1:       cond.false437:
+// CHECK1-NEXT:    [[TMP147:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB438:%.*]] = sub i32 [[TMP147]], 1
+// CHECK1-NEXT:    [[DIV439:%.*]] = udiv i32 [[SUB438]], 32
+// CHECK1-NEXT:    [[ADD440:%.*]] = add i32 [[DIV439]], 1
+// CHECK1-NEXT:    br label [[COND_END441]]
+// CHECK1:       cond.end441:
+// CHECK1-NEXT:    [[COND442:%.*]] = phi i32 [ 0, [[COND_TRUE436]] ], [ [[ADD440]], [[COND_FALSE437]] ]
+// CHECK1-NEXT:    [[MUL443:%.*]] = mul i32 [[MUL434]], [[COND442]]
+// CHECK1-NEXT:    [[MUL444:%.*]] = mul i32 [[MUL443]], 32
+// CHECK1-NEXT:    [[CONV445:%.*]] = zext i32 [[MUL444]] to i64
+// CHECK1-NEXT:    [[DIV446:%.*]] = sdiv i64 [[TMP142]], [[CONV445]]
+// CHECK1-NEXT:    [[TMP148:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP447:%.*]] = icmp eq i32 [[TMP148]], 0
+// CHECK1-NEXT:    br i1 [[CMP447]], label [[COND_TRUE448:%.*]], label [[COND_FALSE449:%.*]]
+// CHECK1:       cond.true448:
+// CHECK1-NEXT:    br label [[COND_END453:%.*]]
+// CHECK1:       cond.false449:
+// CHECK1-NEXT:    [[TMP149:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB450:%.*]] = sub i32 [[TMP149]], 1
+// CHECK1-NEXT:    [[TMP150:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV451:%.*]] = udiv i32 [[SUB450]], [[TMP150]]
+// CHECK1-NEXT:    [[ADD452:%.*]] = add i32 [[DIV451]], 1
+// CHECK1-NEXT:    br label [[COND_END453]]
+// CHECK1:       cond.end453:
+// CHECK1-NEXT:    [[COND454:%.*]] = phi i32 [ 0, [[COND_TRUE448]] ], [ [[ADD452]], [[COND_FALSE449]] ]
+// CHECK1-NEXT:    [[MUL455:%.*]] = mul i32 1, [[COND454]]
+// CHECK1-NEXT:    [[TMP151:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP456:%.*]] = icmp eq i32 [[TMP151]], 0
+// CHECK1-NEXT:    br i1 [[CMP456]], label [[COND_TRUE457:%.*]], label [[COND_FALSE458:%.*]]
+// CHECK1:       cond.true457:
+// CHECK1-NEXT:    br label [[COND_END462:%.*]]
+// CHECK1:       cond.false458:
+// CHECK1-NEXT:    [[TMP152:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB459:%.*]] = sub i32 [[TMP152]], 1
+// CHECK1-NEXT:    [[DIV460:%.*]] = udiv i32 [[SUB459]], 32
+// CHECK1-NEXT:    [[ADD461:%.*]] = add i32 [[DIV460]], 1
+// CHECK1-NEXT:    br label [[COND_END462]]
+// CHECK1:       cond.end462:
+// CHECK1-NEXT:    [[COND463:%.*]] = phi i32 [ 0, [[COND_TRUE457]] ], [ [[ADD461]], [[COND_FALSE458]] ]
+// CHECK1-NEXT:    [[MUL464:%.*]] = mul i32 [[MUL455]], [[COND463]]
+// CHECK1-NEXT:    [[MUL465:%.*]] = mul i32 [[MUL464]], 32
+// CHECK1-NEXT:    [[CONV466:%.*]] = zext i32 [[MUL465]] to i64
+// CHECK1-NEXT:    [[MUL467:%.*]] = mul nsw i64 [[DIV446]], [[CONV466]]
+// CHECK1-NEXT:    [[SUB468:%.*]] = sub nsw i64 [[TMP141]], [[MUL467]]
+// CHECK1-NEXT:    [[TMP153:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP469:%.*]] = icmp eq i32 [[TMP153]], 0
+// CHECK1-NEXT:    br i1 [[CMP469]], label [[COND_TRUE470:%.*]], label [[COND_FALSE471:%.*]]
+// CHECK1:       cond.true470:
+// CHECK1-NEXT:    br label [[COND_END475:%.*]]
+// CHECK1:       cond.false471:
+// CHECK1-NEXT:    [[TMP154:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB472:%.*]] = sub i32 [[TMP154]], 1
+// CHECK1-NEXT:    [[DIV473:%.*]] = udiv i32 [[SUB472]], 32
+// CHECK1-NEXT:    [[ADD474:%.*]] = add i32 [[DIV473]], 1
+// CHECK1-NEXT:    br label [[COND_END475]]
+// CHECK1:       cond.end475:
+// CHECK1-NEXT:    [[COND476:%.*]] = phi i32 [ 0, [[COND_TRUE470]] ], [ [[ADD474]], [[COND_FALSE471]] ]
+// CHECK1-NEXT:    [[MUL477:%.*]] = mul i32 1, [[COND476]]
+// CHECK1-NEXT:    [[MUL478:%.*]] = mul i32 [[MUL477]], 32
+// CHECK1-NEXT:    [[CONV479:%.*]] = zext i32 [[MUL478]] to i64
+// CHECK1-NEXT:    [[DIV480:%.*]] = sdiv i64 [[SUB468]], [[CONV479]]
+// CHECK1-NEXT:    [[TMP155:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP481:%.*]] = icmp eq i32 [[TMP155]], 0
+// CHECK1-NEXT:    br i1 [[CMP481]], label [[COND_TRUE482:%.*]], label [[COND_FALSE483:%.*]]
+// CHECK1:       cond.true482:
+// CHECK1-NEXT:    br label [[COND_END487:%.*]]
+// CHECK1:       cond.false483:
+// CHECK1-NEXT:    [[TMP156:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB484:%.*]] = sub i32 [[TMP156]], 1
+// CHECK1-NEXT:    [[DIV485:%.*]] = udiv i32 [[SUB484]], 32
+// CHECK1-NEXT:    [[ADD486:%.*]] = add i32 [[DIV485]], 1
+// CHECK1-NEXT:    br label [[COND_END487]]
+// CHECK1:       cond.end487:
+// CHECK1-NEXT:    [[COND488:%.*]] = phi i32 [ 0, [[COND_TRUE482]] ], [ [[ADD486]], [[COND_FALSE483]] ]
+// CHECK1-NEXT:    [[MUL489:%.*]] = mul i32 1, [[COND488]]
+// CHECK1-NEXT:    [[MUL490:%.*]] = mul i32 [[MUL489]], 32
+// CHECK1-NEXT:    [[CONV491:%.*]] = zext i32 [[MUL490]] to i64
+// CHECK1-NEXT:    [[MUL492:%.*]] = mul nsw i64 [[DIV480]], [[CONV491]]
+// CHECK1-NEXT:    [[SUB493:%.*]] = sub nsw i64 [[SUB425]], [[MUL492]]
+// CHECK1-NEXT:    [[DIV494:%.*]] = sdiv i64 [[SUB493]], 32
+// CHECK1-NEXT:    [[MUL495:%.*]] = mul nsw i64 [[DIV494]], 32
+// CHECK1-NEXT:    [[SUB496:%.*]] = sub nsw i64 [[SUB382]], [[MUL495]]
+// CHECK1-NEXT:    [[MUL497:%.*]] = mul nsw i64 [[SUB496]], 1
+// CHECK1-NEXT:    [[ADD498:%.*]] = add nsw i64 [[CONV271]], [[MUL497]]
+// CHECK1-NEXT:    [[CONV499:%.*]] = trunc i64 [[ADD498]] to i32
+// CHECK1-NEXT:    store i32 [[CONV499]], ptr [[DOTTILE_0_IV_K63]], align 4
+// CHECK1-NEXT:    [[TMP157:%.*]] = load i32, ptr [[DOTTILE_0_IV_K63]], align 4
+// CHECK1-NEXT:    [[TMP158:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_15]], align 4
+// CHECK1-NEXT:    [[ADD500:%.*]] = add i32 [[TMP158]], 1
+// CHECK1-NEXT:    [[CMP501:%.*]] = icmp ult i32 [[TMP157]], [[ADD500]]
+// CHECK1-NEXT:    br i1 [[CMP501]], label [[OMP_BODY_NEXT:%.*]], label [[OMP_BODY_CONTINUE:%.*]]
 // CHECK1:       omp.body.next:
-// CHECK1-NEXT:    [[TMP147:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK1-NEXT:    [[TMP148:%.*]] = load i32, ptr [[DOTTILE_0_IV_K42]], align 4
-// CHECK1-NEXT:    [[TMP149:%.*]] = load i32, ptr [[DOTNEW_STEP10]], align 4
-// CHECK1-NEXT:    [[MUL285:%.*]] = mul i32 [[TMP148]], [[TMP149]]
-// CHECK1-NEXT:    [[ADD286:%.*]] = add i32 [[TMP147]], [[MUL285]]
-// CHECK1-NEXT:    store i32 [[ADD286]], ptr [[K]], align 4
-// CHECK1-NEXT:    [[TMP150:%.*]] = load i32, ptr [[I39]], align 4
-// CHECK1-NEXT:    [[TMP151:%.*]] = load i32, ptr [[J40]], align 4
-// CHECK1-NEXT:    [[TMP152:%.*]] = load i32, ptr [[K]], align 4
-// CHECK1-NEXT:    call void (...) @body(i32 noundef [[TMP150]], i32 noundef [[TMP151]], i32 noundef [[TMP152]])
+// CHECK1-NEXT:    [[TMP159:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK1-NEXT:    [[TMP160:%.*]] = load i32, ptr [[DOTTILE_0_IV_K63]], align 4
+// CHECK1-NEXT:    [[TMP161:%.*]] = load i32, ptr [[DOTNEW_STEP12]], align 4
+// CHECK1-NEXT:    [[MUL502:%.*]] = mul i32 [[TMP160]], [[TMP161]]
+// CHECK1-NEXT:    [[ADD503:%.*]] = add i32 [[TMP159]], [[MUL502]]
+// CHECK1-NEXT:    store i32 [[ADD503]], ptr [[K]], align 4
+// CHECK1-NEXT:    [[TMP162:%.*]] = load i32, ptr [[I60]], align 4
+// CHECK1-NEXT:    [[TMP163:%.*]] = load i32, ptr [[J61]], align 4
+// CHECK1-NEXT:    [[TMP164:%.*]] = load i32, ptr [[K]], align 4
+// CHECK1-NEXT:    call void (...) @body(i32 noundef [[TMP162]], i32 noundef [[TMP163]], i32 noundef [[TMP164]])
 // CHECK1-NEXT:    br label [[OMP_BODY_CONTINUE]]
 // CHECK1:       omp.body.continue:
 // CHECK1-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // CHECK1:       omp.inner.for.inc:
-// CHECK1-NEXT:    [[TMP153:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[ADD287:%.*]] = add nsw i64 [[TMP153]], 1
-// CHECK1-NEXT:    store i64 [[ADD287]], ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP165:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[ADD504:%.*]] = add nsw i64 [[TMP165]], 1
+// CHECK1-NEXT:    store i64 [[ADD504]], ptr [[DOTOMP_IV]], align 8
 // CHECK1-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // CHECK1:       omp.inner.for.end:
 // CHECK1-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
@@ -1380,31 +1733,35 @@ extern "C" void foo10() {
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_4:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTNEW_STEP:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_5:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_6:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTNEW_STEP7:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTDIFF8:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[K:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_8:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_9:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTNEW_STEP10:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_10:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_11:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_14:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_16:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_17:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_19:%.*]] = alloca i64, align 8
+// CHECK1-NEXT:    [[DOTNEW_STEP12:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTDIFF13:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_15:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_18:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTDIFF20:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_22:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_23:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_25:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[I:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[J:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTFLOOR_0_IV_K:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTTILE_0_IV_K:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[_TMP35:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[_TMP55:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTOMP_LB:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[DOTOMP_UB:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[I39:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[J40:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTFLOOR_0_IV_K41:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTTILE_0_IV_K42:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[I60:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[J61:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTFLOOR_0_IV_K62:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTTILE_0_IV_K63:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[TMP0:%.*]] = call i32 @__kmpc_global_thread_num(ptr @[[GLOB2]])
 // CHECK1-NEXT:    store i32 [[START]], ptr [[START_ADDR]], align 4
 // CHECK1-NEXT:    store i32 [[END]], ptr [[END_ADDR]], align 4
@@ -1415,510 +1772,835 @@ extern "C" void foo10() {
 // CHECK1-NEXT:    store i32 [[TMP2]], ptr [[DOTCAPTURE_EXPR_4]], align 4
 // CHECK1-NEXT:    [[TMP3:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
 // CHECK1-NEXT:    store i32 [[TMP3]], ptr [[DOTNEW_STEP]], align 4
-// CHECK1-NEXT:    [[TMP4:%.*]] = load i32, ptr [[START_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP4]], ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[TMP5:%.*]] = load i32, ptr [[END_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP5]], ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP6:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP6]], ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[TMP7:%.*]] = load i32, ptr [[START_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP7]], ptr [[K]], align 4
-// CHECK1-NEXT:    [[TMP8:%.*]] = load i32, ptr [[START_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP8]], ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK1-NEXT:    [[TMP9:%.*]] = load i32, ptr [[END_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP9]], ptr [[DOTCAPTURE_EXPR_9]], align 4
-// CHECK1-NEXT:    [[TMP10:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
-// CHECK1-NEXT:    store i32 [[TMP10]], ptr [[DOTNEW_STEP10]], align 4
-// CHECK1-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_9]], align 4
-// CHECK1-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK1-NEXT:    [[SUB:%.*]] = sub i32 [[TMP11]], [[TMP12]]
-// CHECK1-NEXT:    [[SUB12:%.*]] = sub i32 [[SUB]], 1
-// CHECK1-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTNEW_STEP10]], align 4
-// CHECK1-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB12]], [[TMP13]]
-// CHECK1-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
-// CHECK1-NEXT:    [[SUB13:%.*]] = sub i32 [[ADD]], 1
-// CHECK1-NEXT:    store i32 [[SUB13]], ptr [[DOTCAPTURE_EXPR_11]], align 4
+// CHECK1-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
+// CHECK1-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK1-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], [[TMP5]]
+// CHECK1-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// CHECK1-NEXT:    [[TMP6:%.*]] = load i32, ptr [[START_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP6]], ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK1-NEXT:    [[TMP7:%.*]] = load i32, ptr [[END_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP7]], ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK1-NEXT:    [[TMP8:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP8]], ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK1-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK1-NEXT:    [[SUB9:%.*]] = sub i32 [[TMP9]], [[TMP10]]
+// CHECK1-NEXT:    store i32 [[SUB9]], ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[TMP11:%.*]] = load i32, ptr [[START_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP11]], ptr [[K]], align 4
+// CHECK1-NEXT:    [[TMP12:%.*]] = load i32, ptr [[START_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP12]], ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK1-NEXT:    [[TMP13:%.*]] = load i32, ptr [[END_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP13]], ptr [[DOTCAPTURE_EXPR_11]], align 4
+// CHECK1-NEXT:    [[TMP14:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
+// CHECK1-NEXT:    store i32 [[TMP14]], ptr [[DOTNEW_STEP12]], align 4
 // CHECK1-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_11]], align 4
-// CHECK1-NEXT:    [[ADD15:%.*]] = add i32 [[TMP15]], 1
-// CHECK1-NEXT:    store i32 [[ADD15]], ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[TMP16:%.*]] = load i32, ptr [[_TMP2]], align 4
-// CHECK1-NEXT:    store i32 [[TMP16]], ptr [[DOTCAPTURE_EXPR_16]], align 4
-// CHECK1-NEXT:    [[TMP17:%.*]] = load i32, ptr [[_TMP2]], align 4
-// CHECK1-NEXT:    [[ADD18:%.*]] = add i32 [[TMP17]], 64
-// CHECK1-NEXT:    store i32 [[ADD18]], ptr [[DOTCAPTURE_EXPR_17]], align 4
-// CHECK1-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
-// CHECK1-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK1-NEXT:    [[SUB20:%.*]] = sub i32 [[TMP18]], [[TMP19]]
-// CHECK1-NEXT:    [[SUB21:%.*]] = sub i32 [[SUB20]], 1
-// CHECK1-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
-// CHECK1-NEXT:    [[DIV23:%.*]] = udiv i32 [[SUB21]], [[TMP20]]
-// CHECK1-NEXT:    [[ADD22:%.*]] = add i32 [[DIV23]], 1
-// CHECK1-NEXT:    [[CONV:%.*]] = zext i32 [[ADD22]] to i64
-// CHECK1-NEXT:    [[TMP22:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP23:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB24:%.*]] = sub i32 [[TMP22]], [[TMP23]]
-// CHECK1-NEXT:    [[SUB25:%.*]] = sub i32 [[SUB24]], 1
-// CHECK1-NEXT:    [[TMP24:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV27:%.*]] = udiv i32 [[SUB25]], [[TMP24]]
-// CHECK1-NEXT:    [[ADD26:%.*]] = add i32 [[DIV27]], 1
-// CHECK1-NEXT:    [[CONV28:%.*]] = zext i32 [[ADD26]] to i64
-// CHECK1-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV]], [[CONV28]]
-// CHECK1-NEXT:    [[TMP26:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB29:%.*]] = sub i32 [[TMP26]], 0
-// CHECK1-NEXT:    [[SUB29_SPAN:%.*]] = sub i32 [[SUB29]], 1
-// CHECK1-NEXT:    [[DIV30:%.*]] = udiv i32 [[SUB29_SPAN]], 64
-// CHECK1-NEXT:    [[DIV30_COUNT:%.*]] = add i32 [[DIV30]], 1
-// CHECK1-NEXT:    [[CONV31:%.*]] = zext i32 [[DIV30_COUNT]] to i64
-// CHECK1-NEXT:    [[MUL32:%.*]] = mul nsw i64 [[MUL]], [[CONV31]]
-// CHECK1-NEXT:    [[MUL33:%.*]] = mul nsw i64 [[MUL32]], 64
-// CHECK1-NEXT:    [[SUB34:%.*]] = sub nsw i64 [[MUL33]], 1
-// CHECK1-NEXT:    store i64 [[SUB34]], ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK1-NEXT:    [[TMP27:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK1-NEXT:    store i32 [[TMP27]], ptr [[I]], align 4
-// CHECK1-NEXT:    [[TMP28:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    store i32 [[TMP28]], ptr [[J]], align 4
+// CHECK1-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK1-NEXT:    [[SUB14:%.*]] = sub i32 [[TMP15]], [[TMP16]]
+// CHECK1-NEXT:    store i32 [[SUB14]], ptr [[DOTDIFF13]], align 4
+// CHECK1-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTDIFF13]], align 4
+// CHECK1-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP17]], 0
+// CHECK1-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK1:       cond.true:
+// CHECK1-NEXT:    br label [[COND_END:%.*]]
+// CHECK1:       cond.false:
+// CHECK1-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTDIFF13]], align 4
+// CHECK1-NEXT:    [[SUB16:%.*]] = sub i32 [[TMP18]], 1
+// CHECK1-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTNEW_STEP12]], align 4
+// CHECK1-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB16]], [[TMP19]]
+// CHECK1-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
+// CHECK1-NEXT:    br label [[COND_END]]
+// CHECK1:       cond.end:
+// CHECK1-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// CHECK1-NEXT:    [[SUB17:%.*]] = sub i32 [[COND]], 1
+// CHECK1-NEXT:    store i32 [[SUB17]], ptr [[DOTCAPTURE_EXPR_15]], align 4
+// CHECK1-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_15]], align 4
+// CHECK1-NEXT:    [[ADD19:%.*]] = add i32 [[TMP20]], 1
+// CHECK1-NEXT:    store i32 [[ADD19]], ptr [[DOTCAPTURE_EXPR_18]], align 4
+// CHECK1-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_18]], align 4
+// CHECK1-NEXT:    [[SUB21:%.*]] = sub i32 [[TMP21]], 0
+// CHECK1-NEXT:    store i32 [[SUB21]], ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[TMP22:%.*]] = load i32, ptr [[_TMP2]], align 4
+// CHECK1-NEXT:    store i32 [[TMP22]], ptr [[DOTCAPTURE_EXPR_22]], align 4
+// CHECK1-NEXT:    [[TMP23:%.*]] = load i32, ptr [[_TMP2]], align 4
+// CHECK1-NEXT:    [[ADD24:%.*]] = add i32 [[TMP23]], 64
+// CHECK1-NEXT:    store i32 [[ADD24]], ptr [[DOTCAPTURE_EXPR_23]], align 4
+// CHECK1-NEXT:    [[TMP24:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// CHECK1-NEXT:    [[CMP26:%.*]] = icmp eq i32 [[TMP24]], 0
+// CHECK1-NEXT:    br i1 [[CMP26]], label [[COND_TRUE27:%.*]], label [[COND_FALSE28:%.*]]
+// CHECK1:       cond.true27:
+// CHECK1-NEXT:    br label [[COND_END32:%.*]]
+// CHECK1:       cond.false28:
+// CHECK1-NEXT:    [[TMP25:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// CHECK1-NEXT:    [[SUB29:%.*]] = sub i32 [[TMP25]], 1
+// CHECK1-NEXT:    [[TMP26:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
+// CHECK1-NEXT:    [[DIV30:%.*]] = udiv i32 [[SUB29]], [[TMP26]]
+// CHECK1-NEXT:    [[ADD31:%.*]] = add i32 [[DIV30]], 1
+// CHECK1-NEXT:    br label [[COND_END32]]
+// CHECK1:       cond.end32:
+// CHECK1-NEXT:    [[COND33:%.*]] = phi i32 [ 0, [[COND_TRUE27]] ], [ [[ADD31]], [[COND_FALSE28]] ]
+// CHECK1-NEXT:    [[CONV:%.*]] = zext i32 [[COND33]] to i64
+// CHECK1-NEXT:    [[TMP27:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP34:%.*]] = icmp eq i32 [[TMP27]], 0
+// CHECK1-NEXT:    br i1 [[CMP34]], label [[COND_TRUE35:%.*]], label [[COND_FALSE36:%.*]]
+// CHECK1:       cond.true35:
+// CHECK1-NEXT:    br label [[COND_END40:%.*]]
+// CHECK1:       cond.false36:
+// CHECK1-NEXT:    [[TMP28:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB37:%.*]] = sub i32 [[TMP28]], 1
+// CHECK1-NEXT:    [[TMP29:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV38:%.*]] = udiv i32 [[SUB37]], [[TMP29]]
+// CHECK1-NEXT:    [[ADD39:%.*]] = add i32 [[DIV38]], 1
+// CHECK1-NEXT:    br label [[COND_END40]]
+// CHECK1:       cond.end40:
+// CHECK1-NEXT:    [[COND41:%.*]] = phi i32 [ 0, [[COND_TRUE35]] ], [ [[ADD39]], [[COND_FALSE36]] ]
+// CHECK1-NEXT:    [[CONV42:%.*]] = zext i32 [[COND41]] to i64
+// CHECK1-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV]], [[CONV42]]
+// CHECK1-NEXT:    [[TMP30:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP43:%.*]] = icmp eq i32 [[TMP30]], 0
+// CHECK1-NEXT:    br i1 [[CMP43]], label [[COND_TRUE44:%.*]], label [[COND_FALSE45:%.*]]
+// CHECK1:       cond.true44:
+// CHECK1-NEXT:    br label [[COND_END49:%.*]]
+// CHECK1:       cond.false45:
+// CHECK1-NEXT:    [[TMP31:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB46:%.*]] = sub i32 [[TMP31]], 1
+// CHECK1-NEXT:    [[DIV47:%.*]] = udiv i32 [[SUB46]], 64
+// CHECK1-NEXT:    [[ADD48:%.*]] = add i32 [[DIV47]], 1
+// CHECK1-NEXT:    br label [[COND_END49]]
+// CHECK1:       cond.end49:
+// CHECK1-NEXT:    [[COND50:%.*]] = phi i32 [ 0, [[COND_TRUE44]] ], [ [[ADD48]], [[COND_FALSE45]] ]
+// CHECK1-NEXT:    [[CONV51:%.*]] = zext i32 [[COND50]] to i64
+// CHECK1-NEXT:    [[MUL52:%.*]] = mul nsw i64 [[MUL]], [[CONV51]]
+// CHECK1-NEXT:    [[MUL53:%.*]] = mul nsw i64 [[MUL52]], 64
+// CHECK1-NEXT:    [[SUB54:%.*]] = sub nsw i64 [[MUL53]], 1
+// CHECK1-NEXT:    store i64 [[SUB54]], ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK1-NEXT:    [[TMP32:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK1-NEXT:    store i32 [[TMP32]], ptr [[I]], align 4
+// CHECK1-NEXT:    [[TMP33:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK1-NEXT:    store i32 [[TMP33]], ptr [[J]], align 4
 // CHECK1-NEXT:    store i32 0, ptr [[DOTFLOOR_0_IV_K]], align 4
-// CHECK1-NEXT:    [[TMP29:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K]], align 4
-// CHECK1-NEXT:    store i32 [[TMP29]], ptr [[DOTTILE_0_IV_K]], align 4
-// CHECK1-NEXT:    store i32 0, ptr [[_TMP35]], align 4
-// CHECK1-NEXT:    [[TMP30:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK1-NEXT:    [[TMP31:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
-// CHECK1-NEXT:    [[CMP:%.*]] = icmp slt i32 [[TMP30]], [[TMP31]]
-// CHECK1-NEXT:    br i1 [[CMP]], label [[LAND_LHS_TRUE:%.*]], label [[OMP_PRECOND_END:%.*]]
+// CHECK1-NEXT:    [[TMP34:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K]], align 4
+// CHECK1-NEXT:    store i32 [[TMP34]], ptr [[DOTTILE_0_IV_K]], align 4
+// CHECK1-NEXT:    store i32 0, ptr [[_TMP55]], align 4
+// CHECK1-NEXT:    [[TMP35:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK1-NEXT:    [[TMP36:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
+// CHECK1-NEXT:    [[CMP56:%.*]] = icmp slt i32 [[TMP35]], [[TMP36]]
+// CHECK1-NEXT:    br i1 [[CMP56]], label [[LAND_LHS_TRUE:%.*]], label [[OMP_PRECOND_END:%.*]]
 // CHECK1:       land.lhs.true:
-// CHECK1-NEXT:    [[TMP32:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[TMP33:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[CMP36:%.*]] = icmp slt i32 [[TMP32]], [[TMP33]]
-// CHECK1-NEXT:    br i1 [[CMP36]], label [[LAND_LHS_TRUE37:%.*]], label [[OMP_PRECOND_END]]
-// CHECK1:       land.lhs.true39:
-// CHECK1-NEXT:    [[TMP34:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[CMP38:%.*]] = icmp ult i32 0, [[TMP34]]
-// CHECK1-NEXT:    br i1 [[CMP38]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END]]
+// CHECK1-NEXT:    [[TMP37:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK1-NEXT:    [[TMP38:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK1-NEXT:    [[CMP57:%.*]] = icmp slt i32 [[TMP37]], [[TMP38]]
+// CHECK1-NEXT:    br i1 [[CMP57]], label [[LAND_LHS_TRUE58:%.*]], label [[OMP_PRECOND_END]]
+// CHECK1:       land.lhs.true58:
+// CHECK1-NEXT:    [[TMP39:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_18]], align 4
+// CHECK1-NEXT:    [[CMP59:%.*]] = icmp ult i32 0, [[TMP39]]
+// CHECK1-NEXT:    br i1 [[CMP59]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END]]
 // CHECK1:       omp.precond.then:
 // CHECK1-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
-// CHECK1-NEXT:    [[TMP35:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK1-NEXT:    store i64 [[TMP35]], ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[TMP40:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK1-NEXT:    store i64 [[TMP40]], ptr [[DOTOMP_UB]], align 8
 // CHECK1-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
 // CHECK1-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
 // CHECK1-NEXT:    call void @__kmpc_for_static_init_8(ptr @[[GLOB1]], i32 [[TMP0]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 1)
-// CHECK1-NEXT:    [[TMP36:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    [[TMP37:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK1-NEXT:    [[CMP43:%.*]] = icmp sgt i64 [[TMP36]], [[TMP37]]
-// CHECK1-NEXT:    br i1 [[CMP43]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
-// CHECK1:       cond.true:
-// CHECK1-NEXT:    [[TMP38:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK1-NEXT:    br label [[COND_END:%.*]]
-// CHECK1:       cond.false:
-// CHECK1-NEXT:    [[TMP39:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    br label [[COND_END]]
-// CHECK1:       cond.end:
-// CHECK1-NEXT:    [[COND:%.*]] = phi i64 [ [[TMP38]], [[COND_TRUE]] ], [ [[TMP39]], [[COND_FALSE]] ]
-// CHECK1-NEXT:    store i64 [[COND]], ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    [[TMP40:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// CHECK1-NEXT:    store i64 [[TMP40]], ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP41:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[TMP42:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK1-NEXT:    [[CMP64:%.*]] = icmp sgt i64 [[TMP41]], [[TMP42]]
+// CHECK1-NEXT:    br i1 [[CMP64]], label [[COND_TRUE65:%.*]], label [[COND_FALSE66:%.*]]
+// CHECK1:       cond.true65:
+// CHECK1-NEXT:    [[TMP43:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK1-NEXT:    br label [[COND_END67:%.*]]
+// CHECK1:       cond.false66:
+// CHECK1-NEXT:    [[TMP44:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    br label [[COND_END67]]
+// CHECK1:       cond.end67:
+// CHECK1-NEXT:    [[COND68:%.*]] = phi i64 [ [[TMP43]], [[COND_TRUE65]] ], [ [[TMP44]], [[COND_FALSE66]] ]
+// CHECK1-NEXT:    store i64 [[COND68]], ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[TMP45:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
+// CHECK1-NEXT:    store i64 [[TMP45]], ptr [[DOTOMP_IV]], align 8
 // CHECK1-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // CHECK1:       omp.inner.for.cond:
-// CHECK1-NEXT:    [[TMP41:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP42:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    [[CMP44:%.*]] = icmp sle i64 [[TMP41]], [[TMP42]]
-// CHECK1-NEXT:    br i1 [[CMP44]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// CHECK1-NEXT:    [[TMP46:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP47:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[CMP69:%.*]] = icmp sle i64 [[TMP46]], [[TMP47]]
+// CHECK1-NEXT:    br i1 [[CMP69]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
 // CHECK1:       omp.inner.for.body:
-// CHECK1-NEXT:    [[TMP43:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK1-NEXT:    [[CONV45:%.*]] = sext i32 [[TMP43]] to i64
-// CHECK1-NEXT:    [[TMP44:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP45:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP46:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB46:%.*]] = sub i32 [[TMP45]], [[TMP46]]
-// CHECK1-NEXT:    [[SUB47:%.*]] = sub i32 [[SUB46]], 1
-// CHECK1-NEXT:    [[TMP47:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV49:%.*]] = udiv i32 [[SUB47]], [[TMP47]]
-// CHECK1-NEXT:    [[ADD48:%.*]] = add i32 [[DIV49]], 1
-// CHECK1-NEXT:    [[MUL50:%.*]] = mul i32 1, [[ADD48]]
-// CHECK1-NEXT:    [[TMP49:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB51:%.*]] = sub i32 [[TMP49]], 0
-// CHECK1-NEXT:    [[SUB51_SPAN:%.*]] = sub i32 [[SUB51]], 1
-// CHECK1-NEXT:    [[DIV52:%.*]] = udiv i32 [[SUB51_SPAN]], 64
-// CHECK1-NEXT:    [[DIV52_COUNT:%.*]] = add i32 [[DIV52]], 1
-// CHECK1-NEXT:    [[MUL53:%.*]] = mul i32 [[MUL50]], [[DIV52_COUNT]]
-// CHECK1-NEXT:    [[MUL54:%.*]] = mul i32 [[MUL53]], 64
-// CHECK1-NEXT:    [[CONV55:%.*]] = zext i32 [[MUL54]] to i64
-// CHECK1-NEXT:    [[DIV56:%.*]] = sdiv i64 [[TMP44]], [[CONV55]]
-// CHECK1-NEXT:    [[TMP50:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
-// CHECK1-NEXT:    [[CONV57:%.*]] = sext i32 [[TMP50]] to i64
-// CHECK1-NEXT:    [[MUL58:%.*]] = mul nsw i64 [[DIV56]], [[CONV57]]
-// CHECK1-NEXT:    [[ADD59:%.*]] = add nsw i64 [[CONV45]], [[MUL58]]
-// CHECK1-NEXT:    [[CONV60:%.*]] = trunc i64 [[ADD59]] to i32
-// CHECK1-NEXT:    store i32 [[CONV60]], ptr [[I39]], align 4
-// CHECK1-NEXT:    [[TMP51:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[CONV61:%.*]] = sext i32 [[TMP51]] to i64
-// CHECK1-NEXT:    [[TMP52:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP53:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP54:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP55:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB62:%.*]] = sub i32 [[TMP54]], [[TMP55]]
-// CHECK1-NEXT:    [[SUB63:%.*]] = sub i32 [[SUB62]], 1
-// CHECK1-NEXT:    [[TMP56:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV65:%.*]] = udiv i32 [[SUB63]], [[TMP56]]
-// CHECK1-NEXT:    [[ADD64:%.*]] = add i32 [[DIV65]], 1
-// CHECK1-NEXT:    [[MUL66:%.*]] = mul i32 1, [[ADD64]]
-// CHECK1-NEXT:    [[TMP58:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB67:%.*]] = sub i32 [[TMP58]], 0
-// CHECK1-NEXT:    [[SUB67_SPAN:%.*]] = sub i32 [[SUB67]], 1
-// CHECK1-NEXT:    [[DIV68:%.*]] = udiv i32 [[SUB67_SPAN]], 64
-// CHECK1-NEXT:    [[DIV68_COUNT:%.*]] = add i32 [[DIV68]], 1
-// CHECK1-NEXT:    [[MUL69:%.*]] = mul i32 [[MUL66]], [[DIV68_COUNT]]
-// CHECK1-NEXT:    [[MUL70:%.*]] = mul i32 [[MUL69]], 64
-// CHECK1-NEXT:    [[CONV71:%.*]] = zext i32 [[MUL70]] to i64
-// CHECK1-NEXT:    [[DIV72:%.*]] = sdiv i64 [[TMP53]], [[CONV71]]
-// CHECK1-NEXT:    [[TMP59:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP60:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB73:%.*]] = sub i32 [[TMP59]], [[TMP60]]
-// CHECK1-NEXT:    [[SUB74:%.*]] = sub i32 [[SUB73]], 1
+// CHECK1-NEXT:    [[TMP48:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK1-NEXT:    [[CONV70:%.*]] = sext i32 [[TMP48]] to i64
+// CHECK1-NEXT:    [[TMP49:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP50:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP71:%.*]] = icmp eq i32 [[TMP50]], 0
+// CHECK1-NEXT:    br i1 [[CMP71]], label [[COND_TRUE72:%.*]], label [[COND_FALSE73:%.*]]
+// CHECK1:       cond.true72:
+// CHECK1-NEXT:    br label [[COND_END77:%.*]]
+// CHECK1:       cond.false73:
+// CHECK1-NEXT:    [[TMP51:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB74:%.*]] = sub i32 [[TMP51]], 1
+// CHECK1-NEXT:    [[TMP52:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV75:%.*]] = udiv i32 [[SUB74]], [[TMP52]]
+// CHECK1-NEXT:    [[ADD76:%.*]] = add i32 [[DIV75]], 1
+// CHECK1-NEXT:    br label [[COND_END77]]
+// CHECK1:       cond.end77:
+// CHECK1-NEXT:    [[COND78:%.*]] = phi i32 [ 0, [[COND_TRUE72]] ], [ [[ADD76]], [[COND_FALSE73]] ]
+// CHECK1-NEXT:    [[MUL79:%.*]] = mul i32 1, [[COND78]]
+// CHECK1-NEXT:    [[TMP53:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP80:%.*]] = icmp eq i32 [[TMP53]], 0
+// CHECK1-NEXT:    br i1 [[CMP80]], label [[COND_TRUE81:%.*]], label [[COND_FALSE82:%.*]]
+// CHECK1:       cond.true81:
+// CHECK1-NEXT:    br label [[COND_END86:%.*]]
+// CHECK1:       cond.false82:
+// CHECK1-NEXT:    [[TMP54:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB83:%.*]] = sub i32 [[TMP54]], 1
+// CHECK1-NEXT:    [[DIV84:%.*]] = udiv i32 [[SUB83]], 64
+// CHECK1-NEXT:    [[ADD85:%.*]] = add i32 [[DIV84]], 1
+// CHECK1-NEXT:    br label [[COND_END86]]
+// CHECK1:       cond.end86:
+// CHECK1-NEXT:    [[COND87:%.*]] = phi i32 [ 0, [[COND_TRUE81]] ], [ [[ADD85]], [[COND_FALSE82]] ]
+// CHECK1-NEXT:    [[MUL88:%.*]] = mul i32 [[MUL79]], [[COND87]]
+// CHECK1-NEXT:    [[MUL89:%.*]] = mul i32 [[MUL88]], 64
+// CHECK1-NEXT:    [[CONV90:%.*]] = zext i32 [[MUL89]] to i64
+// CHECK1-NEXT:    [[DIV91:%.*]] = sdiv i64 [[TMP49]], [[CONV90]]
+// CHECK1-NEXT:    [[TMP55:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
+// CHECK1-NEXT:    [[CONV92:%.*]] = sext i32 [[TMP55]] to i64
+// CHECK1-NEXT:    [[MUL93:%.*]] = mul nsw i64 [[DIV91]], [[CONV92]]
+// CHECK1-NEXT:    [[ADD94:%.*]] = add nsw i64 [[CONV70]], [[MUL93]]
+// CHECK1-NEXT:    [[CONV95:%.*]] = trunc i64 [[ADD94]] to i32
+// CHECK1-NEXT:    store i32 [[CONV95]], ptr [[I60]], align 4
+// CHECK1-NEXT:    [[TMP56:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK1-NEXT:    [[CONV96:%.*]] = sext i32 [[TMP56]] to i64
+// CHECK1-NEXT:    [[TMP57:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP58:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP59:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP97:%.*]] = icmp eq i32 [[TMP59]], 0
+// CHECK1-NEXT:    br i1 [[CMP97]], label [[COND_TRUE98:%.*]], label [[COND_FALSE99:%.*]]
+// CHECK1:       cond.true98:
+// CHECK1-NEXT:    br label [[COND_END103:%.*]]
+// CHECK1:       cond.false99:
+// CHECK1-NEXT:    [[TMP60:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB100:%.*]] = sub i32 [[TMP60]], 1
 // CHECK1-NEXT:    [[TMP61:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV76:%.*]] = udiv i32 [[SUB74]], [[TMP61]]
-// CHECK1-NEXT:    [[ADD75:%.*]] = add i32 [[DIV76]], 1
-// CHECK1-NEXT:    [[MUL77:%.*]] = mul i32 1, [[ADD75]]
-// CHECK1-NEXT:    [[TMP63:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB78:%.*]] = sub i32 [[TMP63]], 0
-// CHECK1-NEXT:    [[SUB78_SPAN:%.*]] = sub i32 [[SUB78]], 1
-// CHECK1-NEXT:    [[DIV79:%.*]] = udiv i32 [[SUB78_SPAN]], 64
-// CHECK1-NEXT:    [[DIV79_COUNT:%.*]] = add i32 [[DIV79]], 1
-// CHECK1-NEXT:    [[MUL80:%.*]] = mul i32 [[MUL77]], [[DIV79_COUNT]]
-// CHECK1-NEXT:    [[MUL81:%.*]] = mul i32 [[MUL80]], 64
-// CHECK1-NEXT:    [[CONV82:%.*]] = zext i32 [[MUL81]] to i64
-// CHECK1-NEXT:    [[MUL83:%.*]] = mul nsw i64 [[DIV72]], [[CONV82]]
-// CHECK1-NEXT:    [[SUB84:%.*]] = sub nsw i64 [[TMP52]], [[MUL83]]
-// CHECK1-NEXT:    [[TMP64:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB85:%.*]] = sub i32 [[TMP64]], 0
-// CHECK1-NEXT:    [[SUB85_SPAN:%.*]] = sub i32 [[SUB85]], 1
-// CHECK1-NEXT:    [[DIV86:%.*]] = udiv i32 [[SUB85_SPAN]], 64
-// CHECK1-NEXT:    [[DIV86_COUNT:%.*]] = add i32 [[DIV86]], 1
-// CHECK1-NEXT:    [[MUL87:%.*]] = mul i32 1, [[DIV86_COUNT]]
-// CHECK1-NEXT:    [[MUL88:%.*]] = mul i32 [[MUL87]], 64
-// CHECK1-NEXT:    [[CONV89:%.*]] = zext i32 [[MUL88]] to i64
-// CHECK1-NEXT:    [[DIV90:%.*]] = sdiv i64 [[SUB84]], [[CONV89]]
-// CHECK1-NEXT:    [[TMP65:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[CONV91:%.*]] = sext i32 [[TMP65]] to i64
-// CHECK1-NEXT:    [[MUL92:%.*]] = mul nsw i64 [[DIV90]], [[CONV91]]
-// CHECK1-NEXT:    [[ADD93:%.*]] = add nsw i64 [[CONV61]], [[MUL92]]
-// CHECK1-NEXT:    [[CONV94:%.*]] = trunc i64 [[ADD93]] to i32
-// CHECK1-NEXT:    store i32 [[CONV94]], ptr [[J40]], align 4
-// CHECK1-NEXT:    [[TMP66:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP67:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP68:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP69:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB95:%.*]] = sub i32 [[TMP68]], [[TMP69]]
-// CHECK1-NEXT:    [[SUB96:%.*]] = sub i32 [[SUB95]], 1
-// CHECK1-NEXT:    [[TMP70:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV98:%.*]] = udiv i32 [[SUB96]], [[TMP70]]
-// CHECK1-NEXT:    [[ADD97:%.*]] = add i32 [[DIV98]], 1
-// CHECK1-NEXT:    [[MUL99:%.*]] = mul i32 1, [[ADD97]]
-// CHECK1-NEXT:    [[TMP72:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB100:%.*]] = sub i32 [[TMP72]], 0
-// CHECK1-NEXT:    [[SUB100_SPAN:%.*]] = sub i32 [[SUB100]], 1
-// CHECK1-NEXT:    [[DIV101:%.*]] = udiv i32 [[SUB100_SPAN]], 64
-// CHECK1-NEXT:    [[DIV101_COUNT:%.*]] = add i32 [[DIV101]], 1
-// CHECK1-NEXT:    [[MUL102:%.*]] = mul i32 [[MUL99]], [[DIV101_COUNT]]
-// CHECK1-NEXT:    [[MUL103:%.*]] = mul i32 [[MUL102]], 64
-// CHECK1-NEXT:    [[CONV104:%.*]] = zext i32 [[MUL103]] to i64
-// CHECK1-NEXT:    [[DIV105:%.*]] = sdiv i64 [[TMP67]], [[CONV104]]
-// CHECK1-NEXT:    [[TMP73:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP74:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB106:%.*]] = sub i32 [[TMP73]], [[TMP74]]
-// CHECK1-NEXT:    [[SUB107:%.*]] = sub i32 [[SUB106]], 1
-// CHECK1-NEXT:    [[TMP75:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV109:%.*]] = udiv i32 [[SUB107]], [[TMP75]]
-// CHECK1-NEXT:    [[ADD108:%.*]] = add i32 [[DIV109]], 1
-// CHECK1-NEXT:    [[MUL110:%.*]] = mul i32 1, [[ADD108]]
-// CHECK1-NEXT:    [[TMP77:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB111:%.*]] = sub i32 [[TMP77]], 0
-// CHECK1-NEXT:    [[SUB111_SPAN:%.*]] = sub i32 [[SUB111]], 1
-// CHECK1-NEXT:    [[DIV112:%.*]] = udiv i32 [[SUB111_SPAN]], 64
-// CHECK1-NEXT:    [[DIV112_COUNT:%.*]] = add i32 [[DIV112]], 1
-// CHECK1-NEXT:    [[MUL113:%.*]] = mul i32 [[MUL110]], [[DIV112_COUNT]]
-// CHECK1-NEXT:    [[MUL114:%.*]] = mul i32 [[MUL113]], 64
-// CHECK1-NEXT:    [[CONV115:%.*]] = zext i32 [[MUL114]] to i64
-// CHECK1-NEXT:    [[MUL116:%.*]] = mul nsw i64 [[DIV105]], [[CONV115]]
-// CHECK1-NEXT:    [[SUB117:%.*]] = sub nsw i64 [[TMP66]], [[MUL116]]
-// CHECK1-NEXT:    [[TMP78:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP79:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP80:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP81:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB118:%.*]] = sub i32 [[TMP80]], [[TMP81]]
-// CHECK1-NEXT:    [[SUB119:%.*]] = sub i32 [[SUB118]], 1
-// CHECK1-NEXT:    [[TMP82:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV121:%.*]] = udiv i32 [[SUB119]], [[TMP82]]
-// CHECK1-NEXT:    [[ADD120:%.*]] = add i32 [[DIV121]], 1
-// CHECK1-NEXT:    [[MUL122:%.*]] = mul i32 1, [[ADD120]]
-// CHECK1-NEXT:    [[TMP84:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB123:%.*]] = sub i32 [[TMP84]], 0
-// CHECK1-NEXT:    [[SUB123_SPAN:%.*]] = sub i32 [[SUB123]], 1
-// CHECK1-NEXT:    [[DIV124:%.*]] = udiv i32 [[SUB123_SPAN]], 64
-// CHECK1-NEXT:    [[DIV124_COUNT:%.*]] = add i32 [[DIV124]], 1
-// CHECK1-NEXT:    [[MUL125:%.*]] = mul i32 [[MUL122]], [[DIV124_COUNT]]
-// CHECK1-NEXT:    [[MUL126:%.*]] = mul i32 [[MUL125]], 64
-// CHECK1-NEXT:    [[CONV127:%.*]] = zext i32 [[MUL126]] to i64
-// CHECK1-NEXT:    [[DIV128:%.*]] = sdiv i64 [[TMP79]], [[CONV127]]
-// CHECK1-NEXT:    [[TMP85:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP86:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB129:%.*]] = sub i32 [[TMP85]], [[TMP86]]
-// CHECK1-NEXT:    [[SUB130:%.*]] = sub i32 [[SUB129]], 1
-// CHECK1-NEXT:    [[TMP87:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV132:%.*]] = udiv i32 [[SUB130]], [[TMP87]]
-// CHECK1-NEXT:    [[ADD131:%.*]] = add i32 [[DIV132]], 1
-// CHECK1-NEXT:    [[MUL133:%.*]] = mul i32 1, [[ADD131]]
-// CHECK1-NEXT:    [[TMP89:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB134:%.*]] = sub i32 [[TMP89]], 0
-// CHECK1-NEXT:    [[SUB134_SPAN:%.*]] = sub i32 [[SUB134]], 1
-// CHECK1-NEXT:    [[DIV135:%.*]] = udiv i32 [[SUB134_SPAN]], 64
-// CHECK1-NEXT:    [[DIV135_COUNT:%.*]] = add i32 [[DIV135]], 1
-// CHECK1-NEXT:    [[MUL136:%.*]] = mul i32 [[MUL133]], [[DIV135_COUNT]]
-// CHECK1-NEXT:    [[MUL137:%.*]] = mul i32 [[MUL136]], 64
-// CHECK1-NEXT:    [[CONV138:%.*]] = zext i32 [[MUL137]] to i64
-// CHECK1-NEXT:    [[MUL139:%.*]] = mul nsw i64 [[DIV128]], [[CONV138]]
-// CHECK1-NEXT:    [[SUB140:%.*]] = sub nsw i64 [[TMP78]], [[MUL139]]
-// CHECK1-NEXT:    [[TMP90:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB141:%.*]] = sub i32 [[TMP90]], 0
-// CHECK1-NEXT:    [[SUB141_SPAN:%.*]] = sub i32 [[SUB141]], 1
-// CHECK1-NEXT:    [[DIV142:%.*]] = udiv i32 [[SUB141_SPAN]], 64
-// CHECK1-NEXT:    [[DIV142_COUNT:%.*]] = add i32 [[DIV142]], 1
-// CHECK1-NEXT:    [[MUL143:%.*]] = mul i32 1, [[DIV142_COUNT]]
-// CHECK1-NEXT:    [[MUL144:%.*]] = mul i32 [[MUL143]], 64
-// CHECK1-NEXT:    [[CONV145:%.*]] = zext i32 [[MUL144]] to i64
-// CHECK1-NEXT:    [[DIV146:%.*]] = sdiv i64 [[SUB140]], [[CONV145]]
-// CHECK1-NEXT:    [[TMP91:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB147:%.*]] = sub i32 [[TMP91]], 0
-// CHECK1-NEXT:    [[SUB147_SPAN:%.*]] = sub i32 [[SUB147]], 1
-// CHECK1-NEXT:    [[DIV148:%.*]] = udiv i32 [[SUB147_SPAN]], 64
-// CHECK1-NEXT:    [[DIV148_COUNT:%.*]] = add i32 [[DIV148]], 1
-// CHECK1-NEXT:    [[MUL149:%.*]] = mul i32 1, [[DIV148_COUNT]]
-// CHECK1-NEXT:    [[MUL150:%.*]] = mul i32 [[MUL149]], 64
-// CHECK1-NEXT:    [[CONV151:%.*]] = zext i32 [[MUL150]] to i64
-// CHECK1-NEXT:    [[MUL152:%.*]] = mul nsw i64 [[DIV146]], [[CONV151]]
-// CHECK1-NEXT:    [[SUB153:%.*]] = sub nsw i64 [[SUB117]], [[MUL152]]
-// CHECK1-NEXT:    [[DIV154:%.*]] = sdiv i64 [[SUB153]], 64
-// CHECK1-NEXT:    [[MUL155:%.*]] = mul nsw i64 [[DIV154]], 64
-// CHECK1-NEXT:    [[ADD156:%.*]] = add nsw i64 0, [[MUL155]]
-// CHECK1-NEXT:    [[CONV157:%.*]] = trunc i64 [[ADD156]] to i32
-// CHECK1-NEXT:    store i32 [[CONV157]], ptr [[DOTFLOOR_0_IV_K41]], align 4
-// CHECK1-NEXT:    [[TMP92:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K41]], align 4
-// CHECK1-NEXT:    [[CONV158:%.*]] = zext i32 [[TMP92]] to i64
-// CHECK1-NEXT:    [[TMP93:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP94:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP95:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP96:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB159:%.*]] = sub i32 [[TMP95]], [[TMP96]]
-// CHECK1-NEXT:    [[SUB160:%.*]] = sub i32 [[SUB159]], 1
-// CHECK1-NEXT:    [[TMP97:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV162:%.*]] = udiv i32 [[SUB160]], [[TMP97]]
-// CHECK1-NEXT:    [[ADD161:%.*]] = add i32 [[DIV162]], 1
-// CHECK1-NEXT:    [[MUL163:%.*]] = mul i32 1, [[ADD161]]
-// CHECK1-NEXT:    [[TMP99:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB164:%.*]] = sub i32 [[TMP99]], 0
-// CHECK1-NEXT:    [[SUB164_SPAN:%.*]] = sub i32 [[SUB164]], 1
-// CHECK1-NEXT:    [[DIV165:%.*]] = udiv i32 [[SUB164_SPAN]], 64
-// CHECK1-NEXT:    [[DIV165_COUNT:%.*]] = add i32 [[DIV165]], 1
-// CHECK1-NEXT:    [[MUL166:%.*]] = mul i32 [[MUL163]], [[DIV165_COUNT]]
-// CHECK1-NEXT:    [[MUL167:%.*]] = mul i32 [[MUL166]], 64
-// CHECK1-NEXT:    [[CONV168:%.*]] = zext i32 [[MUL167]] to i64
-// CHECK1-NEXT:    [[DIV169:%.*]] = sdiv i64 [[TMP94]], [[CONV168]]
-// CHECK1-NEXT:    [[TMP100:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP101:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB170:%.*]] = sub i32 [[TMP100]], [[TMP101]]
-// CHECK1-NEXT:    [[SUB171:%.*]] = sub i32 [[SUB170]], 1
-// CHECK1-NEXT:    [[TMP102:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV173:%.*]] = udiv i32 [[SUB171]], [[TMP102]]
-// CHECK1-NEXT:    [[ADD172:%.*]] = add i32 [[DIV173]], 1
-// CHECK1-NEXT:    [[MUL174:%.*]] = mul i32 1, [[ADD172]]
-// CHECK1-NEXT:    [[TMP104:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB175:%.*]] = sub i32 [[TMP104]], 0
-// CHECK1-NEXT:    [[SUB175_SPAN:%.*]] = sub i32 [[SUB175]], 1
-// CHECK1-NEXT:    [[DIV176:%.*]] = udiv i32 [[SUB175_SPAN]], 64
-// CHECK1-NEXT:    [[DIV176_COUNT:%.*]] = add i32 [[DIV176]], 1
-// CHECK1-NEXT:    [[MUL177:%.*]] = mul i32 [[MUL174]], [[DIV176_COUNT]]
-// CHECK1-NEXT:    [[MUL178:%.*]] = mul i32 [[MUL177]], 64
-// CHECK1-NEXT:    [[CONV179:%.*]] = zext i32 [[MUL178]] to i64
-// CHECK1-NEXT:    [[MUL180:%.*]] = mul nsw i64 [[DIV169]], [[CONV179]]
-// CHECK1-NEXT:    [[SUB181:%.*]] = sub nsw i64 [[TMP93]], [[MUL180]]
-// CHECK1-NEXT:    [[TMP105:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP106:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP107:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP108:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB182:%.*]] = sub i32 [[TMP107]], [[TMP108]]
-// CHECK1-NEXT:    [[SUB183:%.*]] = sub i32 [[SUB182]], 1
-// CHECK1-NEXT:    [[TMP109:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV185:%.*]] = udiv i32 [[SUB183]], [[TMP109]]
-// CHECK1-NEXT:    [[ADD184:%.*]] = add i32 [[DIV185]], 1
-// CHECK1-NEXT:    [[MUL186:%.*]] = mul i32 1, [[ADD184]]
-// CHECK1-NEXT:    [[TMP111:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB187:%.*]] = sub i32 [[TMP111]], 0
-// CHECK1-NEXT:    [[SUB187_SPAN:%.*]] = sub i32 [[SUB187]], 1
-// CHECK1-NEXT:    [[DIV188:%.*]] = udiv i32 [[SUB187_SPAN]], 64
-// CHECK1-NEXT:    [[DIV188_COUNT:%.*]] = add i32 [[DIV188]], 1
-// CHECK1-NEXT:    [[MUL189:%.*]] = mul i32 [[MUL186]], [[DIV188_COUNT]]
-// CHECK1-NEXT:    [[MUL190:%.*]] = mul i32 [[MUL189]], 64
-// CHECK1-NEXT:    [[CONV191:%.*]] = zext i32 [[MUL190]] to i64
-// CHECK1-NEXT:    [[DIV192:%.*]] = sdiv i64 [[TMP106]], [[CONV191]]
-// CHECK1-NEXT:    [[TMP112:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP113:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB193:%.*]] = sub i32 [[TMP112]], [[TMP113]]
-// CHECK1-NEXT:    [[SUB194:%.*]] = sub i32 [[SUB193]], 1
-// CHECK1-NEXT:    [[TMP114:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV196:%.*]] = udiv i32 [[SUB194]], [[TMP114]]
-// CHECK1-NEXT:    [[ADD195:%.*]] = add i32 [[DIV196]], 1
-// CHECK1-NEXT:    [[MUL197:%.*]] = mul i32 1, [[ADD195]]
-// CHECK1-NEXT:    [[TMP116:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB198:%.*]] = sub i32 [[TMP116]], 0
-// CHECK1-NEXT:    [[SUB198_SPAN:%.*]] = sub i32 [[SUB198]], 1
-// CHECK1-NEXT:    [[DIV199:%.*]] = udiv i32 [[SUB198_SPAN]], 64
-// CHECK1-NEXT:    [[DIV199_COUNT:%.*]] = add i32 [[DIV199]], 1
-// CHECK1-NEXT:    [[MUL200:%.*]] = mul i32 [[MUL197]], [[DIV199_COUNT]]
-// CHECK1-NEXT:    [[MUL201:%.*]] = mul i32 [[MUL200]], 64
-// CHECK1-NEXT:    [[CONV202:%.*]] = zext i32 [[MUL201]] to i64
-// CHECK1-NEXT:    [[MUL203:%.*]] = mul nsw i64 [[DIV192]], [[CONV202]]
-// CHECK1-NEXT:    [[SUB204:%.*]] = sub nsw i64 [[TMP105]], [[MUL203]]
-// CHECK1-NEXT:    [[TMP117:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB205:%.*]] = sub i32 [[TMP117]], 0
-// CHECK1-NEXT:    [[SUB205_SPAN:%.*]] = sub i32 [[SUB205]], 1
-// CHECK1-NEXT:    [[DIV206:%.*]] = udiv i32 [[SUB205_SPAN]], 64
-// CHECK1-NEXT:    [[DIV206_COUNT:%.*]] = add i32 [[DIV206]], 1
-// CHECK1-NEXT:    [[MUL207:%.*]] = mul i32 1, [[DIV206_COUNT]]
-// CHECK1-NEXT:    [[MUL208:%.*]] = mul i32 [[MUL207]], 64
-// CHECK1-NEXT:    [[CONV209:%.*]] = zext i32 [[MUL208]] to i64
-// CHECK1-NEXT:    [[DIV210:%.*]] = sdiv i64 [[SUB204]], [[CONV209]]
-// CHECK1-NEXT:    [[TMP118:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB211:%.*]] = sub i32 [[TMP118]], 0
-// CHECK1-NEXT:    [[SUB211_SPAN:%.*]] = sub i32 [[SUB211]], 1
-// CHECK1-NEXT:    [[DIV212:%.*]] = udiv i32 [[SUB211_SPAN]], 64
-// CHECK1-NEXT:    [[DIV212_COUNT:%.*]] = add i32 [[DIV212]], 1
-// CHECK1-NEXT:    [[MUL213:%.*]] = mul i32 1, [[DIV212_COUNT]]
-// CHECK1-NEXT:    [[MUL214:%.*]] = mul i32 [[MUL213]], 64
-// CHECK1-NEXT:    [[CONV215:%.*]] = zext i32 [[MUL214]] to i64
-// CHECK1-NEXT:    [[MUL216:%.*]] = mul nsw i64 [[DIV210]], [[CONV215]]
-// CHECK1-NEXT:    [[SUB217:%.*]] = sub nsw i64 [[SUB181]], [[MUL216]]
-// CHECK1-NEXT:    [[TMP119:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP120:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP121:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP122:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB218:%.*]] = sub i32 [[TMP121]], [[TMP122]]
-// CHECK1-NEXT:    [[SUB219:%.*]] = sub i32 [[SUB218]], 1
-// CHECK1-NEXT:    [[TMP123:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV221:%.*]] = udiv i32 [[SUB219]], [[TMP123]]
-// CHECK1-NEXT:    [[ADD220:%.*]] = add i32 [[DIV221]], 1
-// CHECK1-NEXT:    [[MUL222:%.*]] = mul i32 1, [[ADD220]]
-// CHECK1-NEXT:    [[TMP125:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB223:%.*]] = sub i32 [[TMP125]], 0
-// CHECK1-NEXT:    [[SUB223_SPAN:%.*]] = sub i32 [[SUB223]], 1
-// CHECK1-NEXT:    [[DIV224:%.*]] = udiv i32 [[SUB223_SPAN]], 64
-// CHECK1-NEXT:    [[DIV224_COUNT:%.*]] = add i32 [[DIV224]], 1
-// CHECK1-NEXT:    [[MUL225:%.*]] = mul i32 [[MUL222]], [[DIV224_COUNT]]
-// CHECK1-NEXT:    [[MUL226:%.*]] = mul i32 [[MUL225]], 64
-// CHECK1-NEXT:    [[CONV227:%.*]] = zext i32 [[MUL226]] to i64
-// CHECK1-NEXT:    [[DIV228:%.*]] = sdiv i64 [[TMP120]], [[CONV227]]
-// CHECK1-NEXT:    [[TMP126:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP127:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB229:%.*]] = sub i32 [[TMP126]], [[TMP127]]
-// CHECK1-NEXT:    [[SUB230:%.*]] = sub i32 [[SUB229]], 1
-// CHECK1-NEXT:    [[TMP128:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV232:%.*]] = udiv i32 [[SUB230]], [[TMP128]]
-// CHECK1-NEXT:    [[ADD231:%.*]] = add i32 [[DIV232]], 1
-// CHECK1-NEXT:    [[MUL233:%.*]] = mul i32 1, [[ADD231]]
-// CHECK1-NEXT:    [[TMP130:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB234:%.*]] = sub i32 [[TMP130]], 0
-// CHECK1-NEXT:    [[SUB234_SPAN:%.*]] = sub i32 [[SUB234]], 1
-// CHECK1-NEXT:    [[DIV235:%.*]] = udiv i32 [[SUB234_SPAN]], 64
-// CHECK1-NEXT:    [[DIV235_COUNT:%.*]] = add i32 [[DIV235]], 1
-// CHECK1-NEXT:    [[MUL236:%.*]] = mul i32 [[MUL233]], [[DIV235_COUNT]]
-// CHECK1-NEXT:    [[MUL237:%.*]] = mul i32 [[MUL236]], 64
-// CHECK1-NEXT:    [[CONV238:%.*]] = zext i32 [[MUL237]] to i64
-// CHECK1-NEXT:    [[MUL239:%.*]] = mul nsw i64 [[DIV228]], [[CONV238]]
-// CHECK1-NEXT:    [[SUB240:%.*]] = sub nsw i64 [[TMP119]], [[MUL239]]
-// CHECK1-NEXT:    [[TMP131:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP132:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP133:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP134:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB241:%.*]] = sub i32 [[TMP133]], [[TMP134]]
-// CHECK1-NEXT:    [[SUB242:%.*]] = sub i32 [[SUB241]], 1
-// CHECK1-NEXT:    [[TMP135:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV244:%.*]] = udiv i32 [[SUB242]], [[TMP135]]
-// CHECK1-NEXT:    [[ADD243:%.*]] = add i32 [[DIV244]], 1
-// CHECK1-NEXT:    [[MUL245:%.*]] = mul i32 1, [[ADD243]]
-// CHECK1-NEXT:    [[TMP137:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB246:%.*]] = sub i32 [[TMP137]], 0
-// CHECK1-NEXT:    [[SUB246_SPAN:%.*]] = sub i32 [[SUB246]], 1
-// CHECK1-NEXT:    [[DIV247:%.*]] = udiv i32 [[SUB246_SPAN]], 64
-// CHECK1-NEXT:    [[DIV247_COUNT:%.*]] = add i32 [[DIV247]], 1
-// CHECK1-NEXT:    [[MUL248:%.*]] = mul i32 [[MUL245]], [[DIV247_COUNT]]
-// CHECK1-NEXT:    [[MUL249:%.*]] = mul i32 [[MUL248]], 64
-// CHECK1-NEXT:    [[CONV250:%.*]] = zext i32 [[MUL249]] to i64
-// CHECK1-NEXT:    [[DIV251:%.*]] = sdiv i64 [[TMP132]], [[CONV250]]
-// CHECK1-NEXT:    [[TMP138:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK1-NEXT:    [[TMP139:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK1-NEXT:    [[SUB252:%.*]] = sub i32 [[TMP138]], [[TMP139]]
-// CHECK1-NEXT:    [[SUB253:%.*]] = sub i32 [[SUB252]], 1
-// CHECK1-NEXT:    [[TMP140:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK1-NEXT:    [[DIV255:%.*]] = udiv i32 [[SUB253]], [[TMP140]]
-// CHECK1-NEXT:    [[ADD254:%.*]] = add i32 [[DIV255]], 1
-// CHECK1-NEXT:    [[MUL256:%.*]] = mul i32 1, [[ADD254]]
-// CHECK1-NEXT:    [[TMP142:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB257:%.*]] = sub i32 [[TMP142]], 0
-// CHECK1-NEXT:    [[SUB257_SPAN:%.*]] = sub i32 [[SUB257]], 1
-// CHECK1-NEXT:    [[DIV258:%.*]] = udiv i32 [[SUB257_SPAN]], 64
-// CHECK1-NEXT:    [[DIV258_COUNT:%.*]] = add i32 [[DIV258]], 1
-// CHECK1-NEXT:    [[MUL259:%.*]] = mul i32 [[MUL256]], [[DIV258_COUNT]]
-// CHECK1-NEXT:    [[MUL260:%.*]] = mul i32 [[MUL259]], 64
-// CHECK1-NEXT:    [[CONV261:%.*]] = zext i32 [[MUL260]] to i64
-// CHECK1-NEXT:    [[MUL262:%.*]] = mul nsw i64 [[DIV251]], [[CONV261]]
-// CHECK1-NEXT:    [[SUB263:%.*]] = sub nsw i64 [[TMP131]], [[MUL262]]
-// CHECK1-NEXT:    [[TMP143:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB264:%.*]] = sub i32 [[TMP143]], 0
-// CHECK1-NEXT:    [[SUB264_SPAN:%.*]] = sub i32 [[SUB264]], 1
-// CHECK1-NEXT:    [[DIV265:%.*]] = udiv i32 [[SUB264_SPAN]], 64
-// CHECK1-NEXT:    [[DIV265_COUNT:%.*]] = add i32 [[DIV265]], 1
-// CHECK1-NEXT:    [[MUL266:%.*]] = mul i32 1, [[DIV265_COUNT]]
-// CHECK1-NEXT:    [[MUL267:%.*]] = mul i32 [[MUL266]], 64
-// CHECK1-NEXT:    [[CONV268:%.*]] = zext i32 [[MUL267]] to i64
-// CHECK1-NEXT:    [[DIV269:%.*]] = sdiv i64 [[SUB263]], [[CONV268]]
-// CHECK1-NEXT:    [[TMP144:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK1-NEXT:    [[SUB270:%.*]] = sub i32 [[TMP144]], 0
-// CHECK1-NEXT:    [[SUB270_SPAN:%.*]] = sub i32 [[SUB270]], 1
-// CHECK1-NEXT:    [[DIV271:%.*]] = udiv i32 [[SUB270_SPAN]], 64
-// CHECK1-NEXT:    [[DIV271_COUNT:%.*]] = add i32 [[DIV271]], 1
-// CHECK1-NEXT:    [[MUL272:%.*]] = mul i32 1, [[DIV271_COUNT]]
-// CHECK1-NEXT:    [[MUL273:%.*]] = mul i32 [[MUL272]], 64
-// CHECK1-NEXT:    [[CONV274:%.*]] = zext i32 [[MUL273]] to i64
-// CHECK1-NEXT:    [[MUL275:%.*]] = mul nsw i64 [[DIV269]], [[CONV274]]
-// CHECK1-NEXT:    [[SUB276:%.*]] = sub nsw i64 [[SUB240]], [[MUL275]]
-// CHECK1-NEXT:    [[DIV277:%.*]] = sdiv i64 [[SUB276]], 64
-// CHECK1-NEXT:    [[MUL278:%.*]] = mul nsw i64 [[DIV277]], 64
-// CHECK1-NEXT:    [[SUB279:%.*]] = sub nsw i64 [[SUB217]], [[MUL278]]
-// CHECK1-NEXT:    [[MUL280:%.*]] = mul nsw i64 [[SUB279]], 1
-// CHECK1-NEXT:    [[ADD281:%.*]] = add nsw i64 [[CONV158]], [[MUL280]]
-// CHECK1-NEXT:    [[CONV282:%.*]] = trunc i64 [[ADD281]] to i32
-// CHECK1-NEXT:    store i32 [[CONV282]], ptr [[DOTTILE_0_IV_K42]], align 4
-// CHECK1-NEXT:    [[TMP145:%.*]] = load i32, ptr [[DOTTILE_0_IV_K42]], align 4
-// CHECK1-NEXT:    [[TMP146:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_11]], align 4
-// CHECK1-NEXT:    [[ADD283:%.*]] = add i32 [[TMP146]], 1
-// CHECK1-NEXT:    [[CMP284:%.*]] = icmp ult i32 [[TMP145]], [[ADD283]]
-// CHECK1-NEXT:    br i1 [[CMP284]], label [[OMP_BODY_NEXT:%.*]], label [[OMP_BODY_CONTINUE:%.*]]
+// CHECK1-NEXT:    [[DIV101:%.*]] = udiv i32 [[SUB100]], [[TMP61]]
+// CHECK1-NEXT:    [[ADD102:%.*]] = add i32 [[DIV101]], 1
+// CHECK1-NEXT:    br label [[COND_END103]]
+// CHECK1:       cond.end103:
+// CHECK1-NEXT:    [[COND104:%.*]] = phi i32 [ 0, [[COND_TRUE98]] ], [ [[ADD102]], [[COND_FALSE99]] ]
+// CHECK1-NEXT:    [[MUL105:%.*]] = mul i32 1, [[COND104]]
+// CHECK1-NEXT:    [[TMP62:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP106:%.*]] = icmp eq i32 [[TMP62]], 0
+// CHECK1-NEXT:    br i1 [[CMP106]], label [[COND_TRUE107:%.*]], label [[COND_FALSE108:%.*]]
+// CHECK1:       cond.true107:
+// CHECK1-NEXT:    br label [[COND_END112:%.*]]
+// CHECK1:       cond.false108:
+// CHECK1-NEXT:    [[TMP63:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB109:%.*]] = sub i32 [[TMP63]], 1
+// CHECK1-NEXT:    [[DIV110:%.*]] = udiv i32 [[SUB109]], 64
+// CHECK1-NEXT:    [[ADD111:%.*]] = add i32 [[DIV110]], 1
+// CHECK1-NEXT:    br label [[COND_END112]]
+// CHECK1:       cond.end112:
+// CHECK1-NEXT:    [[COND113:%.*]] = phi i32 [ 0, [[COND_TRUE107]] ], [ [[ADD111]], [[COND_FALSE108]] ]
+// CHECK1-NEXT:    [[MUL114:%.*]] = mul i32 [[MUL105]], [[COND113]]
+// CHECK1-NEXT:    [[MUL115:%.*]] = mul i32 [[MUL114]], 64
+// CHECK1-NEXT:    [[CONV116:%.*]] = zext i32 [[MUL115]] to i64
+// CHECK1-NEXT:    [[DIV117:%.*]] = sdiv i64 [[TMP58]], [[CONV116]]
+// CHECK1-NEXT:    [[TMP64:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP118:%.*]] = icmp eq i32 [[TMP64]], 0
+// CHECK1-NEXT:    br i1 [[CMP118]], label [[COND_TRUE119:%.*]], label [[COND_FALSE120:%.*]]
+// CHECK1:       cond.true119:
+// CHECK1-NEXT:    br label [[COND_END124:%.*]]
+// CHECK1:       cond.false120:
+// CHECK1-NEXT:    [[TMP65:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB121:%.*]] = sub i32 [[TMP65]], 1
+// CHECK1-NEXT:    [[TMP66:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV122:%.*]] = udiv i32 [[SUB121]], [[TMP66]]
+// CHECK1-NEXT:    [[ADD123:%.*]] = add i32 [[DIV122]], 1
+// CHECK1-NEXT:    br label [[COND_END124]]
+// CHECK1:       cond.end124:
+// CHECK1-NEXT:    [[COND125:%.*]] = phi i32 [ 0, [[COND_TRUE119]] ], [ [[ADD123]], [[COND_FALSE120]] ]
+// CHECK1-NEXT:    [[MUL126:%.*]] = mul i32 1, [[COND125]]
+// CHECK1-NEXT:    [[TMP67:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP127:%.*]] = icmp eq i32 [[TMP67]], 0
+// CHECK1-NEXT:    br i1 [[CMP127]], label [[COND_TRUE128:%.*]], label [[COND_FALSE129:%.*]]
+// CHECK1:       cond.true128:
+// CHECK1-NEXT:    br label [[COND_END133:%.*]]
+// CHECK1:       cond.false129:
+// CHECK1-NEXT:    [[TMP68:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB130:%.*]] = sub i32 [[TMP68]], 1
+// CHECK1-NEXT:    [[DIV131:%.*]] = udiv i32 [[SUB130]], 64
+// CHECK1-NEXT:    [[ADD132:%.*]] = add i32 [[DIV131]], 1
+// CHECK1-NEXT:    br label [[COND_END133]]
+// CHECK1:       cond.end133:
+// CHECK1-NEXT:    [[COND134:%.*]] = phi i32 [ 0, [[COND_TRUE128]] ], [ [[ADD132]], [[COND_FALSE129]] ]
+// CHECK1-NEXT:    [[MUL135:%.*]] = mul i32 [[MUL126]], [[COND134]]
+// CHECK1-NEXT:    [[MUL136:%.*]] = mul i32 [[MUL135]], 64
+// CHECK1-NEXT:    [[CONV137:%.*]] = zext i32 [[MUL136]] to i64
+// CHECK1-NEXT:    [[MUL138:%.*]] = mul nsw i64 [[DIV117]], [[CONV137]]
+// CHECK1-NEXT:    [[SUB139:%.*]] = sub nsw i64 [[TMP57]], [[MUL138]]
+// CHECK1-NEXT:    [[TMP69:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP140:%.*]] = icmp eq i32 [[TMP69]], 0
+// CHECK1-NEXT:    br i1 [[CMP140]], label [[COND_TRUE141:%.*]], label [[COND_FALSE142:%.*]]
+// CHECK1:       cond.true141:
+// CHECK1-NEXT:    br label [[COND_END146:%.*]]
+// CHECK1:       cond.false142:
+// CHECK1-NEXT:    [[TMP70:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB143:%.*]] = sub i32 [[TMP70]], 1
+// CHECK1-NEXT:    [[DIV144:%.*]] = udiv i32 [[SUB143]], 64
+// CHECK1-NEXT:    [[ADD145:%.*]] = add i32 [[DIV144]], 1
+// CHECK1-NEXT:    br label [[COND_END146]]
+// CHECK1:       cond.end146:
+// CHECK1-NEXT:    [[COND147:%.*]] = phi i32 [ 0, [[COND_TRUE141]] ], [ [[ADD145]], [[COND_FALSE142]] ]
+// CHECK1-NEXT:    [[MUL148:%.*]] = mul i32 1, [[COND147]]
+// CHECK1-NEXT:    [[MUL149:%.*]] = mul i32 [[MUL148]], 64
+// CHECK1-NEXT:    [[CONV150:%.*]] = zext i32 [[MUL149]] to i64
+// CHECK1-NEXT:    [[DIV151:%.*]] = sdiv i64 [[SUB139]], [[CONV150]]
+// CHECK1-NEXT:    [[TMP71:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[CONV152:%.*]] = sext i32 [[TMP71]] to i64
+// CHECK1-NEXT:    [[MUL153:%.*]] = mul nsw i64 [[DIV151]], [[CONV152]]
+// CHECK1-NEXT:    [[ADD154:%.*]] = add nsw i64 [[CONV96]], [[MUL153]]
+// CHECK1-NEXT:    [[CONV155:%.*]] = trunc i64 [[ADD154]] to i32
+// CHECK1-NEXT:    store i32 [[CONV155]], ptr [[J61]], align 4
+// CHECK1-NEXT:    [[TMP72:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP73:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP74:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP156:%.*]] = icmp eq i32 [[TMP74]], 0
+// CHECK1-NEXT:    br i1 [[CMP156]], label [[COND_TRUE157:%.*]], label [[COND_FALSE158:%.*]]
+// CHECK1:       cond.true157:
+// CHECK1-NEXT:    br label [[COND_END162:%.*]]
+// CHECK1:       cond.false158:
+// CHECK1-NEXT:    [[TMP75:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB159:%.*]] = sub i32 [[TMP75]], 1
+// CHECK1-NEXT:    [[TMP76:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV160:%.*]] = udiv i32 [[SUB159]], [[TMP76]]
+// CHECK1-NEXT:    [[ADD161:%.*]] = add i32 [[DIV160]], 1
+// CHECK1-NEXT:    br label [[COND_END162]]
+// CHECK1:       cond.end162:
+// CHECK1-NEXT:    [[COND163:%.*]] = phi i32 [ 0, [[COND_TRUE157]] ], [ [[ADD161]], [[COND_FALSE158]] ]
+// CHECK1-NEXT:    [[MUL164:%.*]] = mul i32 1, [[COND163]]
+// CHECK1-NEXT:    [[TMP77:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP165:%.*]] = icmp eq i32 [[TMP77]], 0
+// CHECK1-NEXT:    br i1 [[CMP165]], label [[COND_TRUE166:%.*]], label [[COND_FALSE167:%.*]]
+// CHECK1:       cond.true166:
+// CHECK1-NEXT:    br label [[COND_END171:%.*]]
+// CHECK1:       cond.false167:
+// CHECK1-NEXT:    [[TMP78:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB168:%.*]] = sub i32 [[TMP78]], 1
+// CHECK1-NEXT:    [[DIV169:%.*]] = udiv i32 [[SUB168]], 64
+// CHECK1-NEXT:    [[ADD170:%.*]] = add i32 [[DIV169]], 1
+// CHECK1-NEXT:    br label [[COND_END171]]
+// CHECK1:       cond.end171:
+// CHECK1-NEXT:    [[COND172:%.*]] = phi i32 [ 0, [[COND_TRUE166]] ], [ [[ADD170]], [[COND_FALSE167]] ]
+// CHECK1-NEXT:    [[MUL173:%.*]] = mul i32 [[MUL164]], [[COND172]]
+// CHECK1-NEXT:    [[MUL174:%.*]] = mul i32 [[MUL173]], 64
+// CHECK1-NEXT:    [[CONV175:%.*]] = zext i32 [[MUL174]] to i64
+// CHECK1-NEXT:    [[DIV176:%.*]] = sdiv i64 [[TMP73]], [[CONV175]]
+// CHECK1-NEXT:    [[TMP79:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP177:%.*]] = icmp eq i32 [[TMP79]], 0
+// CHECK1-NEXT:    br i1 [[CMP177]], label [[COND_TRUE178:%.*]], label [[COND_FALSE179:%.*]]
+// CHECK1:       cond.true178:
+// CHECK1-NEXT:    br label [[COND_END183:%.*]]
+// CHECK1:       cond.false179:
+// CHECK1-NEXT:    [[TMP80:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB180:%.*]] = sub i32 [[TMP80]], 1
+// CHECK1-NEXT:    [[TMP81:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV181:%.*]] = udiv i32 [[SUB180]], [[TMP81]]
+// CHECK1-NEXT:    [[ADD182:%.*]] = add i32 [[DIV181]], 1
+// CHECK1-NEXT:    br label [[COND_END183]]
+// CHECK1:       cond.end183:
+// CHECK1-NEXT:    [[COND184:%.*]] = phi i32 [ 0, [[COND_TRUE178]] ], [ [[ADD182]], [[COND_FALSE179]] ]
+// CHECK1-NEXT:    [[MUL185:%.*]] = mul i32 1, [[COND184]]
+// CHECK1-NEXT:    [[TMP82:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP186:%.*]] = icmp eq i32 [[TMP82]], 0
+// CHECK1-NEXT:    br i1 [[CMP186]], label [[COND_TRUE187:%.*]], label [[COND_FALSE188:%.*]]
+// CHECK1:       cond.true187:
+// CHECK1-NEXT:    br label [[COND_END192:%.*]]
+// CHECK1:       cond.false188:
+// CHECK1-NEXT:    [[TMP83:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB189:%.*]] = sub i32 [[TMP83]], 1
+// CHECK1-NEXT:    [[DIV190:%.*]] = udiv i32 [[SUB189]], 64
+// CHECK1-NEXT:    [[ADD191:%.*]] = add i32 [[DIV190]], 1
+// CHECK1-NEXT:    br label [[COND_END192]]
+// CHECK1:       cond.end192:
+// CHECK1-NEXT:    [[COND193:%.*]] = phi i32 [ 0, [[COND_TRUE187]] ], [ [[ADD191]], [[COND_FALSE188]] ]
+// CHECK1-NEXT:    [[MUL194:%.*]] = mul i32 [[MUL185]], [[COND193]]
+// CHECK1-NEXT:    [[MUL195:%.*]] = mul i32 [[MUL194]], 64
+// CHECK1-NEXT:    [[CONV196:%.*]] = zext i32 [[MUL195]] to i64
+// CHECK1-NEXT:    [[MUL197:%.*]] = mul nsw i64 [[DIV176]], [[CONV196]]
+// CHECK1-NEXT:    [[SUB198:%.*]] = sub nsw i64 [[TMP72]], [[MUL197]]
+// CHECK1-NEXT:    [[TMP84:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP85:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP86:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP199:%.*]] = icmp eq i32 [[TMP86]], 0
+// CHECK1-NEXT:    br i1 [[CMP199]], label [[COND_TRUE200:%.*]], label [[COND_FALSE201:%.*]]
+// CHECK1:       cond.true200:
+// CHECK1-NEXT:    br label [[COND_END205:%.*]]
+// CHECK1:       cond.false201:
+// CHECK1-NEXT:    [[TMP87:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB202:%.*]] = sub i32 [[TMP87]], 1
+// CHECK1-NEXT:    [[TMP88:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV203:%.*]] = udiv i32 [[SUB202]], [[TMP88]]
+// CHECK1-NEXT:    [[ADD204:%.*]] = add i32 [[DIV203]], 1
+// CHECK1-NEXT:    br label [[COND_END205]]
+// CHECK1:       cond.end205:
+// CHECK1-NEXT:    [[COND206:%.*]] = phi i32 [ 0, [[COND_TRUE200]] ], [ [[ADD204]], [[COND_FALSE201]] ]
+// CHECK1-NEXT:    [[MUL207:%.*]] = mul i32 1, [[COND206]]
+// CHECK1-NEXT:    [[TMP89:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP208:%.*]] = icmp eq i32 [[TMP89]], 0
+// CHECK1-NEXT:    br i1 [[CMP208]], label [[COND_TRUE209:%.*]], label [[COND_FALSE210:%.*]]
+// CHECK1:       cond.true209:
+// CHECK1-NEXT:    br label [[COND_END214:%.*]]
+// CHECK1:       cond.false210:
+// CHECK1-NEXT:    [[TMP90:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB211:%.*]] = sub i32 [[TMP90]], 1
+// CHECK1-NEXT:    [[DIV212:%.*]] = udiv i32 [[SUB211]], 64
+// CHECK1-NEXT:    [[ADD213:%.*]] = add i32 [[DIV212]], 1
+// CHECK1-NEXT:    br label [[COND_END214]]
+// CHECK1:       cond.end214:
+// CHECK1-NEXT:    [[COND215:%.*]] = phi i32 [ 0, [[COND_TRUE209]] ], [ [[ADD213]], [[COND_FALSE210]] ]
+// CHECK1-NEXT:    [[MUL216:%.*]] = mul i32 [[MUL207]], [[COND215]]
+// CHECK1-NEXT:    [[MUL217:%.*]] = mul i32 [[MUL216]], 64
+// CHECK1-NEXT:    [[CONV218:%.*]] = zext i32 [[MUL217]] to i64
+// CHECK1-NEXT:    [[DIV219:%.*]] = sdiv i64 [[TMP85]], [[CONV218]]
+// CHECK1-NEXT:    [[TMP91:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP220:%.*]] = icmp eq i32 [[TMP91]], 0
+// CHECK1-NEXT:    br i1 [[CMP220]], label [[COND_TRUE221:%.*]], label [[COND_FALSE222:%.*]]
+// CHECK1:       cond.true221:
+// CHECK1-NEXT:    br label [[COND_END226:%.*]]
+// CHECK1:       cond.false222:
+// CHECK1-NEXT:    [[TMP92:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB223:%.*]] = sub i32 [[TMP92]], 1
+// CHECK1-NEXT:    [[TMP93:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV224:%.*]] = udiv i32 [[SUB223]], [[TMP93]]
+// CHECK1-NEXT:    [[ADD225:%.*]] = add i32 [[DIV224]], 1
+// CHECK1-NEXT:    br label [[COND_END226]]
+// CHECK1:       cond.end226:
+// CHECK1-NEXT:    [[COND227:%.*]] = phi i32 [ 0, [[COND_TRUE221]] ], [ [[ADD225]], [[COND_FALSE222]] ]
+// CHECK1-NEXT:    [[MUL228:%.*]] = mul i32 1, [[COND227]]
+// CHECK1-NEXT:    [[TMP94:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP229:%.*]] = icmp eq i32 [[TMP94]], 0
+// CHECK1-NEXT:    br i1 [[CMP229]], label [[COND_TRUE230:%.*]], label [[COND_FALSE231:%.*]]
+// CHECK1:       cond.true230:
+// CHECK1-NEXT:    br label [[COND_END235:%.*]]
+// CHECK1:       cond.false231:
+// CHECK1-NEXT:    [[TMP95:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB232:%.*]] = sub i32 [[TMP95]], 1
+// CHECK1-NEXT:    [[DIV233:%.*]] = udiv i32 [[SUB232]], 64
+// CHECK1-NEXT:    [[ADD234:%.*]] = add i32 [[DIV233]], 1
+// CHECK1-NEXT:    br label [[COND_END235]]
+// CHECK1:       cond.end235:
+// CHECK1-NEXT:    [[COND236:%.*]] = phi i32 [ 0, [[COND_TRUE230]] ], [ [[ADD234]], [[COND_FALSE231]] ]
+// CHECK1-NEXT:    [[MUL237:%.*]] = mul i32 [[MUL228]], [[COND236]]
+// CHECK1-NEXT:    [[MUL238:%.*]] = mul i32 [[MUL237]], 64
+// CHECK1-NEXT:    [[CONV239:%.*]] = zext i32 [[MUL238]] to i64
+// CHECK1-NEXT:    [[MUL240:%.*]] = mul nsw i64 [[DIV219]], [[CONV239]]
+// CHECK1-NEXT:    [[SUB241:%.*]] = sub nsw i64 [[TMP84]], [[MUL240]]
+// CHECK1-NEXT:    [[TMP96:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP242:%.*]] = icmp eq i32 [[TMP96]], 0
+// CHECK1-NEXT:    br i1 [[CMP242]], label [[COND_TRUE243:%.*]], label [[COND_FALSE244:%.*]]
+// CHECK1:       cond.true243:
+// CHECK1-NEXT:    br label [[COND_END248:%.*]]
+// CHECK1:       cond.false244:
+// CHECK1-NEXT:    [[TMP97:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB245:%.*]] = sub i32 [[TMP97]], 1
+// CHECK1-NEXT:    [[DIV246:%.*]] = udiv i32 [[SUB245]], 64
+// CHECK1-NEXT:    [[ADD247:%.*]] = add i32 [[DIV246]], 1
+// CHECK1-NEXT:    br label [[COND_END248]]
+// CHECK1:       cond.end248:
+// CHECK1-NEXT:    [[COND249:%.*]] = phi i32 [ 0, [[COND_TRUE243]] ], [ [[ADD247]], [[COND_FALSE244]] ]
+// CHECK1-NEXT:    [[MUL250:%.*]] = mul i32 1, [[COND249]]
+// CHECK1-NEXT:    [[MUL251:%.*]] = mul i32 [[MUL250]], 64
+// CHECK1-NEXT:    [[CONV252:%.*]] = zext i32 [[MUL251]] to i64
+// CHECK1-NEXT:    [[DIV253:%.*]] = sdiv i64 [[SUB241]], [[CONV252]]
+// CHECK1-NEXT:    [[TMP98:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP254:%.*]] = icmp eq i32 [[TMP98]], 0
+// CHECK1-NEXT:    br i1 [[CMP254]], label [[COND_TRUE255:%.*]], label [[COND_FALSE256:%.*]]
+// CHECK1:       cond.true255:
+// CHECK1-NEXT:    br label [[COND_END260:%.*]]
+// CHECK1:       cond.false256:
+// CHECK1-NEXT:    [[TMP99:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB257:%.*]] = sub i32 [[TMP99]], 1
+// CHECK1-NEXT:    [[DIV258:%.*]] = udiv i32 [[SUB257]], 64
+// CHECK1-NEXT:    [[ADD259:%.*]] = add i32 [[DIV258]], 1
+// CHECK1-NEXT:    br label [[COND_END260]]
+// CHECK1:       cond.end260:
+// CHECK1-NEXT:    [[COND261:%.*]] = phi i32 [ 0, [[COND_TRUE255]] ], [ [[ADD259]], [[COND_FALSE256]] ]
+// CHECK1-NEXT:    [[MUL262:%.*]] = mul i32 1, [[COND261]]
+// CHECK1-NEXT:    [[MUL263:%.*]] = mul i32 [[MUL262]], 64
+// CHECK1-NEXT:    [[CONV264:%.*]] = zext i32 [[MUL263]] to i64
+// CHECK1-NEXT:    [[MUL265:%.*]] = mul nsw i64 [[DIV253]], [[CONV264]]
+// CHECK1-NEXT:    [[SUB266:%.*]] = sub nsw i64 [[SUB198]], [[MUL265]]
+// CHECK1-NEXT:    [[DIV267:%.*]] = sdiv i64 [[SUB266]], 64
+// CHECK1-NEXT:    [[MUL268:%.*]] = mul nsw i64 [[DIV267]], 64
+// CHECK1-NEXT:    [[ADD269:%.*]] = add nsw i64 0, [[MUL268]]
+// CHECK1-NEXT:    [[CONV270:%.*]] = trunc i64 [[ADD269]] to i32
+// CHECK1-NEXT:    store i32 [[CONV270]], ptr [[DOTFLOOR_0_IV_K62]], align 4
+// CHECK1-NEXT:    [[TMP100:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K62]], align 4
+// CHECK1-NEXT:    [[CONV271:%.*]] = zext i32 [[TMP100]] to i64
+// CHECK1-NEXT:    [[TMP101:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP102:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP103:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP272:%.*]] = icmp eq i32 [[TMP103]], 0
+// CHECK1-NEXT:    br i1 [[CMP272]], label [[COND_TRUE273:%.*]], label [[COND_FALSE274:%.*]]
+// CHECK1:       cond.true273:
+// CHECK1-NEXT:    br label [[COND_END278:%.*]]
+// CHECK1:       cond.false274:
+// CHECK1-NEXT:    [[TMP104:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB275:%.*]] = sub i32 [[TMP104]], 1
+// CHECK1-NEXT:    [[TMP105:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV276:%.*]] = udiv i32 [[SUB275]], [[TMP105]]
+// CHECK1-NEXT:    [[ADD277:%.*]] = add i32 [[DIV276]], 1
+// CHECK1-NEXT:    br label [[COND_END278]]
+// CHECK1:       cond.end278:
+// CHECK1-NEXT:    [[COND279:%.*]] = phi i32 [ 0, [[COND_TRUE273]] ], [ [[ADD277]], [[COND_FALSE274]] ]
+// CHECK1-NEXT:    [[MUL280:%.*]] = mul i32 1, [[COND279]]
+// CHECK1-NEXT:    [[TMP106:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP281:%.*]] = icmp eq i32 [[TMP106]], 0
+// CHECK1-NEXT:    br i1 [[CMP281]], label [[COND_TRUE282:%.*]], label [[COND_FALSE283:%.*]]
+// CHECK1:       cond.true282:
+// CHECK1-NEXT:    br label [[COND_END287:%.*]]
+// CHECK1:       cond.false283:
+// CHECK1-NEXT:    [[TMP107:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB284:%.*]] = sub i32 [[TMP107]], 1
+// CHECK1-NEXT:    [[DIV285:%.*]] = udiv i32 [[SUB284]], 64
+// CHECK1-NEXT:    [[ADD286:%.*]] = add i32 [[DIV285]], 1
+// CHECK1-NEXT:    br label [[COND_END287]]
+// CHECK1:       cond.end287:
+// CHECK1-NEXT:    [[COND288:%.*]] = phi i32 [ 0, [[COND_TRUE282]] ], [ [[ADD286]], [[COND_FALSE283]] ]
+// CHECK1-NEXT:    [[MUL289:%.*]] = mul i32 [[MUL280]], [[COND288]]
+// CHECK1-NEXT:    [[MUL290:%.*]] = mul i32 [[MUL289]], 64
+// CHECK1-NEXT:    [[CONV291:%.*]] = zext i32 [[MUL290]] to i64
+// CHECK1-NEXT:    [[DIV292:%.*]] = sdiv i64 [[TMP102]], [[CONV291]]
+// CHECK1-NEXT:    [[TMP108:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP293:%.*]] = icmp eq i32 [[TMP108]], 0
+// CHECK1-NEXT:    br i1 [[CMP293]], label [[COND_TRUE294:%.*]], label [[COND_FALSE295:%.*]]
+// CHECK1:       cond.true294:
+// CHECK1-NEXT:    br label [[COND_END299:%.*]]
+// CHECK1:       cond.false295:
+// CHECK1-NEXT:    [[TMP109:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB296:%.*]] = sub i32 [[TMP109]], 1
+// CHECK1-NEXT:    [[TMP110:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV297:%.*]] = udiv i32 [[SUB296]], [[TMP110]]
+// CHECK1-NEXT:    [[ADD298:%.*]] = add i32 [[DIV297]], 1
+// CHECK1-NEXT:    br label [[COND_END299]]
+// CHECK1:       cond.end299:
+// CHECK1-NEXT:    [[COND300:%.*]] = phi i32 [ 0, [[COND_TRUE294]] ], [ [[ADD298]], [[COND_FALSE295]] ]
+// CHECK1-NEXT:    [[MUL301:%.*]] = mul i32 1, [[COND300]]
+// CHECK1-NEXT:    [[TMP111:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP302:%.*]] = icmp eq i32 [[TMP111]], 0
+// CHECK1-NEXT:    br i1 [[CMP302]], label [[COND_TRUE303:%.*]], label [[COND_FALSE304:%.*]]
+// CHECK1:       cond.true303:
+// CHECK1-NEXT:    br label [[COND_END308:%.*]]
+// CHECK1:       cond.false304:
+// CHECK1-NEXT:    [[TMP112:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB305:%.*]] = sub i32 [[TMP112]], 1
+// CHECK1-NEXT:    [[DIV306:%.*]] = udiv i32 [[SUB305]], 64
+// CHECK1-NEXT:    [[ADD307:%.*]] = add i32 [[DIV306]], 1
+// CHECK1-NEXT:    br label [[COND_END308]]
+// CHECK1:       cond.end308:
+// CHECK1-NEXT:    [[COND309:%.*]] = phi i32 [ 0, [[COND_TRUE303]] ], [ [[ADD307]], [[COND_FALSE304]] ]
+// CHECK1-NEXT:    [[MUL310:%.*]] = mul i32 [[MUL301]], [[COND309]]
+// CHECK1-NEXT:    [[MUL311:%.*]] = mul i32 [[MUL310]], 64
+// CHECK1-NEXT:    [[CONV312:%.*]] = zext i32 [[MUL311]] to i64
+// CHECK1-NEXT:    [[MUL313:%.*]] = mul nsw i64 [[DIV292]], [[CONV312]]
+// CHECK1-NEXT:    [[SUB314:%.*]] = sub nsw i64 [[TMP101]], [[MUL313]]
+// CHECK1-NEXT:    [[TMP113:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP114:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP115:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP315:%.*]] = icmp eq i32 [[TMP115]], 0
+// CHECK1-NEXT:    br i1 [[CMP315]], label [[COND_TRUE316:%.*]], label [[COND_FALSE317:%.*]]
+// CHECK1:       cond.true316:
+// CHECK1-NEXT:    br label [[COND_END321:%.*]]
+// CHECK1:       cond.false317:
+// CHECK1-NEXT:    [[TMP116:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB318:%.*]] = sub i32 [[TMP116]], 1
+// CHECK1-NEXT:    [[TMP117:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV319:%.*]] = udiv i32 [[SUB318]], [[TMP117]]
+// CHECK1-NEXT:    [[ADD320:%.*]] = add i32 [[DIV319]], 1
+// CHECK1-NEXT:    br label [[COND_END321]]
+// CHECK1:       cond.end321:
+// CHECK1-NEXT:    [[COND322:%.*]] = phi i32 [ 0, [[COND_TRUE316]] ], [ [[ADD320]], [[COND_FALSE317]] ]
+// CHECK1-NEXT:    [[MUL323:%.*]] = mul i32 1, [[COND322]]
+// CHECK1-NEXT:    [[TMP118:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP324:%.*]] = icmp eq i32 [[TMP118]], 0
+// CHECK1-NEXT:    br i1 [[CMP324]], label [[COND_TRUE325:%.*]], label [[COND_FALSE326:%.*]]
+// CHECK1:       cond.true325:
+// CHECK1-NEXT:    br label [[COND_END330:%.*]]
+// CHECK1:       cond.false326:
+// CHECK1-NEXT:    [[TMP119:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB327:%.*]] = sub i32 [[TMP119]], 1
+// CHECK1-NEXT:    [[DIV328:%.*]] = udiv i32 [[SUB327]], 64
+// CHECK1-NEXT:    [[ADD329:%.*]] = add i32 [[DIV328]], 1
+// CHECK1-NEXT:    br label [[COND_END330]]
+// CHECK1:       cond.end330:
+// CHECK1-NEXT:    [[COND331:%.*]] = phi i32 [ 0, [[COND_TRUE325]] ], [ [[ADD329]], [[COND_FALSE326]] ]
+// CHECK1-NEXT:    [[MUL332:%.*]] = mul i32 [[MUL323]], [[COND331]]
+// CHECK1-NEXT:    [[MUL333:%.*]] = mul i32 [[MUL332]], 64
+// CHECK1-NEXT:    [[CONV334:%.*]] = zext i32 [[MUL333]] to i64
+// CHECK1-NEXT:    [[DIV335:%.*]] = sdiv i64 [[TMP114]], [[CONV334]]
+// CHECK1-NEXT:    [[TMP120:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP336:%.*]] = icmp eq i32 [[TMP120]], 0
+// CHECK1-NEXT:    br i1 [[CMP336]], label [[COND_TRUE337:%.*]], label [[COND_FALSE338:%.*]]
+// CHECK1:       cond.true337:
+// CHECK1-NEXT:    br label [[COND_END342:%.*]]
+// CHECK1:       cond.false338:
+// CHECK1-NEXT:    [[TMP121:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB339:%.*]] = sub i32 [[TMP121]], 1
+// CHECK1-NEXT:    [[TMP122:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV340:%.*]] = udiv i32 [[SUB339]], [[TMP122]]
+// CHECK1-NEXT:    [[ADD341:%.*]] = add i32 [[DIV340]], 1
+// CHECK1-NEXT:    br label [[COND_END342]]
+// CHECK1:       cond.end342:
+// CHECK1-NEXT:    [[COND343:%.*]] = phi i32 [ 0, [[COND_TRUE337]] ], [ [[ADD341]], [[COND_FALSE338]] ]
+// CHECK1-NEXT:    [[MUL344:%.*]] = mul i32 1, [[COND343]]
+// CHECK1-NEXT:    [[TMP123:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP345:%.*]] = icmp eq i32 [[TMP123]], 0
+// CHECK1-NEXT:    br i1 [[CMP345]], label [[COND_TRUE346:%.*]], label [[COND_FALSE347:%.*]]
+// CHECK1:       cond.true346:
+// CHECK1-NEXT:    br label [[COND_END351:%.*]]
+// CHECK1:       cond.false347:
+// CHECK1-NEXT:    [[TMP124:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB348:%.*]] = sub i32 [[TMP124]], 1
+// CHECK1-NEXT:    [[DIV349:%.*]] = udiv i32 [[SUB348]], 64
+// CHECK1-NEXT:    [[ADD350:%.*]] = add i32 [[DIV349]], 1
+// CHECK1-NEXT:    br label [[COND_END351]]
+// CHECK1:       cond.end351:
+// CHECK1-NEXT:    [[COND352:%.*]] = phi i32 [ 0, [[COND_TRUE346]] ], [ [[ADD350]], [[COND_FALSE347]] ]
+// CHECK1-NEXT:    [[MUL353:%.*]] = mul i32 [[MUL344]], [[COND352]]
+// CHECK1-NEXT:    [[MUL354:%.*]] = mul i32 [[MUL353]], 64
+// CHECK1-NEXT:    [[CONV355:%.*]] = zext i32 [[MUL354]] to i64
+// CHECK1-NEXT:    [[MUL356:%.*]] = mul nsw i64 [[DIV335]], [[CONV355]]
+// CHECK1-NEXT:    [[SUB357:%.*]] = sub nsw i64 [[TMP113]], [[MUL356]]
+// CHECK1-NEXT:    [[TMP125:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP358:%.*]] = icmp eq i32 [[TMP125]], 0
+// CHECK1-NEXT:    br i1 [[CMP358]], label [[COND_TRUE359:%.*]], label [[COND_FALSE360:%.*]]
+// CHECK1:       cond.true359:
+// CHECK1-NEXT:    br label [[COND_END364:%.*]]
+// CHECK1:       cond.false360:
+// CHECK1-NEXT:    [[TMP126:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB361:%.*]] = sub i32 [[TMP126]], 1
+// CHECK1-NEXT:    [[DIV362:%.*]] = udiv i32 [[SUB361]], 64
+// CHECK1-NEXT:    [[ADD363:%.*]] = add i32 [[DIV362]], 1
+// CHECK1-NEXT:    br label [[COND_END364]]
+// CHECK1:       cond.end364:
+// CHECK1-NEXT:    [[COND365:%.*]] = phi i32 [ 0, [[COND_TRUE359]] ], [ [[ADD363]], [[COND_FALSE360]] ]
+// CHECK1-NEXT:    [[MUL366:%.*]] = mul i32 1, [[COND365]]
+// CHECK1-NEXT:    [[MUL367:%.*]] = mul i32 [[MUL366]], 64
+// CHECK1-NEXT:    [[CONV368:%.*]] = zext i32 [[MUL367]] to i64
+// CHECK1-NEXT:    [[DIV369:%.*]] = sdiv i64 [[SUB357]], [[CONV368]]
+// CHECK1-NEXT:    [[TMP127:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP370:%.*]] = icmp eq i32 [[TMP127]], 0
+// CHECK1-NEXT:    br i1 [[CMP370]], label [[COND_TRUE371:%.*]], label [[COND_FALSE372:%.*]]
+// CHECK1:       cond.true371:
+// CHECK1-NEXT:    br label [[COND_END376:%.*]]
+// CHECK1:       cond.false372:
+// CHECK1-NEXT:    [[TMP128:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB373:%.*]] = sub i32 [[TMP128]], 1
+// CHECK1-NEXT:    [[DIV374:%.*]] = udiv i32 [[SUB373]], 64
+// CHECK1-NEXT:    [[ADD375:%.*]] = add i32 [[DIV374]], 1
+// CHECK1-NEXT:    br label [[COND_END376]]
+// CHECK1:       cond.end376:
+// CHECK1-NEXT:    [[COND377:%.*]] = phi i32 [ 0, [[COND_TRUE371]] ], [ [[ADD375]], [[COND_FALSE372]] ]
+// CHECK1-NEXT:    [[MUL378:%.*]] = mul i32 1, [[COND377]]
+// CHECK1-NEXT:    [[MUL379:%.*]] = mul i32 [[MUL378]], 64
+// CHECK1-NEXT:    [[CONV380:%.*]] = zext i32 [[MUL379]] to i64
+// CHECK1-NEXT:    [[MUL381:%.*]] = mul nsw i64 [[DIV369]], [[CONV380]]
+// CHECK1-NEXT:    [[SUB382:%.*]] = sub nsw i64 [[SUB314]], [[MUL381]]
+// CHECK1-NEXT:    [[TMP129:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP130:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP131:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP383:%.*]] = icmp eq i32 [[TMP131]], 0
+// CHECK1-NEXT:    br i1 [[CMP383]], label [[COND_TRUE384:%.*]], label [[COND_FALSE385:%.*]]
+// CHECK1:       cond.true384:
+// CHECK1-NEXT:    br label [[COND_END389:%.*]]
+// CHECK1:       cond.false385:
+// CHECK1-NEXT:    [[TMP132:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB386:%.*]] = sub i32 [[TMP132]], 1
+// CHECK1-NEXT:    [[TMP133:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV387:%.*]] = udiv i32 [[SUB386]], [[TMP133]]
+// CHECK1-NEXT:    [[ADD388:%.*]] = add i32 [[DIV387]], 1
+// CHECK1-NEXT:    br label [[COND_END389]]
+// CHECK1:       cond.end389:
+// CHECK1-NEXT:    [[COND390:%.*]] = phi i32 [ 0, [[COND_TRUE384]] ], [ [[ADD388]], [[COND_FALSE385]] ]
+// CHECK1-NEXT:    [[MUL391:%.*]] = mul i32 1, [[COND390]]
+// CHECK1-NEXT:    [[TMP134:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP392:%.*]] = icmp eq i32 [[TMP134]], 0
+// CHECK1-NEXT:    br i1 [[CMP392]], label [[COND_TRUE393:%.*]], label [[COND_FALSE394:%.*]]
+// CHECK1:       cond.true393:
+// CHECK1-NEXT:    br label [[COND_END398:%.*]]
+// CHECK1:       cond.false394:
+// CHECK1-NEXT:    [[TMP135:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB395:%.*]] = sub i32 [[TMP135]], 1
+// CHECK1-NEXT:    [[DIV396:%.*]] = udiv i32 [[SUB395]], 64
+// CHECK1-NEXT:    [[ADD397:%.*]] = add i32 [[DIV396]], 1
+// CHECK1-NEXT:    br label [[COND_END398]]
+// CHECK1:       cond.end398:
+// CHECK1-NEXT:    [[COND399:%.*]] = phi i32 [ 0, [[COND_TRUE393]] ], [ [[ADD397]], [[COND_FALSE394]] ]
+// CHECK1-NEXT:    [[MUL400:%.*]] = mul i32 [[MUL391]], [[COND399]]
+// CHECK1-NEXT:    [[MUL401:%.*]] = mul i32 [[MUL400]], 64
+// CHECK1-NEXT:    [[CONV402:%.*]] = zext i32 [[MUL401]] to i64
+// CHECK1-NEXT:    [[DIV403:%.*]] = sdiv i64 [[TMP130]], [[CONV402]]
+// CHECK1-NEXT:    [[TMP136:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP404:%.*]] = icmp eq i32 [[TMP136]], 0
+// CHECK1-NEXT:    br i1 [[CMP404]], label [[COND_TRUE405:%.*]], label [[COND_FALSE406:%.*]]
+// CHECK1:       cond.true405:
+// CHECK1-NEXT:    br label [[COND_END410:%.*]]
+// CHECK1:       cond.false406:
+// CHECK1-NEXT:    [[TMP137:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB407:%.*]] = sub i32 [[TMP137]], 1
+// CHECK1-NEXT:    [[TMP138:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV408:%.*]] = udiv i32 [[SUB407]], [[TMP138]]
+// CHECK1-NEXT:    [[ADD409:%.*]] = add i32 [[DIV408]], 1
+// CHECK1-NEXT:    br label [[COND_END410]]
+// CHECK1:       cond.end410:
+// CHECK1-NEXT:    [[COND411:%.*]] = phi i32 [ 0, [[COND_TRUE405]] ], [ [[ADD409]], [[COND_FALSE406]] ]
+// CHECK1-NEXT:    [[MUL412:%.*]] = mul i32 1, [[COND411]]
+// CHECK1-NEXT:    [[TMP139:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP413:%.*]] = icmp eq i32 [[TMP139]], 0
+// CHECK1-NEXT:    br i1 [[CMP413]], label [[COND_TRUE414:%.*]], label [[COND_FALSE415:%.*]]
+// CHECK1:       cond.true414:
+// CHECK1-NEXT:    br label [[COND_END419:%.*]]
+// CHECK1:       cond.false415:
+// CHECK1-NEXT:    [[TMP140:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB416:%.*]] = sub i32 [[TMP140]], 1
+// CHECK1-NEXT:    [[DIV417:%.*]] = udiv i32 [[SUB416]], 64
+// CHECK1-NEXT:    [[ADD418:%.*]] = add i32 [[DIV417]], 1
+// CHECK1-NEXT:    br label [[COND_END419]]
+// CHECK1:       cond.end419:
+// CHECK1-NEXT:    [[COND420:%.*]] = phi i32 [ 0, [[COND_TRUE414]] ], [ [[ADD418]], [[COND_FALSE415]] ]
+// CHECK1-NEXT:    [[MUL421:%.*]] = mul i32 [[MUL412]], [[COND420]]
+// CHECK1-NEXT:    [[MUL422:%.*]] = mul i32 [[MUL421]], 64
+// CHECK1-NEXT:    [[CONV423:%.*]] = zext i32 [[MUL422]] to i64
+// CHECK1-NEXT:    [[MUL424:%.*]] = mul nsw i64 [[DIV403]], [[CONV423]]
+// CHECK1-NEXT:    [[SUB425:%.*]] = sub nsw i64 [[TMP129]], [[MUL424]]
+// CHECK1-NEXT:    [[TMP141:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP142:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP143:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP426:%.*]] = icmp eq i32 [[TMP143]], 0
+// CHECK1-NEXT:    br i1 [[CMP426]], label [[COND_TRUE427:%.*]], label [[COND_FALSE428:%.*]]
+// CHECK1:       cond.true427:
+// CHECK1-NEXT:    br label [[COND_END432:%.*]]
+// CHECK1:       cond.false428:
+// CHECK1-NEXT:    [[TMP144:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB429:%.*]] = sub i32 [[TMP144]], 1
+// CHECK1-NEXT:    [[TMP145:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV430:%.*]] = udiv i32 [[SUB429]], [[TMP145]]
+// CHECK1-NEXT:    [[ADD431:%.*]] = add i32 [[DIV430]], 1
+// CHECK1-NEXT:    br label [[COND_END432]]
+// CHECK1:       cond.end432:
+// CHECK1-NEXT:    [[COND433:%.*]] = phi i32 [ 0, [[COND_TRUE427]] ], [ [[ADD431]], [[COND_FALSE428]] ]
+// CHECK1-NEXT:    [[MUL434:%.*]] = mul i32 1, [[COND433]]
+// CHECK1-NEXT:    [[TMP146:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP435:%.*]] = icmp eq i32 [[TMP146]], 0
+// CHECK1-NEXT:    br i1 [[CMP435]], label [[COND_TRUE436:%.*]], label [[COND_FALSE437:%.*]]
+// CHECK1:       cond.true436:
+// CHECK1-NEXT:    br label [[COND_END441:%.*]]
+// CHECK1:       cond.false437:
+// CHECK1-NEXT:    [[TMP147:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB438:%.*]] = sub i32 [[TMP147]], 1
+// CHECK1-NEXT:    [[DIV439:%.*]] = udiv i32 [[SUB438]], 64
+// CHECK1-NEXT:    [[ADD440:%.*]] = add i32 [[DIV439]], 1
+// CHECK1-NEXT:    br label [[COND_END441]]
+// CHECK1:       cond.end441:
+// CHECK1-NEXT:    [[COND442:%.*]] = phi i32 [ 0, [[COND_TRUE436]] ], [ [[ADD440]], [[COND_FALSE437]] ]
+// CHECK1-NEXT:    [[MUL443:%.*]] = mul i32 [[MUL434]], [[COND442]]
+// CHECK1-NEXT:    [[MUL444:%.*]] = mul i32 [[MUL443]], 64
+// CHECK1-NEXT:    [[CONV445:%.*]] = zext i32 [[MUL444]] to i64
+// CHECK1-NEXT:    [[DIV446:%.*]] = sdiv i64 [[TMP142]], [[CONV445]]
+// CHECK1-NEXT:    [[TMP148:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[CMP447:%.*]] = icmp eq i32 [[TMP148]], 0
+// CHECK1-NEXT:    br i1 [[CMP447]], label [[COND_TRUE448:%.*]], label [[COND_FALSE449:%.*]]
+// CHECK1:       cond.true448:
+// CHECK1-NEXT:    br label [[COND_END453:%.*]]
+// CHECK1:       cond.false449:
+// CHECK1-NEXT:    [[TMP149:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK1-NEXT:    [[SUB450:%.*]] = sub i32 [[TMP149]], 1
+// CHECK1-NEXT:    [[TMP150:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK1-NEXT:    [[DIV451:%.*]] = udiv i32 [[SUB450]], [[TMP150]]
+// CHECK1-NEXT:    [[ADD452:%.*]] = add i32 [[DIV451]], 1
+// CHECK1-NEXT:    br label [[COND_END453]]
+// CHECK1:       cond.end453:
+// CHECK1-NEXT:    [[COND454:%.*]] = phi i32 [ 0, [[COND_TRUE448]] ], [ [[ADD452]], [[COND_FALSE449]] ]
+// CHECK1-NEXT:    [[MUL455:%.*]] = mul i32 1, [[COND454]]
+// CHECK1-NEXT:    [[TMP151:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP456:%.*]] = icmp eq i32 [[TMP151]], 0
+// CHECK1-NEXT:    br i1 [[CMP456]], label [[COND_TRUE457:%.*]], label [[COND_FALSE458:%.*]]
+// CHECK1:       cond.true457:
+// CHECK1-NEXT:    br label [[COND_END462:%.*]]
+// CHECK1:       cond.false458:
+// CHECK1-NEXT:    [[TMP152:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB459:%.*]] = sub i32 [[TMP152]], 1
+// CHECK1-NEXT:    [[DIV460:%.*]] = udiv i32 [[SUB459]], 64
+// CHECK1-NEXT:    [[ADD461:%.*]] = add i32 [[DIV460]], 1
+// CHECK1-NEXT:    br label [[COND_END462]]
+// CHECK1:       cond.end462:
+// CHECK1-NEXT:    [[COND463:%.*]] = phi i32 [ 0, [[COND_TRUE457]] ], [ [[ADD461]], [[COND_FALSE458]] ]
+// CHECK1-NEXT:    [[MUL464:%.*]] = mul i32 [[MUL455]], [[COND463]]
+// CHECK1-NEXT:    [[MUL465:%.*]] = mul i32 [[MUL464]], 64
+// CHECK1-NEXT:    [[CONV466:%.*]] = zext i32 [[MUL465]] to i64
+// CHECK1-NEXT:    [[MUL467:%.*]] = mul nsw i64 [[DIV446]], [[CONV466]]
+// CHECK1-NEXT:    [[SUB468:%.*]] = sub nsw i64 [[TMP141]], [[MUL467]]
+// CHECK1-NEXT:    [[TMP153:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP469:%.*]] = icmp eq i32 [[TMP153]], 0
+// CHECK1-NEXT:    br i1 [[CMP469]], label [[COND_TRUE470:%.*]], label [[COND_FALSE471:%.*]]
+// CHECK1:       cond.true470:
+// CHECK1-NEXT:    br label [[COND_END475:%.*]]
+// CHECK1:       cond.false471:
+// CHECK1-NEXT:    [[TMP154:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB472:%.*]] = sub i32 [[TMP154]], 1
+// CHECK1-NEXT:    [[DIV473:%.*]] = udiv i32 [[SUB472]], 64
+// CHECK1-NEXT:    [[ADD474:%.*]] = add i32 [[DIV473]], 1
+// CHECK1-NEXT:    br label [[COND_END475]]
+// CHECK1:       cond.end475:
+// CHECK1-NEXT:    [[COND476:%.*]] = phi i32 [ 0, [[COND_TRUE470]] ], [ [[ADD474]], [[COND_FALSE471]] ]
+// CHECK1-NEXT:    [[MUL477:%.*]] = mul i32 1, [[COND476]]
+// CHECK1-NEXT:    [[MUL478:%.*]] = mul i32 [[MUL477]], 64
+// CHECK1-NEXT:    [[CONV479:%.*]] = zext i32 [[MUL478]] to i64
+// CHECK1-NEXT:    [[DIV480:%.*]] = sdiv i64 [[SUB468]], [[CONV479]]
+// CHECK1-NEXT:    [[TMP155:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[CMP481:%.*]] = icmp eq i32 [[TMP155]], 0
+// CHECK1-NEXT:    br i1 [[CMP481]], label [[COND_TRUE482:%.*]], label [[COND_FALSE483:%.*]]
+// CHECK1:       cond.true482:
+// CHECK1-NEXT:    br label [[COND_END487:%.*]]
+// CHECK1:       cond.false483:
+// CHECK1-NEXT:    [[TMP156:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK1-NEXT:    [[SUB484:%.*]] = sub i32 [[TMP156]], 1
+// CHECK1-NEXT:    [[DIV485:%.*]] = udiv i32 [[SUB484]], 64
+// CHECK1-NEXT:    [[ADD486:%.*]] = add i32 [[DIV485]], 1
+// CHECK1-NEXT:    br label [[COND_END487]]
+// CHECK1:       cond.end487:
+// CHECK1-NEXT:    [[COND488:%.*]] = phi i32 [ 0, [[COND_TRUE482]] ], [ [[ADD486]], [[COND_FALSE483]] ]
+// CHECK1-NEXT:    [[MUL489:%.*]] = mul i32 1, [[COND488]]
+// CHECK1-NEXT:    [[MUL490:%.*]] = mul i32 [[MUL489]], 64
+// CHECK1-NEXT:    [[CONV491:%.*]] = zext i32 [[MUL490]] to i64
+// CHECK1-NEXT:    [[MUL492:%.*]] = mul nsw i64 [[DIV480]], [[CONV491]]
+// CHECK1-NEXT:    [[SUB493:%.*]] = sub nsw i64 [[SUB425]], [[MUL492]]
+// CHECK1-NEXT:    [[DIV494:%.*]] = sdiv i64 [[SUB493]], 64
+// CHECK1-NEXT:    [[MUL495:%.*]] = mul nsw i64 [[DIV494]], 64
+// CHECK1-NEXT:    [[SUB496:%.*]] = sub nsw i64 [[SUB382]], [[MUL495]]
+// CHECK1-NEXT:    [[MUL497:%.*]] = mul nsw i64 [[SUB496]], 1
+// CHECK1-NEXT:    [[ADD498:%.*]] = add nsw i64 [[CONV271]], [[MUL497]]
+// CHECK1-NEXT:    [[CONV499:%.*]] = trunc i64 [[ADD498]] to i32
+// CHECK1-NEXT:    store i32 [[CONV499]], ptr [[DOTTILE_0_IV_K63]], align 4
+// CHECK1-NEXT:    [[TMP157:%.*]] = load i32, ptr [[DOTTILE_0_IV_K63]], align 4
+// CHECK1-NEXT:    [[TMP158:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_15]], align 4
+// CHECK1-NEXT:    [[ADD500:%.*]] = add i32 [[TMP158]], 1
+// CHECK1-NEXT:    [[CMP501:%.*]] = icmp ult i32 [[TMP157]], [[ADD500]]
+// CHECK1-NEXT:    br i1 [[CMP501]], label [[OMP_BODY_NEXT:%.*]], label [[OMP_BODY_CONTINUE:%.*]]
 // CHECK1:       omp.body.next:
-// CHECK1-NEXT:    [[TMP147:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK1-NEXT:    [[TMP148:%.*]] = load i32, ptr [[DOTTILE_0_IV_K42]], align 4
-// CHECK1-NEXT:    [[TMP149:%.*]] = load i32, ptr [[DOTNEW_STEP10]], align 4
-// CHECK1-NEXT:    [[MUL285:%.*]] = mul i32 [[TMP148]], [[TMP149]]
-// CHECK1-NEXT:    [[ADD286:%.*]] = add i32 [[TMP147]], [[MUL285]]
-// CHECK1-NEXT:    store i32 [[ADD286]], ptr [[K]], align 4
-// CHECK1-NEXT:    [[TMP150:%.*]] = load i32, ptr [[I39]], align 4
-// CHECK1-NEXT:    [[TMP151:%.*]] = load i32, ptr [[J40]], align 4
-// CHECK1-NEXT:    [[TMP152:%.*]] = load i32, ptr [[K]], align 4
-// CHECK1-NEXT:    call void (...) @body(i32 noundef [[TMP150]], i32 noundef [[TMP151]], i32 noundef [[TMP152]])
+// CHECK1-NEXT:    [[TMP159:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK1-NEXT:    [[TMP160:%.*]] = load i32, ptr [[DOTTILE_0_IV_K63]], align 4
+// CHECK1-NEXT:    [[TMP161:%.*]] = load i32, ptr [[DOTNEW_STEP12]], align 4
+// CHECK1-NEXT:    [[MUL502:%.*]] = mul i32 [[TMP160]], [[TMP161]]
+// CHECK1-NEXT:    [[ADD503:%.*]] = add i32 [[TMP159]], [[MUL502]]
+// CHECK1-NEXT:    store i32 [[ADD503]], ptr [[K]], align 4
+// CHECK1-NEXT:    [[TMP162:%.*]] = load i32, ptr [[I60]], align 4
+// CHECK1-NEXT:    [[TMP163:%.*]] = load i32, ptr [[J61]], align 4
+// CHECK1-NEXT:    [[TMP164:%.*]] = load i32, ptr [[K]], align 4
+// CHECK1-NEXT:    call void (...) @body(i32 noundef [[TMP162]], i32 noundef [[TMP163]], i32 noundef [[TMP164]])
 // CHECK1-NEXT:    br label [[OMP_BODY_CONTINUE]]
 // CHECK1:       omp.body.continue:
 // CHECK1-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // CHECK1:       omp.inner.for.inc:
-// CHECK1-NEXT:    [[TMP153:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[ADD287:%.*]] = add nsw i64 [[TMP153]], 1
-// CHECK1-NEXT:    store i64 [[ADD287]], ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP165:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[ADD504:%.*]] = add nsw i64 [[TMP165]], 1
+// CHECK1-NEXT:    store i64 [[ADD504]], ptr [[DOTOMP_IV]], align 8
 // CHECK1-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // CHECK1:       omp.inner.for.end:
 // CHECK1-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
@@ -1940,6 +2622,7 @@ extern "C" void foo10() {
 // CHECK1-NEXT:    [[__BEGIN2:%.*]] = alloca ptr, align 8
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca ptr, align 8
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_3:%.*]] = alloca ptr, align 8
+// CHECK1-NEXT:    [[DOTDIFF:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_4:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[I:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTPERMUTED_0_IV_I:%.*]] = alloca i32, align 4
@@ -1965,68 +2648,79 @@ extern "C" void foo10() {
 // CHECK1-NEXT:    [[SUB_PTR_RHS_CAST:%.*]] = ptrtoaddr ptr [[TMP5]] to i64
 // CHECK1-NEXT:    [[SUB_PTR_SUB:%.*]] = sub i64 [[SUB_PTR_LHS_CAST]], [[SUB_PTR_RHS_CAST]]
 // CHECK1-NEXT:    [[SUB_PTR_DIV:%.*]] = sdiv exact i64 [[SUB_PTR_SUB]], 8
-// CHECK1-NEXT:    [[SUB:%.*]] = sub nsw i64 [[SUB_PTR_DIV]], 1
-// CHECK1-NEXT:    [[ADD:%.*]] = add nsw i64 [[SUB]], 1
-// CHECK1-NEXT:    [[DIV:%.*]] = sdiv i64 [[ADD]], 1
-// CHECK1-NEXT:    [[SUB5:%.*]] = sub nsw i64 [[DIV]], 1
+// CHECK1-NEXT:    store i64 [[SUB_PTR_DIV]], ptr [[DOTDIFF]], align 8
+// CHECK1-NEXT:    [[TMP6:%.*]] = load i64, ptr [[DOTDIFF]], align 8
+// CHECK1-NEXT:    [[CMP:%.*]] = icmp eq i64 [[TMP6]], 0
+// CHECK1-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK1:       cond.true:
+// CHECK1-NEXT:    br label [[COND_END:%.*]]
+// CHECK1:       cond.false:
+// CHECK1-NEXT:    [[TMP7:%.*]] = load i64, ptr [[DOTDIFF]], align 8
+// CHECK1-NEXT:    [[SUB:%.*]] = sub nsw i64 [[TMP7]], 1
+// CHECK1-NEXT:    [[DIV:%.*]] = sdiv i64 [[SUB]], 1
+// CHECK1-NEXT:    [[ADD:%.*]] = add nsw i64 [[DIV]], 1
+// CHECK1-NEXT:    br label [[COND_END]]
+// CHECK1:       cond.end:
+// CHECK1-NEXT:    [[COND:%.*]] = phi i64 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// CHECK1-NEXT:    [[SUB5:%.*]] = sub nsw i64 [[COND]], 1
 // CHECK1-NEXT:    store i64 [[SUB5]], ptr [[DOTCAPTURE_EXPR_4]], align 8
 // CHECK1-NEXT:    store i32 0, ptr [[I]], align 4
 // CHECK1-NEXT:    store i32 0, ptr [[DOTPERMUTED_0_IV_I]], align 4
 // CHECK1-NEXT:    br label [[FOR_COND:%.*]]
 // CHECK1:       for.cond:
-// CHECK1-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_I]], align 4
-// CHECK1-NEXT:    [[TMP7:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_4]], align 8
-// CHECK1-NEXT:    [[ADD6:%.*]] = add nsw i64 [[TMP7]], 1
-// CHECK1-NEXT:    [[CMP:%.*]] = icmp ne i64 [[ADD6]], 0
-// CHECK1-NEXT:    br i1 [[CMP]], label [[LAND_RHS:%.*]], label [[LAND_END:%.*]]
+// CHECK1-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_I]], align 4
+// CHECK1-NEXT:    [[TMP9:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_4]], align 8
+// CHECK1-NEXT:    [[ADD6:%.*]] = add nsw i64 [[TMP9]], 1
+// CHECK1-NEXT:    [[CMP7:%.*]] = icmp ne i64 [[ADD6]], 0
+// CHECK1-NEXT:    br i1 [[CMP7]], label [[LAND_RHS:%.*]], label [[LAND_END:%.*]]
 // CHECK1:       land.rhs:
 // CHECK1-NEXT:    br label [[LAND_END]]
 // CHECK1:       land.end:
-// CHECK1-NEXT:    [[TMP8:%.*]] = phi i1 [ false, [[FOR_COND]] ], [ true, [[LAND_RHS]] ]
-// CHECK1-NEXT:    [[TMP9:%.*]] = zext i1 [[TMP8]] to i64
-// CHECK1-NEXT:    [[COND:%.*]] = select i1 [[TMP8]], i32 21, i32 0
-// CHECK1-NEXT:    [[CMP7:%.*]] = icmp slt i32 [[TMP6]], [[COND]]
-// CHECK1-NEXT:    br i1 [[CMP7]], label [[FOR_BODY:%.*]], label [[FOR_END17:%.*]]
+// CHECK1-NEXT:    [[TMP10:%.*]] = phi i1 [ false, [[FOR_COND]] ], [ true, [[LAND_RHS]] ]
+// CHECK1-NEXT:    [[TMP11:%.*]] = zext i1 [[TMP10]] to i64
+// CHECK1-NEXT:    [[COND8:%.*]] = select i1 [[TMP10]], i32 21, i32 0
+// CHECK1-NEXT:    [[CMP9:%.*]] = icmp slt i32 [[TMP8]], [[COND8]]
+// CHECK1-NEXT:    br i1 [[CMP9]], label [[FOR_BODY:%.*]], label [[FOR_END19:%.*]]
 // CHECK1:       for.body:
-// CHECK1-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_I]], align 4
-// CHECK1-NEXT:    [[MUL:%.*]] = mul nsw i32 [[TMP10]], 2
-// CHECK1-NEXT:    [[ADD8:%.*]] = add nsw i32 0, [[MUL]]
-// CHECK1-NEXT:    store i32 [[ADD8]], ptr [[I]], align 4
+// CHECK1-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_I]], align 4
+// CHECK1-NEXT:    [[MUL:%.*]] = mul nsw i32 [[TMP12]], 2
+// CHECK1-NEXT:    [[ADD10:%.*]] = add nsw i32 0, [[MUL]]
+// CHECK1-NEXT:    store i32 [[ADD10]], ptr [[I]], align 4
 // CHECK1-NEXT:    store i64 0, ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
-// CHECK1-NEXT:    br label [[FOR_COND9:%.*]]
-// CHECK1:       for.cond9:
-// CHECK1-NEXT:    [[TMP11:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
-// CHECK1-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_4]], align 8
-// CHECK1-NEXT:    [[ADD10:%.*]] = add nsw i64 [[TMP12]], 1
-// CHECK1-NEXT:    [[CMP11:%.*]] = icmp slt i64 [[TMP11]], [[ADD10]]
-// CHECK1-NEXT:    br i1 [[CMP11]], label [[FOR_BODY12:%.*]], label [[FOR_END:%.*]]
-// CHECK1:       for.body12:
-// CHECK1-NEXT:    [[TMP13:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
-// CHECK1-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
-// CHECK1-NEXT:    [[MUL13:%.*]] = mul nsw i64 [[TMP14]], 1
-// CHECK1-NEXT:    [[ADD_PTR14:%.*]] = getelementptr inbounds double, ptr [[TMP13]], i64 [[MUL13]]
-// CHECK1-NEXT:    store ptr [[ADD_PTR14]], ptr [[__BEGIN2]], align 8
-// CHECK1-NEXT:    [[TMP15:%.*]] = load ptr, ptr [[__BEGIN2]], align 8
-// CHECK1-NEXT:    store ptr [[TMP15]], ptr [[V]], align 8
-// CHECK1-NEXT:    [[TMP16:%.*]] = load double, ptr [[C]], align 8
-// CHECK1-NEXT:    [[TMP17:%.*]] = load ptr, ptr [[V]], align 8, !nonnull [[META12]], !align [[META13]]
-// CHECK1-NEXT:    [[TMP18:%.*]] = load double, ptr [[TMP17]], align 8
-// CHECK1-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I]], align 4
-// CHECK1-NEXT:    call void (...) @body(double noundef [[TMP16]], double noundef [[TMP18]], i32 noundef [[TMP19]])
+// CHECK1-NEXT:    br label [[FOR_COND11:%.*]]
+// CHECK1:       for.cond11:
+// CHECK1-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
+// CHECK1-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_4]], align 8
+// CHECK1-NEXT:    [[ADD12:%.*]] = add nsw i64 [[TMP14]], 1
+// CHECK1-NEXT:    [[CMP13:%.*]] = icmp slt i64 [[TMP13]], [[ADD12]]
+// CHECK1-NEXT:    br i1 [[CMP13]], label [[FOR_BODY14:%.*]], label [[FOR_END:%.*]]
+// CHECK1:       for.body14:
+// CHECK1-NEXT:    [[TMP15:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
+// CHECK1-NEXT:    [[TMP16:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
+// CHECK1-NEXT:    [[MUL15:%.*]] = mul nsw i64 [[TMP16]], 1
+// CHECK1-NEXT:    [[ADD_PTR16:%.*]] = getelementptr inbounds double, ptr [[TMP15]], i64 [[MUL15]]
+// CHECK1-NEXT:    store ptr [[ADD_PTR16]], ptr [[__BEGIN2]], align 8
+// CHECK1-NEXT:    [[TMP17:%.*]] = load ptr, ptr [[__BEGIN2]], align 8
+// CHECK1-NEXT:    store ptr [[TMP17]], ptr [[V]], align 8
+// CHECK1-NEXT:    [[TMP18:%.*]] = load double, ptr [[C]], align 8
+// CHECK1-NEXT:    [[TMP19:%.*]] = load ptr, ptr [[V]], align 8, !nonnull [[META12]], !align [[META13]]
+// CHECK1-NEXT:    [[TMP20:%.*]] = load double, ptr [[TMP19]], align 8
+// CHECK1-NEXT:    [[TMP21:%.*]] = load i32, ptr [[I]], align 4
+// CHECK1-NEXT:    call void (...) @body(double noundef [[TMP18]], double noundef [[TMP20]], i32 noundef [[TMP21]])
 // CHECK1-NEXT:    br label [[FOR_INC:%.*]]
 // CHECK1:       for.inc:
-// CHECK1-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
-// CHECK1-NEXT:    [[INC:%.*]] = add nsw i64 [[TMP20]], 1
+// CHECK1-NEXT:    [[TMP22:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
+// CHECK1-NEXT:    [[INC:%.*]] = add nsw i64 [[TMP22]], 1
 // CHECK1-NEXT:    store i64 [[INC]], ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
-// CHECK1-NEXT:    br label [[FOR_COND9]], !llvm.loop [[LOOP14:![0-9]+]]
+// CHECK1-NEXT:    br label [[FOR_COND11]], !llvm.loop [[LOOP14:![0-9]+]]
 // CHECK1:       for.end:
-// CHECK1-NEXT:    br label [[FOR_INC15:%.*]]
-// CHECK1:       for.inc15:
-// CHECK1-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_I]], align 4
-// CHECK1-NEXT:    [[INC16:%.*]] = add nsw i32 [[TMP21]], 1
-// CHECK1-NEXT:    store i32 [[INC16]], ptr [[DOTPERMUTED_0_IV_I]], align 4
+// CHECK1-NEXT:    br label [[FOR_INC17:%.*]]
+// CHECK1:       for.inc17:
+// CHECK1-NEXT:    [[TMP23:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_I]], align 4
+// CHECK1-NEXT:    [[INC18:%.*]] = add nsw i32 [[TMP23]], 1
+// CHECK1-NEXT:    store i32 [[INC18]], ptr [[DOTPERMUTED_0_IV_I]], align 4
 // CHECK1-NEXT:    br label [[FOR_COND]], !llvm.loop [[LOOP15:![0-9]+]]
-// CHECK1:       for.end17:
+// CHECK1:       for.end19:
 // CHECK1-NEXT:    ret void
 //
 //
@@ -2046,6 +2740,7 @@ extern "C" void foo10() {
 // CHECK1-NEXT:    [[__BEGIN3:%.*]] = alloca ptr, align 8
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca ptr, align 8
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_6:%.*]] = alloca ptr, align 8
+// CHECK1-NEXT:    [[DOTDIFF:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_7:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[D:%.*]] = alloca double, align 8
 // CHECK1-NEXT:    [[__RANGE4:%.*]] = alloca ptr, align 8
@@ -2053,10 +2748,13 @@ extern "C" void foo10() {
 // CHECK1-NEXT:    [[__BEGIN4:%.*]] = alloca ptr, align 8
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_12:%.*]] = alloca ptr, align 8
 // CHECK1-NEXT:    [[DOTCAPTURE_EXPR_14:%.*]] = alloca ptr, align 8
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_15:%.*]] = alloca i64, align 8
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_24:%.*]] = alloca i64, align 8
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_29:%.*]] = alloca i64, align 8
-// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_31:%.*]] = alloca i64, align 8
+// CHECK1-NEXT:    [[DOTDIFF15:%.*]] = alloca i64, align 8
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_20:%.*]] = alloca i64, align 8
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_30:%.*]] = alloca i64, align 8
+// CHECK1-NEXT:    [[DOTDIFF40:%.*]] = alloca i64, align 8
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_42:%.*]] = alloca i64, align 8
+// CHECK1-NEXT:    [[DOTDIFF44:%.*]] = alloca i64, align 8
+// CHECK1-NEXT:    [[DOTCAPTURE_EXPR_46:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[I:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[DOTPERMUTED_0_IV___BEGIN4:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[DOTPERMUTED_1_IV___BEGIN3:%.*]] = alloca i64, align 8
@@ -2065,10 +2763,10 @@ extern "C" void foo10() {
 // CHECK1-NEXT:    [[DOTOMP_UB:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i64, align 8
 // CHECK1-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[I42:%.*]] = alloca i32, align 4
-// CHECK1-NEXT:    [[DOTPERMUTED_0_IV___BEGIN443:%.*]] = alloca i64, align 8
-// CHECK1-NEXT:    [[DOTPERMUTED_1_IV___BEGIN344:%.*]] = alloca i64, align 8
-// CHECK1-NEXT:    [[J45:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[I69:%.*]] = alloca i32, align 4
+// CHECK1-NEXT:    [[DOTPERMUTED_0_IV___BEGIN470:%.*]] = alloca i64, align 8
+// CHECK1-NEXT:    [[DOTPERMUTED_1_IV___BEGIN371:%.*]] = alloca i64, align 8
+// CHECK1-NEXT:    [[J72:%.*]] = alloca i32, align 4
 // CHECK1-NEXT:    [[BB:%.*]] = alloca ptr, align 8
 // CHECK1-NEXT:    [[AA:%.*]] = alloca double, align 8
 // CHECK1-NEXT:    [[TMP0:%.*]] = call i32 @__kmpc_global_thread_num(ptr @[[GLOB2]])
@@ -2092,373 +2790,791 @@ extern "C" void foo10() {
 // CHECK1-NEXT:    [[SUB_PTR_RHS_CAST:%.*]] = ptrtoaddr ptr [[TMP6]] to i64
 // CHECK1-NEXT:    [[SUB_PTR_SUB:%.*]] = sub i64 [[SUB_PTR_LHS_CAST]], [[SUB_PTR_RHS_CAST]]
 // CHECK1-NEXT:    [[SUB_PTR_DIV:%.*]] = sdiv exact i64 [[SUB_PTR_SUB]], 8
-// CHECK1-NEXT:    [[SUB:%.*]] = sub nsw i64 [[SUB_PTR_DIV]], 1
-// CHECK1-NEXT:    [[ADD:%.*]] = add nsw i64 [[SUB]], 1
-// CHECK1-NEXT:    [[DIV:%.*]] = sdiv i64 [[ADD]], 1
-// CHECK1-NEXT:    [[SUB8:%.*]] = sub nsw i64 [[DIV]], 1
+// CHECK1-NEXT:    store i64 [[SUB_PTR_DIV]], ptr [[DOTDIFF]], align 8
+// CHECK1-NEXT:    [[TMP7:%.*]] = load i64, ptr [[DOTDIFF]], align 8
+// CHECK1-NEXT:    [[CMP:%.*]] = icmp eq i64 [[TMP7]], 0
+// CHECK1-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK1:       cond.true:
+// CHECK1-NEXT:    br label [[COND_END:%.*]]
+// CHECK1:       cond.false:
+// CHECK1-NEXT:    [[TMP8:%.*]] = load i64, ptr [[DOTDIFF]], align 8
+// CHECK1-NEXT:    [[SUB:%.*]] = sub nsw i64 [[TMP8]], 1
+// CHECK1-NEXT:    [[DIV:%.*]] = sdiv i64 [[SUB]], 1
+// CHECK1-NEXT:    [[ADD:%.*]] = add nsw i64 [[DIV]], 1
+// CHECK1-NEXT:    br label [[COND_END]]
+// CHECK1:       cond.end:
+// CHECK1-NEXT:    [[COND:%.*]] = phi i64 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// CHECK1-NEXT:    [[SUB8:%.*]] = sub nsw i64 [[COND]], 1
 // CHECK1-NEXT:    store i64 [[SUB8]], ptr [[DOTCAPTURE_EXPR_7]], align 8
 // CHECK1-NEXT:    store double 4.200000e+01, ptr [[D]], align 8
 // CHECK1-NEXT:    store ptr [[B]], ptr [[__RANGE4]], align 8
-// CHECK1-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[__RANGE4]], align 8, !nonnull [[META12]], !align [[META13]]
-// CHECK1-NEXT:    [[ARRAYDECAY9:%.*]] = getelementptr inbounds [16 x double], ptr [[TMP7]], i64 0, i64 0
+// CHECK1-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[__RANGE4]], align 8, !nonnull [[META12]], !align [[META13]]
+// CHECK1-NEXT:    [[ARRAYDECAY9:%.*]] = getelementptr inbounds [16 x double], ptr [[TMP9]], i64 0, i64 0
 // CHECK1-NEXT:    [[ADD_PTR10:%.*]] = getelementptr inbounds double, ptr [[ARRAYDECAY9]], i64 16
 // CHECK1-NEXT:    store ptr [[ADD_PTR10]], ptr [[__END4]], align 8
-// CHECK1-NEXT:    [[TMP8:%.*]] = load ptr, ptr [[__RANGE4]], align 8, !nonnull [[META12]], !align [[META13]]
-// CHECK1-NEXT:    [[ARRAYDECAY11:%.*]] = getelementptr inbounds [16 x double], ptr [[TMP8]], i64 0, i64 0
+// CHECK1-NEXT:    [[TMP10:%.*]] = load ptr, ptr [[__RANGE4]], align 8, !nonnull [[META12]], !align [[META13]]
+// CHECK1-NEXT:    [[ARRAYDECAY11:%.*]] = getelementptr inbounds [16 x double], ptr [[TMP10]], i64 0, i64 0
 // CHECK1-NEXT:    store ptr [[ARRAYDECAY11]], ptr [[__BEGIN4]], align 8
-// CHECK1-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[__RANGE4]], align 8, !nonnull [[META12]], !align [[META13]]
-// CHECK1-NEXT:    [[ARRAYDECAY13:%.*]] = getelementptr inbounds [16 x double], ptr [[TMP9]], i64 0, i64 0
+// CHECK1-NEXT:    [[TMP11:%.*]] = load ptr, ptr [[__RANGE4]], align 8, !nonnull [[META12]], !align [[META13]]
+// CHECK1-NEXT:    [[ARRAYDECAY13:%.*]] = getelementptr inbounds [16 x double], ptr [[TMP11]], i64 0, i64 0
 // CHECK1-NEXT:    store ptr [[ARRAYDECAY13]], ptr [[DOTCAPTURE_EXPR_12]], align 8
-// CHECK1-NEXT:    [[TMP10:%.*]] = load ptr, ptr [[__END4]], align 8
-// CHECK1-NEXT:    store ptr [[TMP10]], ptr [[DOTCAPTURE_EXPR_14]], align 8
-// CHECK1-NEXT:    [[TMP11:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_14]], align 8
-// CHECK1-NEXT:    [[TMP12:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_12]], align 8
-// CHECK1-NEXT:    [[SUB_PTR_LHS_CAST16:%.*]] = ptrtoaddr ptr [[TMP11]] to i64
-// CHECK1-NEXT:    [[SUB_PTR_RHS_CAST17:%.*]] = ptrtoaddr ptr [[TMP12]] to i64
+// CHECK1-NEXT:    [[TMP12:%.*]] = load ptr, ptr [[__END4]], align 8
+// CHECK1-NEXT:    store ptr [[TMP12]], ptr [[DOTCAPTURE_EXPR_14]], align 8
+// CHECK1-NEXT:    [[TMP13:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_14]], align 8
+// CHECK1-NEXT:    [[TMP14:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_12]], align 8
+// CHECK1-NEXT:    [[SUB_PTR_LHS_CAST16:%.*]] = ptrtoaddr ptr [[TMP13]] to i64
+// CHECK1-NEXT:    [[SUB_PTR_RHS_CAST17:%.*]] = ptrtoaddr ptr [[TMP14]] to i64
 // CHECK1-NEXT:    [[SUB_PTR_SUB18:%.*]] = sub i64 [[SUB_PTR_LHS_CAST16]], [[SUB_PTR_RHS_CAST17]]
 // CHECK1-NEXT:    [[SUB_PTR_DIV19:%.*]] = sdiv exact i64 [[SUB_PTR_SUB18]], 8
-// CHECK1-NEXT:    [[SUB20:%.*]] = sub nsw i64 [[SUB_PTR_DIV19]], 1
-// CHECK1-NEXT:    [[ADD21:%.*]] = add nsw i64 [[SUB20]], 1
-// CHECK1-NEXT:    [[DIV22:%.*]] = sdiv i64 [[ADD21]], 1
-// CHECK1-NEXT:    [[SUB23:%.*]] = sub nsw i64 [[DIV22]], 1
-// CHECK1-NEXT:    store i64 [[SUB23]], ptr [[DOTCAPTURE_EXPR_15]], align 8
-// CHECK1-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_7]], align 8
-// CHECK1-NEXT:    [[ADD25:%.*]] = add nsw i64 [[TMP13]], 1
-// CHECK1-NEXT:    [[CMP:%.*]] = icmp ne i64 [[ADD25]], 0
-// CHECK1-NEXT:    br i1 [[CMP]], label [[LAND_LHS_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK1-NEXT:    store i64 [[SUB_PTR_DIV19]], ptr [[DOTDIFF15]], align 8
+// CHECK1-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTDIFF15]], align 8
+// CHECK1-NEXT:    [[CMP21:%.*]] = icmp eq i64 [[TMP15]], 0
+// CHECK1-NEXT:    br i1 [[CMP21]], label [[COND_TRUE22:%.*]], label [[COND_FALSE23:%.*]]
+// CHECK1:       cond.true22:
+// CHECK1-NEXT:    br label [[COND_END27:%.*]]
+// CHECK1:       cond.false23:
+// CHECK1-NEXT:    [[TMP16:%.*]] = load i64, ptr [[DOTDIFF15]], align 8
+// CHECK1-NEXT:    [[SUB24:%.*]] = sub nsw i64 [[TMP16]], 1
+// CHECK1-NEXT:    [[DIV25:%.*]] = sdiv i64 [[SUB24]], 1
+// CHECK1-NEXT:    [[ADD26:%.*]] = add nsw i64 [[DIV25]], 1
+// CHECK1-NEXT:    br label [[COND_END27]]
+// CHECK1:       cond.end27:
+// CHECK1-NEXT:    [[COND28:%.*]] = phi i64 [ 0, [[COND_TRUE22]] ], [ [[ADD26]], [[COND_FALSE23]] ]
+// CHECK1-NEXT:    [[SUB29:%.*]] = sub nsw i64 [[COND28]], 1
+// CHECK1-NEXT:    store i64 [[SUB29]], ptr [[DOTCAPTURE_EXPR_20]], align 8
+// CHECK1-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_7]], align 8
+// CHECK1-NEXT:    [[ADD31:%.*]] = add nsw i64 [[TMP17]], 1
+// CHECK1-NEXT:    [[CMP32:%.*]] = icmp ne i64 [[ADD31]], 0
+// CHECK1-NEXT:    br i1 [[CMP32]], label [[LAND_LHS_TRUE:%.*]], label [[COND_FALSE37:%.*]]
 // CHECK1:       land.lhs.true:
-// CHECK1-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_15]], align 8
-// CHECK1-NEXT:    [[ADD26:%.*]] = add nsw i64 [[TMP14]], 1
-// CHECK1-NEXT:    [[CMP27:%.*]] = icmp ne i64 [[ADD26]], 0
-// CHECK1-NEXT:    br i1 [[CMP27]], label [[COND_TRUE:%.*]], label [[COND_FALSE]]
-// CHECK1:       cond.true:
-// CHECK1-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_15]], align 8
-// CHECK1-NEXT:    [[ADD28:%.*]] = add nsw i64 [[TMP15]], 1
-// CHECK1-NEXT:    br label [[COND_END:%.*]]
-// CHECK1:       cond.false:
-// CHECK1-NEXT:    br label [[COND_END]]
-// CHECK1:       cond.end:
-// CHECK1-NEXT:    [[COND:%.*]] = phi i64 [ [[ADD28]], [[COND_TRUE]] ], [ 0, [[COND_FALSE]] ]
-// CHECK1-NEXT:    store i64 [[COND]], ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[TMP16:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_7]], align 8
-// CHECK1-NEXT:    [[ADD30:%.*]] = add nsw i64 [[TMP16]], 1
-// CHECK1-NEXT:    store i64 [[ADD30]], ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB32:%.*]] = sub nsw i64 [[TMP17]], 0
-// CHECK1-NEXT:    [[DIV33:%.*]] = sdiv i64 [[SUB32]], 1
-// CHECK1-NEXT:    [[MUL:%.*]] = mul nsw i64 128, [[DIV33]]
-// CHECK1-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB34:%.*]] = sub nsw i64 [[TMP18]], 0
-// CHECK1-NEXT:    [[DIV35:%.*]] = sdiv i64 [[SUB34]], 1
-// CHECK1-NEXT:    [[MUL36:%.*]] = mul nsw i64 [[MUL]], [[DIV35]]
-// CHECK1-NEXT:    [[MUL37:%.*]] = mul nsw i64 [[MUL36]], 128
-// CHECK1-NEXT:    [[SUB38:%.*]] = sub nsw i64 [[MUL37]], 1
-// CHECK1-NEXT:    store i64 [[SUB38]], ptr [[DOTCAPTURE_EXPR_31]], align 8
+// CHECK1-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_20]], align 8
+// CHECK1-NEXT:    [[ADD33:%.*]] = add nsw i64 [[TMP18]], 1
+// CHECK1-NEXT:    [[CMP34:%.*]] = icmp ne i64 [[ADD33]], 0
+// CHECK1-NEXT:    br i1 [[CMP34]], label [[COND_TRUE35:%.*]], label [[COND_FALSE37]]
+// CHECK1:       cond.true35:
+// CHECK1-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_20]], align 8
+// CHECK1-NEXT:    [[ADD36:%.*]] = add nsw i64 [[TMP19]], 1
+// CHECK1-NEXT:    br label [[COND_END38:%.*]]
+// CHECK1:       cond.false37:
+// CHECK1-NEXT:    br label [[COND_END38]]
+// CHECK1:       cond.end38:
+// CHECK1-NEXT:    [[COND39:%.*]] = phi i64 [ [[ADD36]], [[COND_TRUE35]] ], [ 0, [[COND_FALSE37]] ]
+// CHECK1-NEXT:    store i64 [[COND39]], ptr [[DOTCAPTURE_EXPR_30]], align 8
+// CHECK1-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_30]], align 8
+// CHECK1-NEXT:    [[SUB41:%.*]] = sub nsw i64 [[TMP20]], 0
+// CHECK1-NEXT:    store i64 [[SUB41]], ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[TMP21:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_7]], align 8
+// CHECK1-NEXT:    [[ADD43:%.*]] = add nsw i64 [[TMP21]], 1
+// CHECK1-NEXT:    store i64 [[ADD43]], ptr [[DOTCAPTURE_EXPR_42]], align 8
+// CHECK1-NEXT:    [[TMP22:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_42]], align 8
+// CHECK1-NEXT:    [[SUB45:%.*]] = sub nsw i64 [[TMP22]], 0
+// CHECK1-NEXT:    store i64 [[SUB45]], ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[TMP23:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP47:%.*]] = icmp eq i64 [[TMP23]], 0
+// CHECK1-NEXT:    br i1 [[CMP47]], label [[COND_TRUE48:%.*]], label [[COND_FALSE49:%.*]]
+// CHECK1:       cond.true48:
+// CHECK1-NEXT:    br label [[COND_END53:%.*]]
+// CHECK1:       cond.false49:
+// CHECK1-NEXT:    [[TMP24:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB50:%.*]] = sub nsw i64 [[TMP24]], 1
+// CHECK1-NEXT:    [[DIV51:%.*]] = sdiv i64 [[SUB50]], 1
+// CHECK1-NEXT:    [[ADD52:%.*]] = add nsw i64 [[DIV51]], 1
+// CHECK1-NEXT:    br label [[COND_END53]]
+// CHECK1:       cond.end53:
+// CHECK1-NEXT:    [[COND54:%.*]] = phi i64 [ 0, [[COND_TRUE48]] ], [ [[ADD52]], [[COND_FALSE49]] ]
+// CHECK1-NEXT:    [[MUL:%.*]] = mul nsw i64 128, [[COND54]]
+// CHECK1-NEXT:    [[TMP25:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP55:%.*]] = icmp eq i64 [[TMP25]], 0
+// CHECK1-NEXT:    br i1 [[CMP55]], label [[COND_TRUE56:%.*]], label [[COND_FALSE57:%.*]]
+// CHECK1:       cond.true56:
+// CHECK1-NEXT:    br label [[COND_END61:%.*]]
+// CHECK1:       cond.false57:
+// CHECK1-NEXT:    [[TMP26:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB58:%.*]] = sub nsw i64 [[TMP26]], 1
+// CHECK1-NEXT:    [[DIV59:%.*]] = sdiv i64 [[SUB58]], 1
+// CHECK1-NEXT:    [[ADD60:%.*]] = add nsw i64 [[DIV59]], 1
+// CHECK1-NEXT:    br label [[COND_END61]]
+// CHECK1:       cond.end61:
+// CHECK1-NEXT:    [[COND62:%.*]] = phi i64 [ 0, [[COND_TRUE56]] ], [ [[ADD60]], [[COND_FALSE57]] ]
+// CHECK1-NEXT:    [[MUL63:%.*]] = mul nsw i64 [[MUL]], [[COND62]]
+// CHECK1-NEXT:    [[MUL64:%.*]] = mul nsw i64 [[MUL63]], 128
+// CHECK1-NEXT:    [[SUB65:%.*]] = sub nsw i64 [[MUL64]], 1
+// CHECK1-NEXT:    store i64 [[SUB65]], ptr [[DOTCAPTURE_EXPR_46]], align 8
 // CHECK1-NEXT:    store i32 0, ptr [[I]], align 4
 // CHECK1-NEXT:    store i64 0, ptr [[DOTPERMUTED_0_IV___BEGIN4]], align 8
 // CHECK1-NEXT:    store i64 0, ptr [[DOTPERMUTED_1_IV___BEGIN3]], align 8
 // CHECK1-NEXT:    store i32 0, ptr [[J]], align 4
-// CHECK1-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[CMP39:%.*]] = icmp slt i64 0, [[TMP19]]
-// CHECK1-NEXT:    br i1 [[CMP39]], label [[LAND_LHS_TRUE40:%.*]], label [[OMP_PRECOND_END:%.*]]
-// CHECK1:       land.lhs.true40:
-// CHECK1-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[CMP41:%.*]] = icmp slt i64 0, [[TMP20]]
-// CHECK1-NEXT:    br i1 [[CMP41]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END]]
+// CHECK1-NEXT:    [[TMP27:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_30]], align 8
+// CHECK1-NEXT:    [[CMP66:%.*]] = icmp slt i64 0, [[TMP27]]
+// CHECK1-NEXT:    br i1 [[CMP66]], label [[LAND_LHS_TRUE67:%.*]], label [[OMP_PRECOND_END:%.*]]
+// CHECK1:       land.lhs.true67:
+// CHECK1-NEXT:    [[TMP28:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_42]], align 8
+// CHECK1-NEXT:    [[CMP68:%.*]] = icmp slt i64 0, [[TMP28]]
+// CHECK1-NEXT:    br i1 [[CMP68]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END]]
 // CHECK1:       omp.precond.then:
 // CHECK1-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
-// CHECK1-NEXT:    [[TMP21:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_31]], align 8
-// CHECK1-NEXT:    store i64 [[TMP21]], ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[TMP29:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_46]], align 8
+// CHECK1-NEXT:    store i64 [[TMP29]], ptr [[DOTOMP_UB]], align 8
 // CHECK1-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
 // CHECK1-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
 // CHECK1-NEXT:    call void @__kmpc_for_static_init_8(ptr @[[GLOB1]], i32 [[TMP0]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 1)
-// CHECK1-NEXT:    [[TMP22:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    [[TMP23:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_31]], align 8
-// CHECK1-NEXT:    [[CMP46:%.*]] = icmp sgt i64 [[TMP22]], [[TMP23]]
-// CHECK1-NEXT:    br i1 [[CMP46]], label [[COND_TRUE47:%.*]], label [[COND_FALSE48:%.*]]
-// CHECK1:       cond.true47:
-// CHECK1-NEXT:    [[TMP24:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_31]], align 8
-// CHECK1-NEXT:    br label [[COND_END49:%.*]]
-// CHECK1:       cond.false48:
-// CHECK1-NEXT:    [[TMP25:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    br label [[COND_END49]]
-// CHECK1:       cond.end49:
-// CHECK1-NEXT:    [[COND50:%.*]] = phi i64 [ [[TMP24]], [[COND_TRUE47]] ], [ [[TMP25]], [[COND_FALSE48]] ]
-// CHECK1-NEXT:    store i64 [[COND50]], ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    [[TMP26:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// CHECK1-NEXT:    store i64 [[TMP26]], ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP30:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[TMP31:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_46]], align 8
+// CHECK1-NEXT:    [[CMP73:%.*]] = icmp sgt i64 [[TMP30]], [[TMP31]]
+// CHECK1-NEXT:    br i1 [[CMP73]], label [[COND_TRUE74:%.*]], label [[COND_FALSE75:%.*]]
+// CHECK1:       cond.true74:
+// CHECK1-NEXT:    [[TMP32:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_46]], align 8
+// CHECK1-NEXT:    br label [[COND_END76:%.*]]
+// CHECK1:       cond.false75:
+// CHECK1-NEXT:    [[TMP33:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    br label [[COND_END76]]
+// CHECK1:       cond.end76:
+// CHECK1-NEXT:    [[COND77:%.*]] = phi i64 [ [[TMP32]], [[COND_TRUE74]] ], [ [[TMP33]], [[COND_FALSE75]] ]
+// CHECK1-NEXT:    store i64 [[COND77]], ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[TMP34:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
+// CHECK1-NEXT:    store i64 [[TMP34]], ptr [[DOTOMP_IV]], align 8
 // CHECK1-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // CHECK1:       omp.inner.for.cond:
-// CHECK1-NEXT:    [[TMP27:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP28:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK1-NEXT:    [[CMP51:%.*]] = icmp sle i64 [[TMP27]], [[TMP28]]
-// CHECK1-NEXT:    br i1 [[CMP51]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// CHECK1-NEXT:    [[TMP35:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP36:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK1-NEXT:    [[CMP78:%.*]] = icmp sle i64 [[TMP35]], [[TMP36]]
+// CHECK1-NEXT:    br i1 [[CMP78]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
 // CHECK1:       omp.inner.for.body:
-// CHECK1-NEXT:    [[TMP29:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP30:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB52:%.*]] = sub nsw i64 [[TMP30]], 0
-// CHECK1-NEXT:    [[DIV53:%.*]] = sdiv i64 [[SUB52]], 1
-// CHECK1-NEXT:    [[MUL54:%.*]] = mul nsw i64 1, [[DIV53]]
-// CHECK1-NEXT:    [[TMP31:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB55:%.*]] = sub nsw i64 [[TMP31]], 0
-// CHECK1-NEXT:    [[DIV56:%.*]] = sdiv i64 [[SUB55]], 1
-// CHECK1-NEXT:    [[MUL57:%.*]] = mul nsw i64 [[MUL54]], [[DIV56]]
-// CHECK1-NEXT:    [[MUL58:%.*]] = mul nsw i64 [[MUL57]], 128
-// CHECK1-NEXT:    [[DIV59:%.*]] = sdiv i64 [[TMP29]], [[MUL58]]
-// CHECK1-NEXT:    [[MUL60:%.*]] = mul nsw i64 [[DIV59]], 1
-// CHECK1-NEXT:    [[ADD61:%.*]] = add nsw i64 0, [[MUL60]]
-// CHECK1-NEXT:    [[CONV:%.*]] = trunc i64 [[ADD61]] to i32
-// CHECK1-NEXT:    store i32 [[CONV]], ptr [[I42]], align 4
-// CHECK1-NEXT:    [[TMP32:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP33:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP34:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB62:%.*]] = sub nsw i64 [[TMP34]], 0
-// CHECK1-NEXT:    [[DIV63:%.*]] = sdiv i64 [[SUB62]], 1
-// CHECK1-NEXT:    [[MUL64:%.*]] = mul nsw i64 1, [[DIV63]]
-// CHECK1-NEXT:    [[TMP35:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB65:%.*]] = sub nsw i64 [[TMP35]], 0
-// CHECK1-NEXT:    [[DIV66:%.*]] = sdiv i64 [[SUB65]], 1
-// CHECK1-NEXT:    [[MUL67:%.*]] = mul nsw i64 [[MUL64]], [[DIV66]]
-// CHECK1-NEXT:    [[MUL68:%.*]] = mul nsw i64 [[MUL67]], 128
-// CHECK1-NEXT:    [[DIV69:%.*]] = sdiv i64 [[TMP33]], [[MUL68]]
-// CHECK1-NEXT:    [[TMP36:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB70:%.*]] = sub nsw i64 [[TMP36]], 0
-// CHECK1-NEXT:    [[DIV71:%.*]] = sdiv i64 [[SUB70]], 1
-// CHECK1-NEXT:    [[MUL72:%.*]] = mul nsw i64 1, [[DIV71]]
-// CHECK1-NEXT:    [[TMP37:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB73:%.*]] = sub nsw i64 [[TMP37]], 0
-// CHECK1-NEXT:    [[DIV74:%.*]] = sdiv i64 [[SUB73]], 1
-// CHECK1-NEXT:    [[MUL75:%.*]] = mul nsw i64 [[MUL72]], [[DIV74]]
-// CHECK1-NEXT:    [[MUL76:%.*]] = mul nsw i64 [[MUL75]], 128
-// CHECK1-NEXT:    [[MUL77:%.*]] = mul nsw i64 [[DIV69]], [[MUL76]]
-// CHECK1-NEXT:    [[SUB78:%.*]] = sub nsw i64 [[TMP32]], [[MUL77]]
-// CHECK1-NEXT:    [[TMP38:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB79:%.*]] = sub nsw i64 [[TMP38]], 0
-// CHECK1-NEXT:    [[DIV80:%.*]] = sdiv i64 [[SUB79]], 1
-// CHECK1-NEXT:    [[MUL81:%.*]] = mul nsw i64 1, [[DIV80]]
-// CHECK1-NEXT:    [[MUL82:%.*]] = mul nsw i64 [[MUL81]], 128
-// CHECK1-NEXT:    [[DIV83:%.*]] = sdiv i64 [[SUB78]], [[MUL82]]
-// CHECK1-NEXT:    [[MUL84:%.*]] = mul nsw i64 [[DIV83]], 1
-// CHECK1-NEXT:    [[ADD85:%.*]] = add nsw i64 0, [[MUL84]]
-// CHECK1-NEXT:    store i64 [[ADD85]], ptr [[DOTPERMUTED_0_IV___BEGIN443]], align 8
-// CHECK1-NEXT:    [[TMP39:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP40:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP41:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB86:%.*]] = sub nsw i64 [[TMP41]], 0
-// CHECK1-NEXT:    [[DIV87:%.*]] = sdiv i64 [[SUB86]], 1
-// CHECK1-NEXT:    [[MUL88:%.*]] = mul nsw i64 1, [[DIV87]]
-// CHECK1-NEXT:    [[TMP42:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB89:%.*]] = sub nsw i64 [[TMP42]], 0
-// CHECK1-NEXT:    [[DIV90:%.*]] = sdiv i64 [[SUB89]], 1
-// CHECK1-NEXT:    [[MUL91:%.*]] = mul nsw i64 [[MUL88]], [[DIV90]]
-// CHECK1-NEXT:    [[MUL92:%.*]] = mul nsw i64 [[MUL91]], 128
-// CHECK1-NEXT:    [[DIV93:%.*]] = sdiv i64 [[TMP40]], [[MUL92]]
-// CHECK1-NEXT:    [[TMP43:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB94:%.*]] = sub nsw i64 [[TMP43]], 0
-// CHECK1-NEXT:    [[DIV95:%.*]] = sdiv i64 [[SUB94]], 1
-// CHECK1-NEXT:    [[MUL96:%.*]] = mul nsw i64 1, [[DIV95]]
-// CHECK1-NEXT:    [[TMP44:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB97:%.*]] = sub nsw i64 [[TMP44]], 0
-// CHECK1-NEXT:    [[DIV98:%.*]] = sdiv i64 [[SUB97]], 1
-// CHECK1-NEXT:    [[MUL99:%.*]] = mul nsw i64 [[MUL96]], [[DIV98]]
-// CHECK1-NEXT:    [[MUL100:%.*]] = mul nsw i64 [[MUL99]], 128
-// CHECK1-NEXT:    [[MUL101:%.*]] = mul nsw i64 [[DIV93]], [[MUL100]]
-// CHECK1-NEXT:    [[SUB102:%.*]] = sub nsw i64 [[TMP39]], [[MUL101]]
-// CHECK1-NEXT:    [[TMP45:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP46:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP47:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB103:%.*]] = sub nsw i64 [[TMP47]], 0
-// CHECK1-NEXT:    [[DIV104:%.*]] = sdiv i64 [[SUB103]], 1
-// CHECK1-NEXT:    [[MUL105:%.*]] = mul nsw i64 1, [[DIV104]]
-// CHECK1-NEXT:    [[TMP48:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB106:%.*]] = sub nsw i64 [[TMP48]], 0
-// CHECK1-NEXT:    [[DIV107:%.*]] = sdiv i64 [[SUB106]], 1
-// CHECK1-NEXT:    [[MUL108:%.*]] = mul nsw i64 [[MUL105]], [[DIV107]]
-// CHECK1-NEXT:    [[MUL109:%.*]] = mul nsw i64 [[MUL108]], 128
-// CHECK1-NEXT:    [[DIV110:%.*]] = sdiv i64 [[TMP46]], [[MUL109]]
-// CHECK1-NEXT:    [[TMP49:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB111:%.*]] = sub nsw i64 [[TMP49]], 0
-// CHECK1-NEXT:    [[DIV112:%.*]] = sdiv i64 [[SUB111]], 1
-// CHECK1-NEXT:    [[MUL113:%.*]] = mul nsw i64 1, [[DIV112]]
-// CHECK1-NEXT:    [[TMP50:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB114:%.*]] = sub nsw i64 [[TMP50]], 0
-// CHECK1-NEXT:    [[DIV115:%.*]] = sdiv i64 [[SUB114]], 1
-// CHECK1-NEXT:    [[MUL116:%.*]] = mul nsw i64 [[MUL113]], [[DIV115]]
-// CHECK1-NEXT:    [[MUL117:%.*]] = mul nsw i64 [[MUL116]], 128
-// CHECK1-NEXT:    [[MUL118:%.*]] = mul nsw i64 [[DIV110]], [[MUL117]]
-// CHECK1-NEXT:    [[SUB119:%.*]] = sub nsw i64 [[TMP45]], [[MUL118]]
-// CHECK1-NEXT:    [[TMP51:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB120:%.*]] = sub nsw i64 [[TMP51]], 0
-// CHECK1-NEXT:    [[DIV121:%.*]] = sdiv i64 [[SUB120]], 1
-// CHECK1-NEXT:    [[MUL122:%.*]] = mul nsw i64 1, [[DIV121]]
-// CHECK1-NEXT:    [[MUL123:%.*]] = mul nsw i64 [[MUL122]], 128
-// CHECK1-NEXT:    [[DIV124:%.*]] = sdiv i64 [[SUB119]], [[MUL123]]
-// CHECK1-NEXT:    [[TMP52:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB125:%.*]] = sub nsw i64 [[TMP52]], 0
-// CHECK1-NEXT:    [[DIV126:%.*]] = sdiv i64 [[SUB125]], 1
-// CHECK1-NEXT:    [[MUL127:%.*]] = mul nsw i64 1, [[DIV126]]
-// CHECK1-NEXT:    [[MUL128:%.*]] = mul nsw i64 [[MUL127]], 128
-// CHECK1-NEXT:    [[MUL129:%.*]] = mul nsw i64 [[DIV124]], [[MUL128]]
-// CHECK1-NEXT:    [[SUB130:%.*]] = sub nsw i64 [[SUB102]], [[MUL129]]
-// CHECK1-NEXT:    [[DIV131:%.*]] = sdiv i64 [[SUB130]], 128
-// CHECK1-NEXT:    [[MUL132:%.*]] = mul nsw i64 [[DIV131]], 1
-// CHECK1-NEXT:    [[ADD133:%.*]] = add nsw i64 0, [[MUL132]]
-// CHECK1-NEXT:    store i64 [[ADD133]], ptr [[DOTPERMUTED_1_IV___BEGIN344]], align 8
-// CHECK1-NEXT:    [[TMP53:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP54:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP55:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB134:%.*]] = sub nsw i64 [[TMP55]], 0
-// CHECK1-NEXT:    [[DIV135:%.*]] = sdiv i64 [[SUB134]], 1
-// CHECK1-NEXT:    [[MUL136:%.*]] = mul nsw i64 1, [[DIV135]]
-// CHECK1-NEXT:    [[TMP56:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB137:%.*]] = sub nsw i64 [[TMP56]], 0
-// CHECK1-NEXT:    [[DIV138:%.*]] = sdiv i64 [[SUB137]], 1
-// CHECK1-NEXT:    [[MUL139:%.*]] = mul nsw i64 [[MUL136]], [[DIV138]]
-// CHECK1-NEXT:    [[MUL140:%.*]] = mul nsw i64 [[MUL139]], 128
-// CHECK1-NEXT:    [[DIV141:%.*]] = sdiv i64 [[TMP54]], [[MUL140]]
-// CHECK1-NEXT:    [[TMP57:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB142:%.*]] = sub nsw i64 [[TMP57]], 0
-// CHECK1-NEXT:    [[DIV143:%.*]] = sdiv i64 [[SUB142]], 1
-// CHECK1-NEXT:    [[MUL144:%.*]] = mul nsw i64 1, [[DIV143]]
-// CHECK1-NEXT:    [[TMP58:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB145:%.*]] = sub nsw i64 [[TMP58]], 0
+// CHECK1-NEXT:    [[TMP37:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP38:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP79:%.*]] = icmp eq i64 [[TMP38]], 0
+// CHECK1-NEXT:    br i1 [[CMP79]], label [[COND_TRUE80:%.*]], label [[COND_FALSE81:%.*]]
+// CHECK1:       cond.true80:
+// CHECK1-NEXT:    br label [[COND_END85:%.*]]
+// CHECK1:       cond.false81:
+// CHECK1-NEXT:    [[TMP39:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB82:%.*]] = sub nsw i64 [[TMP39]], 1
+// CHECK1-NEXT:    [[DIV83:%.*]] = sdiv i64 [[SUB82]], 1
+// CHECK1-NEXT:    [[ADD84:%.*]] = add nsw i64 [[DIV83]], 1
+// CHECK1-NEXT:    br label [[COND_END85]]
+// CHECK1:       cond.end85:
+// CHECK1-NEXT:    [[COND86:%.*]] = phi i64 [ 0, [[COND_TRUE80]] ], [ [[ADD84]], [[COND_FALSE81]] ]
+// CHECK1-NEXT:    [[MUL87:%.*]] = mul nsw i64 1, [[COND86]]
+// CHECK1-NEXT:    [[TMP40:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP88:%.*]] = icmp eq i64 [[TMP40]], 0
+// CHECK1-NEXT:    br i1 [[CMP88]], label [[COND_TRUE89:%.*]], label [[COND_FALSE90:%.*]]
+// CHECK1:       cond.true89:
+// CHECK1-NEXT:    br label [[COND_END94:%.*]]
+// CHECK1:       cond.false90:
+// CHECK1-NEXT:    [[TMP41:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB91:%.*]] = sub nsw i64 [[TMP41]], 1
+// CHECK1-NEXT:    [[DIV92:%.*]] = sdiv i64 [[SUB91]], 1
+// CHECK1-NEXT:    [[ADD93:%.*]] = add nsw i64 [[DIV92]], 1
+// CHECK1-NEXT:    br label [[COND_END94]]
+// CHECK1:       cond.end94:
+// CHECK1-NEXT:    [[COND95:%.*]] = phi i64 [ 0, [[COND_TRUE89]] ], [ [[ADD93]], [[COND_FALSE90]] ]
+// CHECK1-NEXT:    [[MUL96:%.*]] = mul nsw i64 [[MUL87]], [[COND95]]
+// CHECK1-NEXT:    [[MUL97:%.*]] = mul nsw i64 [[MUL96]], 128
+// CHECK1-NEXT:    [[DIV98:%.*]] = sdiv i64 [[TMP37]], [[MUL97]]
+// CHECK1-NEXT:    [[MUL99:%.*]] = mul nsw i64 [[DIV98]], 1
+// CHECK1-NEXT:    [[ADD100:%.*]] = add nsw i64 0, [[MUL99]]
+// CHECK1-NEXT:    [[CONV:%.*]] = trunc i64 [[ADD100]] to i32
+// CHECK1-NEXT:    store i32 [[CONV]], ptr [[I69]], align 4
+// CHECK1-NEXT:    [[TMP42:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP43:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP44:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP101:%.*]] = icmp eq i64 [[TMP44]], 0
+// CHECK1-NEXT:    br i1 [[CMP101]], label [[COND_TRUE102:%.*]], label [[COND_FALSE103:%.*]]
+// CHECK1:       cond.true102:
+// CHECK1-NEXT:    br label [[COND_END107:%.*]]
+// CHECK1:       cond.false103:
+// CHECK1-NEXT:    [[TMP45:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB104:%.*]] = sub nsw i64 [[TMP45]], 1
+// CHECK1-NEXT:    [[DIV105:%.*]] = sdiv i64 [[SUB104]], 1
+// CHECK1-NEXT:    [[ADD106:%.*]] = add nsw i64 [[DIV105]], 1
+// CHECK1-NEXT:    br label [[COND_END107]]
+// CHECK1:       cond.end107:
+// CHECK1-NEXT:    [[COND108:%.*]] = phi i64 [ 0, [[COND_TRUE102]] ], [ [[ADD106]], [[COND_FALSE103]] ]
+// CHECK1-NEXT:    [[MUL109:%.*]] = mul nsw i64 1, [[COND108]]
+// CHECK1-NEXT:    [[TMP46:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP110:%.*]] = icmp eq i64 [[TMP46]], 0
+// CHECK1-NEXT:    br i1 [[CMP110]], label [[COND_TRUE111:%.*]], label [[COND_FALSE112:%.*]]
+// CHECK1:       cond.true111:
+// CHECK1-NEXT:    br label [[COND_END116:%.*]]
+// CHECK1:       cond.false112:
+// CHECK1-NEXT:    [[TMP47:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB113:%.*]] = sub nsw i64 [[TMP47]], 1
+// CHECK1-NEXT:    [[DIV114:%.*]] = sdiv i64 [[SUB113]], 1
+// CHECK1-NEXT:    [[ADD115:%.*]] = add nsw i64 [[DIV114]], 1
+// CHECK1-NEXT:    br label [[COND_END116]]
+// CHECK1:       cond.end116:
+// CHECK1-NEXT:    [[COND117:%.*]] = phi i64 [ 0, [[COND_TRUE111]] ], [ [[ADD115]], [[COND_FALSE112]] ]
+// CHECK1-NEXT:    [[MUL118:%.*]] = mul nsw i64 [[MUL109]], [[COND117]]
+// CHECK1-NEXT:    [[MUL119:%.*]] = mul nsw i64 [[MUL118]], 128
+// CHECK1-NEXT:    [[DIV120:%.*]] = sdiv i64 [[TMP43]], [[MUL119]]
+// CHECK1-NEXT:    [[TMP48:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP121:%.*]] = icmp eq i64 [[TMP48]], 0
+// CHECK1-NEXT:    br i1 [[CMP121]], label [[COND_TRUE122:%.*]], label [[COND_FALSE123:%.*]]
+// CHECK1:       cond.true122:
+// CHECK1-NEXT:    br label [[COND_END127:%.*]]
+// CHECK1:       cond.false123:
+// CHECK1-NEXT:    [[TMP49:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB124:%.*]] = sub nsw i64 [[TMP49]], 1
+// CHECK1-NEXT:    [[DIV125:%.*]] = sdiv i64 [[SUB124]], 1
+// CHECK1-NEXT:    [[ADD126:%.*]] = add nsw i64 [[DIV125]], 1
+// CHECK1-NEXT:    br label [[COND_END127]]
+// CHECK1:       cond.end127:
+// CHECK1-NEXT:    [[COND128:%.*]] = phi i64 [ 0, [[COND_TRUE122]] ], [ [[ADD126]], [[COND_FALSE123]] ]
+// CHECK1-NEXT:    [[MUL129:%.*]] = mul nsw i64 1, [[COND128]]
+// CHECK1-NEXT:    [[TMP50:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP130:%.*]] = icmp eq i64 [[TMP50]], 0
+// CHECK1-NEXT:    br i1 [[CMP130]], label [[COND_TRUE131:%.*]], label [[COND_FALSE132:%.*]]
+// CHECK1:       cond.true131:
+// CHECK1-NEXT:    br label [[COND_END136:%.*]]
+// CHECK1:       cond.false132:
+// CHECK1-NEXT:    [[TMP51:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB133:%.*]] = sub nsw i64 [[TMP51]], 1
+// CHECK1-NEXT:    [[DIV134:%.*]] = sdiv i64 [[SUB133]], 1
+// CHECK1-NEXT:    [[ADD135:%.*]] = add nsw i64 [[DIV134]], 1
+// CHECK1-NEXT:    br label [[COND_END136]]
+// CHECK1:       cond.end136:
+// CHECK1-NEXT:    [[COND137:%.*]] = phi i64 [ 0, [[COND_TRUE131]] ], [ [[ADD135]], [[COND_FALSE132]] ]
+// CHECK1-NEXT:    [[MUL138:%.*]] = mul nsw i64 [[MUL129]], [[COND137]]
+// CHECK1-NEXT:    [[MUL139:%.*]] = mul nsw i64 [[MUL138]], 128
+// CHECK1-NEXT:    [[MUL140:%.*]] = mul nsw i64 [[DIV120]], [[MUL139]]
+// CHECK1-NEXT:    [[SUB141:%.*]] = sub nsw i64 [[TMP42]], [[MUL140]]
+// CHECK1-NEXT:    [[TMP52:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP142:%.*]] = icmp eq i64 [[TMP52]], 0
+// CHECK1-NEXT:    br i1 [[CMP142]], label [[COND_TRUE143:%.*]], label [[COND_FALSE144:%.*]]
+// CHECK1:       cond.true143:
+// CHECK1-NEXT:    br label [[COND_END148:%.*]]
+// CHECK1:       cond.false144:
+// CHECK1-NEXT:    [[TMP53:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB145:%.*]] = sub nsw i64 [[TMP53]], 1
 // CHECK1-NEXT:    [[DIV146:%.*]] = sdiv i64 [[SUB145]], 1
-// CHECK1-NEXT:    [[MUL147:%.*]] = mul nsw i64 [[MUL144]], [[DIV146]]
-// CHECK1-NEXT:    [[MUL148:%.*]] = mul nsw i64 [[MUL147]], 128
-// CHECK1-NEXT:    [[MUL149:%.*]] = mul nsw i64 [[DIV141]], [[MUL148]]
-// CHECK1-NEXT:    [[SUB150:%.*]] = sub nsw i64 [[TMP53]], [[MUL149]]
-// CHECK1-NEXT:    [[TMP59:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP60:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP61:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB151:%.*]] = sub nsw i64 [[TMP61]], 0
-// CHECK1-NEXT:    [[DIV152:%.*]] = sdiv i64 [[SUB151]], 1
-// CHECK1-NEXT:    [[MUL153:%.*]] = mul nsw i64 1, [[DIV152]]
-// CHECK1-NEXT:    [[TMP62:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB154:%.*]] = sub nsw i64 [[TMP62]], 0
-// CHECK1-NEXT:    [[DIV155:%.*]] = sdiv i64 [[SUB154]], 1
-// CHECK1-NEXT:    [[MUL156:%.*]] = mul nsw i64 [[MUL153]], [[DIV155]]
-// CHECK1-NEXT:    [[MUL157:%.*]] = mul nsw i64 [[MUL156]], 128
-// CHECK1-NEXT:    [[DIV158:%.*]] = sdiv i64 [[TMP60]], [[MUL157]]
-// CHECK1-NEXT:    [[TMP63:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB159:%.*]] = sub nsw i64 [[TMP63]], 0
-// CHECK1-NEXT:    [[DIV160:%.*]] = sdiv i64 [[SUB159]], 1
-// CHECK1-NEXT:    [[MUL161:%.*]] = mul nsw i64 1, [[DIV160]]
-// CHECK1-NEXT:    [[TMP64:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB162:%.*]] = sub nsw i64 [[TMP64]], 0
-// CHECK1-NEXT:    [[DIV163:%.*]] = sdiv i64 [[SUB162]], 1
-// CHECK1-NEXT:    [[MUL164:%.*]] = mul nsw i64 [[MUL161]], [[DIV163]]
-// CHECK1-NEXT:    [[MUL165:%.*]] = mul nsw i64 [[MUL164]], 128
-// CHECK1-NEXT:    [[MUL166:%.*]] = mul nsw i64 [[DIV158]], [[MUL165]]
-// CHECK1-NEXT:    [[SUB167:%.*]] = sub nsw i64 [[TMP59]], [[MUL166]]
-// CHECK1-NEXT:    [[TMP65:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB168:%.*]] = sub nsw i64 [[TMP65]], 0
-// CHECK1-NEXT:    [[DIV169:%.*]] = sdiv i64 [[SUB168]], 1
-// CHECK1-NEXT:    [[MUL170:%.*]] = mul nsw i64 1, [[DIV169]]
-// CHECK1-NEXT:    [[MUL171:%.*]] = mul nsw i64 [[MUL170]], 128
-// CHECK1-NEXT:    [[DIV172:%.*]] = sdiv i64 [[SUB167]], [[MUL171]]
-// CHECK1-NEXT:    [[TMP66:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB173:%.*]] = sub nsw i64 [[TMP66]], 0
-// CHECK1-NEXT:    [[DIV174:%.*]] = sdiv i64 [[SUB173]], 1
-// CHECK1-NEXT:    [[MUL175:%.*]] = mul nsw i64 1, [[DIV174]]
-// CHECK1-NEXT:    [[MUL176:%.*]] = mul nsw i64 [[MUL175]], 128
-// CHECK1-NEXT:    [[MUL177:%.*]] = mul nsw i64 [[DIV172]], [[MUL176]]
-// CHECK1-NEXT:    [[SUB178:%.*]] = sub nsw i64 [[SUB150]], [[MUL177]]
-// CHECK1-NEXT:    [[TMP67:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP68:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP69:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB179:%.*]] = sub nsw i64 [[TMP69]], 0
-// CHECK1-NEXT:    [[DIV180:%.*]] = sdiv i64 [[SUB179]], 1
-// CHECK1-NEXT:    [[MUL181:%.*]] = mul nsw i64 1, [[DIV180]]
-// CHECK1-NEXT:    [[TMP70:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB182:%.*]] = sub nsw i64 [[TMP70]], 0
-// CHECK1-NEXT:    [[DIV183:%.*]] = sdiv i64 [[SUB182]], 1
-// CHECK1-NEXT:    [[MUL184:%.*]] = mul nsw i64 [[MUL181]], [[DIV183]]
-// CHECK1-NEXT:    [[MUL185:%.*]] = mul nsw i64 [[MUL184]], 128
-// CHECK1-NEXT:    [[DIV186:%.*]] = sdiv i64 [[TMP68]], [[MUL185]]
-// CHECK1-NEXT:    [[TMP71:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB187:%.*]] = sub nsw i64 [[TMP71]], 0
+// CHECK1-NEXT:    [[ADD147:%.*]] = add nsw i64 [[DIV146]], 1
+// CHECK1-NEXT:    br label [[COND_END148]]
+// CHECK1:       cond.end148:
+// CHECK1-NEXT:    [[COND149:%.*]] = phi i64 [ 0, [[COND_TRUE143]] ], [ [[ADD147]], [[COND_FALSE144]] ]
+// CHECK1-NEXT:    [[MUL150:%.*]] = mul nsw i64 1, [[COND149]]
+// CHECK1-NEXT:    [[MUL151:%.*]] = mul nsw i64 [[MUL150]], 128
+// CHECK1-NEXT:    [[DIV152:%.*]] = sdiv i64 [[SUB141]], [[MUL151]]
+// CHECK1-NEXT:    [[MUL153:%.*]] = mul nsw i64 [[DIV152]], 1
+// CHECK1-NEXT:    [[ADD154:%.*]] = add nsw i64 0, [[MUL153]]
+// CHECK1-NEXT:    store i64 [[ADD154]], ptr [[DOTPERMUTED_0_IV___BEGIN470]], align 8
+// CHECK1-NEXT:    [[TMP54:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP55:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP56:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP155:%.*]] = icmp eq i64 [[TMP56]], 0
+// CHECK1-NEXT:    br i1 [[CMP155]], label [[COND_TRUE156:%.*]], label [[COND_FALSE157:%.*]]
+// CHECK1:       cond.true156:
+// CHECK1-NEXT:    br label [[COND_END161:%.*]]
+// CHECK1:       cond.false157:
+// CHECK1-NEXT:    [[TMP57:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB158:%.*]] = sub nsw i64 [[TMP57]], 1
+// CHECK1-NEXT:    [[DIV159:%.*]] = sdiv i64 [[SUB158]], 1
+// CHECK1-NEXT:    [[ADD160:%.*]] = add nsw i64 [[DIV159]], 1
+// CHECK1-NEXT:    br label [[COND_END161]]
+// CHECK1:       cond.end161:
+// CHECK1-NEXT:    [[COND162:%.*]] = phi i64 [ 0, [[COND_TRUE156]] ], [ [[ADD160]], [[COND_FALSE157]] ]
+// CHECK1-NEXT:    [[MUL163:%.*]] = mul nsw i64 1, [[COND162]]
+// CHECK1-NEXT:    [[TMP58:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP164:%.*]] = icmp eq i64 [[TMP58]], 0
+// CHECK1-NEXT:    br i1 [[CMP164]], label [[COND_TRUE165:%.*]], label [[COND_FALSE166:%.*]]
+// CHECK1:       cond.true165:
+// CHECK1-NEXT:    br label [[COND_END170:%.*]]
+// CHECK1:       cond.false166:
+// CHECK1-NEXT:    [[TMP59:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB167:%.*]] = sub nsw i64 [[TMP59]], 1
+// CHECK1-NEXT:    [[DIV168:%.*]] = sdiv i64 [[SUB167]], 1
+// CHECK1-NEXT:    [[ADD169:%.*]] = add nsw i64 [[DIV168]], 1
+// CHECK1-NEXT:    br label [[COND_END170]]
+// CHECK1:       cond.end170:
+// CHECK1-NEXT:    [[COND171:%.*]] = phi i64 [ 0, [[COND_TRUE165]] ], [ [[ADD169]], [[COND_FALSE166]] ]
+// CHECK1-NEXT:    [[MUL172:%.*]] = mul nsw i64 [[MUL163]], [[COND171]]
+// CHECK1-NEXT:    [[MUL173:%.*]] = mul nsw i64 [[MUL172]], 128
+// CHECK1-NEXT:    [[DIV174:%.*]] = sdiv i64 [[TMP55]], [[MUL173]]
+// CHECK1-NEXT:    [[TMP60:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP175:%.*]] = icmp eq i64 [[TMP60]], 0
+// CHECK1-NEXT:    br i1 [[CMP175]], label [[COND_TRUE176:%.*]], label [[COND_FALSE177:%.*]]
+// CHECK1:       cond.true176:
+// CHECK1-NEXT:    br label [[COND_END181:%.*]]
+// CHECK1:       cond.false177:
+// CHECK1-NEXT:    [[TMP61:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB178:%.*]] = sub nsw i64 [[TMP61]], 1
+// CHECK1-NEXT:    [[DIV179:%.*]] = sdiv i64 [[SUB178]], 1
+// CHECK1-NEXT:    [[ADD180:%.*]] = add nsw i64 [[DIV179]], 1
+// CHECK1-NEXT:    br label [[COND_END181]]
+// CHECK1:       cond.end181:
+// CHECK1-NEXT:    [[COND182:%.*]] = phi i64 [ 0, [[COND_TRUE176]] ], [ [[ADD180]], [[COND_FALSE177]] ]
+// CHECK1-NEXT:    [[MUL183:%.*]] = mul nsw i64 1, [[COND182]]
+// CHECK1-NEXT:    [[TMP62:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP184:%.*]] = icmp eq i64 [[TMP62]], 0
+// CHECK1-NEXT:    br i1 [[CMP184]], label [[COND_TRUE185:%.*]], label [[COND_FALSE186:%.*]]
+// CHECK1:       cond.true185:
+// CHECK1-NEXT:    br label [[COND_END190:%.*]]
+// CHECK1:       cond.false186:
+// CHECK1-NEXT:    [[TMP63:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB187:%.*]] = sub nsw i64 [[TMP63]], 1
 // CHECK1-NEXT:    [[DIV188:%.*]] = sdiv i64 [[SUB187]], 1
-// CHECK1-NEXT:    [[MUL189:%.*]] = mul nsw i64 1, [[DIV188]]
-// CHECK1-NEXT:    [[TMP72:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB190:%.*]] = sub nsw i64 [[TMP72]], 0
-// CHECK1-NEXT:    [[DIV191:%.*]] = sdiv i64 [[SUB190]], 1
-// CHECK1-NEXT:    [[MUL192:%.*]] = mul nsw i64 [[MUL189]], [[DIV191]]
+// CHECK1-NEXT:    [[ADD189:%.*]] = add nsw i64 [[DIV188]], 1
+// CHECK1-NEXT:    br label [[COND_END190]]
+// CHECK1:       cond.end190:
+// CHECK1-NEXT:    [[COND191:%.*]] = phi i64 [ 0, [[COND_TRUE185]] ], [ [[ADD189]], [[COND_FALSE186]] ]
+// CHECK1-NEXT:    [[MUL192:%.*]] = mul nsw i64 [[MUL183]], [[COND191]]
 // CHECK1-NEXT:    [[MUL193:%.*]] = mul nsw i64 [[MUL192]], 128
-// CHECK1-NEXT:    [[MUL194:%.*]] = mul nsw i64 [[DIV186]], [[MUL193]]
-// CHECK1-NEXT:    [[SUB195:%.*]] = sub nsw i64 [[TMP67]], [[MUL194]]
-// CHECK1-NEXT:    [[TMP73:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP74:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[TMP75:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB196:%.*]] = sub nsw i64 [[TMP75]], 0
-// CHECK1-NEXT:    [[DIV197:%.*]] = sdiv i64 [[SUB196]], 1
-// CHECK1-NEXT:    [[MUL198:%.*]] = mul nsw i64 1, [[DIV197]]
-// CHECK1-NEXT:    [[TMP76:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB199:%.*]] = sub nsw i64 [[TMP76]], 0
+// CHECK1-NEXT:    [[MUL194:%.*]] = mul nsw i64 [[DIV174]], [[MUL193]]
+// CHECK1-NEXT:    [[SUB195:%.*]] = sub nsw i64 [[TMP54]], [[MUL194]]
+// CHECK1-NEXT:    [[TMP64:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP65:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP66:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP196:%.*]] = icmp eq i64 [[TMP66]], 0
+// CHECK1-NEXT:    br i1 [[CMP196]], label [[COND_TRUE197:%.*]], label [[COND_FALSE198:%.*]]
+// CHECK1:       cond.true197:
+// CHECK1-NEXT:    br label [[COND_END202:%.*]]
+// CHECK1:       cond.false198:
+// CHECK1-NEXT:    [[TMP67:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB199:%.*]] = sub nsw i64 [[TMP67]], 1
 // CHECK1-NEXT:    [[DIV200:%.*]] = sdiv i64 [[SUB199]], 1
-// CHECK1-NEXT:    [[MUL201:%.*]] = mul nsw i64 [[MUL198]], [[DIV200]]
-// CHECK1-NEXT:    [[MUL202:%.*]] = mul nsw i64 [[MUL201]], 128
-// CHECK1-NEXT:    [[DIV203:%.*]] = sdiv i64 [[TMP74]], [[MUL202]]
-// CHECK1-NEXT:    [[TMP77:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK1-NEXT:    [[SUB204:%.*]] = sub nsw i64 [[TMP77]], 0
-// CHECK1-NEXT:    [[DIV205:%.*]] = sdiv i64 [[SUB204]], 1
-// CHECK1-NEXT:    [[MUL206:%.*]] = mul nsw i64 1, [[DIV205]]
-// CHECK1-NEXT:    [[TMP78:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB207:%.*]] = sub nsw i64 [[TMP78]], 0
-// CHECK1-NEXT:    [[DIV208:%.*]] = sdiv i64 [[SUB207]], 1
-// CHECK1-NEXT:    [[MUL209:%.*]] = mul nsw i64 [[MUL206]], [[DIV208]]
-// CHECK1-NEXT:    [[MUL210:%.*]] = mul nsw i64 [[MUL209]], 128
-// CHECK1-NEXT:    [[MUL211:%.*]] = mul nsw i64 [[DIV203]], [[MUL210]]
-// CHECK1-NEXT:    [[SUB212:%.*]] = sub nsw i64 [[TMP73]], [[MUL211]]
-// CHECK1-NEXT:    [[TMP79:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB213:%.*]] = sub nsw i64 [[TMP79]], 0
-// CHECK1-NEXT:    [[DIV214:%.*]] = sdiv i64 [[SUB213]], 1
-// CHECK1-NEXT:    [[MUL215:%.*]] = mul nsw i64 1, [[DIV214]]
-// CHECK1-NEXT:    [[MUL216:%.*]] = mul nsw i64 [[MUL215]], 128
-// CHECK1-NEXT:    [[DIV217:%.*]] = sdiv i64 [[SUB212]], [[MUL216]]
-// CHECK1-NEXT:    [[TMP80:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK1-NEXT:    [[SUB218:%.*]] = sub nsw i64 [[TMP80]], 0
-// CHECK1-NEXT:    [[DIV219:%.*]] = sdiv i64 [[SUB218]], 1
-// CHECK1-NEXT:    [[MUL220:%.*]] = mul nsw i64 1, [[DIV219]]
-// CHECK1-NEXT:    [[MUL221:%.*]] = mul nsw i64 [[MUL220]], 128
-// CHECK1-NEXT:    [[MUL222:%.*]] = mul nsw i64 [[DIV217]], [[MUL221]]
-// CHECK1-NEXT:    [[SUB223:%.*]] = sub nsw i64 [[SUB195]], [[MUL222]]
-// CHECK1-NEXT:    [[DIV224:%.*]] = sdiv i64 [[SUB223]], 128
-// CHECK1-NEXT:    [[MUL225:%.*]] = mul nsw i64 [[DIV224]], 128
-// CHECK1-NEXT:    [[SUB226:%.*]] = sub nsw i64 [[SUB178]], [[MUL225]]
-// CHECK1-NEXT:    [[MUL227:%.*]] = mul nsw i64 [[SUB226]], 1
-// CHECK1-NEXT:    [[ADD228:%.*]] = add nsw i64 0, [[MUL227]]
-// CHECK1-NEXT:    [[CONV229:%.*]] = trunc i64 [[ADD228]] to i32
-// CHECK1-NEXT:    store i32 [[CONV229]], ptr [[J45]], align 4
-// CHECK1-NEXT:    [[TMP81:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_12]], align 8
-// CHECK1-NEXT:    [[TMP82:%.*]] = load i64, ptr [[DOTPERMUTED_0_IV___BEGIN443]], align 8
-// CHECK1-NEXT:    [[MUL230:%.*]] = mul nsw i64 [[TMP82]], 1
-// CHECK1-NEXT:    [[ADD_PTR231:%.*]] = getelementptr inbounds double, ptr [[TMP81]], i64 [[MUL230]]
-// CHECK1-NEXT:    store ptr [[ADD_PTR231]], ptr [[__BEGIN4]], align 8
-// CHECK1-NEXT:    [[TMP83:%.*]] = load ptr, ptr [[__BEGIN4]], align 8
-// CHECK1-NEXT:    store ptr [[TMP83]], ptr [[BB]], align 8
-// CHECK1-NEXT:    [[TMP84:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
-// CHECK1-NEXT:    [[TMP85:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN344]], align 8
-// CHECK1-NEXT:    [[MUL232:%.*]] = mul nsw i64 [[TMP85]], 1
-// CHECK1-NEXT:    [[ADD_PTR233:%.*]] = getelementptr inbounds double, ptr [[TMP84]], i64 [[MUL232]]
-// CHECK1-NEXT:    store ptr [[ADD_PTR233]], ptr [[__BEGIN3]], align 8
-// CHECK1-NEXT:    [[TMP86:%.*]] = load ptr, ptr [[__BEGIN3]], align 8
-// CHECK1-NEXT:    [[TMP87:%.*]] = load double, ptr [[TMP86]], align 8
-// CHECK1-NEXT:    store double [[TMP87]], ptr [[AA]], align 8
-// CHECK1-NEXT:    [[TMP88:%.*]] = load i32, ptr [[I42]], align 4
-// CHECK1-NEXT:    [[TMP89:%.*]] = load double, ptr [[C]], align 8
-// CHECK1-NEXT:    [[TMP90:%.*]] = load double, ptr [[AA]], align 8
-// CHECK1-NEXT:    [[TMP91:%.*]] = load double, ptr [[D]], align 8
-// CHECK1-NEXT:    [[TMP92:%.*]] = load ptr, ptr [[BB]], align 8, !nonnull [[META12]], !align [[META13]]
-// CHECK1-NEXT:    [[TMP93:%.*]] = load double, ptr [[TMP92]], align 8
-// CHECK1-NEXT:    [[TMP94:%.*]] = load i32, ptr [[J45]], align 4
-// CHECK1-NEXT:    call void (...) @body(i32 noundef [[TMP88]], double noundef [[TMP89]], double noundef [[TMP90]], double noundef [[TMP91]], double noundef [[TMP93]], i32 noundef [[TMP94]])
+// CHECK1-NEXT:    [[ADD201:%.*]] = add nsw i64 [[DIV200]], 1
+// CHECK1-NEXT:    br label [[COND_END202]]
+// CHECK1:       cond.end202:
+// CHECK1-NEXT:    [[COND203:%.*]] = phi i64 [ 0, [[COND_TRUE197]] ], [ [[ADD201]], [[COND_FALSE198]] ]
+// CHECK1-NEXT:    [[MUL204:%.*]] = mul nsw i64 1, [[COND203]]
+// CHECK1-NEXT:    [[TMP68:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP205:%.*]] = icmp eq i64 [[TMP68]], 0
+// CHECK1-NEXT:    br i1 [[CMP205]], label [[COND_TRUE206:%.*]], label [[COND_FALSE207:%.*]]
+// CHECK1:       cond.true206:
+// CHECK1-NEXT:    br label [[COND_END211:%.*]]
+// CHECK1:       cond.false207:
+// CHECK1-NEXT:    [[TMP69:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB208:%.*]] = sub nsw i64 [[TMP69]], 1
+// CHECK1-NEXT:    [[DIV209:%.*]] = sdiv i64 [[SUB208]], 1
+// CHECK1-NEXT:    [[ADD210:%.*]] = add nsw i64 [[DIV209]], 1
+// CHECK1-NEXT:    br label [[COND_END211]]
+// CHECK1:       cond.end211:
+// CHECK1-NEXT:    [[COND212:%.*]] = phi i64 [ 0, [[COND_TRUE206]] ], [ [[ADD210]], [[COND_FALSE207]] ]
+// CHECK1-NEXT:    [[MUL213:%.*]] = mul nsw i64 [[MUL204]], [[COND212]]
+// CHECK1-NEXT:    [[MUL214:%.*]] = mul nsw i64 [[MUL213]], 128
+// CHECK1-NEXT:    [[DIV215:%.*]] = sdiv i64 [[TMP65]], [[MUL214]]
+// CHECK1-NEXT:    [[TMP70:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP216:%.*]] = icmp eq i64 [[TMP70]], 0
+// CHECK1-NEXT:    br i1 [[CMP216]], label [[COND_TRUE217:%.*]], label [[COND_FALSE218:%.*]]
+// CHECK1:       cond.true217:
+// CHECK1-NEXT:    br label [[COND_END222:%.*]]
+// CHECK1:       cond.false218:
+// CHECK1-NEXT:    [[TMP71:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB219:%.*]] = sub nsw i64 [[TMP71]], 1
+// CHECK1-NEXT:    [[DIV220:%.*]] = sdiv i64 [[SUB219]], 1
+// CHECK1-NEXT:    [[ADD221:%.*]] = add nsw i64 [[DIV220]], 1
+// CHECK1-NEXT:    br label [[COND_END222]]
+// CHECK1:       cond.end222:
+// CHECK1-NEXT:    [[COND223:%.*]] = phi i64 [ 0, [[COND_TRUE217]] ], [ [[ADD221]], [[COND_FALSE218]] ]
+// CHECK1-NEXT:    [[MUL224:%.*]] = mul nsw i64 1, [[COND223]]
+// CHECK1-NEXT:    [[TMP72:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP225:%.*]] = icmp eq i64 [[TMP72]], 0
+// CHECK1-NEXT:    br i1 [[CMP225]], label [[COND_TRUE226:%.*]], label [[COND_FALSE227:%.*]]
+// CHECK1:       cond.true226:
+// CHECK1-NEXT:    br label [[COND_END231:%.*]]
+// CHECK1:       cond.false227:
+// CHECK1-NEXT:    [[TMP73:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB228:%.*]] = sub nsw i64 [[TMP73]], 1
+// CHECK1-NEXT:    [[DIV229:%.*]] = sdiv i64 [[SUB228]], 1
+// CHECK1-NEXT:    [[ADD230:%.*]] = add nsw i64 [[DIV229]], 1
+// CHECK1-NEXT:    br label [[COND_END231]]
+// CHECK1:       cond.end231:
+// CHECK1-NEXT:    [[COND232:%.*]] = phi i64 [ 0, [[COND_TRUE226]] ], [ [[ADD230]], [[COND_FALSE227]] ]
+// CHECK1-NEXT:    [[MUL233:%.*]] = mul nsw i64 [[MUL224]], [[COND232]]
+// CHECK1-NEXT:    [[MUL234:%.*]] = mul nsw i64 [[MUL233]], 128
+// CHECK1-NEXT:    [[MUL235:%.*]] = mul nsw i64 [[DIV215]], [[MUL234]]
+// CHECK1-NEXT:    [[SUB236:%.*]] = sub nsw i64 [[TMP64]], [[MUL235]]
+// CHECK1-NEXT:    [[TMP74:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP237:%.*]] = icmp eq i64 [[TMP74]], 0
+// CHECK1-NEXT:    br i1 [[CMP237]], label [[COND_TRUE238:%.*]], label [[COND_FALSE239:%.*]]
+// CHECK1:       cond.true238:
+// CHECK1-NEXT:    br label [[COND_END243:%.*]]
+// CHECK1:       cond.false239:
+// CHECK1-NEXT:    [[TMP75:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB240:%.*]] = sub nsw i64 [[TMP75]], 1
+// CHECK1-NEXT:    [[DIV241:%.*]] = sdiv i64 [[SUB240]], 1
+// CHECK1-NEXT:    [[ADD242:%.*]] = add nsw i64 [[DIV241]], 1
+// CHECK1-NEXT:    br label [[COND_END243]]
+// CHECK1:       cond.end243:
+// CHECK1-NEXT:    [[COND244:%.*]] = phi i64 [ 0, [[COND_TRUE238]] ], [ [[ADD242]], [[COND_FALSE239]] ]
+// CHECK1-NEXT:    [[MUL245:%.*]] = mul nsw i64 1, [[COND244]]
+// CHECK1-NEXT:    [[MUL246:%.*]] = mul nsw i64 [[MUL245]], 128
+// CHECK1-NEXT:    [[DIV247:%.*]] = sdiv i64 [[SUB236]], [[MUL246]]
+// CHECK1-NEXT:    [[TMP76:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP248:%.*]] = icmp eq i64 [[TMP76]], 0
+// CHECK1-NEXT:    br i1 [[CMP248]], label [[COND_TRUE249:%.*]], label [[COND_FALSE250:%.*]]
+// CHECK1:       cond.true249:
+// CHECK1-NEXT:    br label [[COND_END254:%.*]]
+// CHECK1:       cond.false250:
+// CHECK1-NEXT:    [[TMP77:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB251:%.*]] = sub nsw i64 [[TMP77]], 1
+// CHECK1-NEXT:    [[DIV252:%.*]] = sdiv i64 [[SUB251]], 1
+// CHECK1-NEXT:    [[ADD253:%.*]] = add nsw i64 [[DIV252]], 1
+// CHECK1-NEXT:    br label [[COND_END254]]
+// CHECK1:       cond.end254:
+// CHECK1-NEXT:    [[COND255:%.*]] = phi i64 [ 0, [[COND_TRUE249]] ], [ [[ADD253]], [[COND_FALSE250]] ]
+// CHECK1-NEXT:    [[MUL256:%.*]] = mul nsw i64 1, [[COND255]]
+// CHECK1-NEXT:    [[MUL257:%.*]] = mul nsw i64 [[MUL256]], 128
+// CHECK1-NEXT:    [[MUL258:%.*]] = mul nsw i64 [[DIV247]], [[MUL257]]
+// CHECK1-NEXT:    [[SUB259:%.*]] = sub nsw i64 [[SUB195]], [[MUL258]]
+// CHECK1-NEXT:    [[DIV260:%.*]] = sdiv i64 [[SUB259]], 128
+// CHECK1-NEXT:    [[MUL261:%.*]] = mul nsw i64 [[DIV260]], 1
+// CHECK1-NEXT:    [[ADD262:%.*]] = add nsw i64 0, [[MUL261]]
+// CHECK1-NEXT:    store i64 [[ADD262]], ptr [[DOTPERMUTED_1_IV___BEGIN371]], align 8
+// CHECK1-NEXT:    [[TMP78:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP79:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP80:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP263:%.*]] = icmp eq i64 [[TMP80]], 0
+// CHECK1-NEXT:    br i1 [[CMP263]], label [[COND_TRUE264:%.*]], label [[COND_FALSE265:%.*]]
+// CHECK1:       cond.true264:
+// CHECK1-NEXT:    br label [[COND_END269:%.*]]
+// CHECK1:       cond.false265:
+// CHECK1-NEXT:    [[TMP81:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB266:%.*]] = sub nsw i64 [[TMP81]], 1
+// CHECK1-NEXT:    [[DIV267:%.*]] = sdiv i64 [[SUB266]], 1
+// CHECK1-NEXT:    [[ADD268:%.*]] = add nsw i64 [[DIV267]], 1
+// CHECK1-NEXT:    br label [[COND_END269]]
+// CHECK1:       cond.end269:
+// CHECK1-NEXT:    [[COND270:%.*]] = phi i64 [ 0, [[COND_TRUE264]] ], [ [[ADD268]], [[COND_FALSE265]] ]
+// CHECK1-NEXT:    [[MUL271:%.*]] = mul nsw i64 1, [[COND270]]
+// CHECK1-NEXT:    [[TMP82:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP272:%.*]] = icmp eq i64 [[TMP82]], 0
+// CHECK1-NEXT:    br i1 [[CMP272]], label [[COND_TRUE273:%.*]], label [[COND_FALSE274:%.*]]
+// CHECK1:       cond.true273:
+// CHECK1-NEXT:    br label [[COND_END278:%.*]]
+// CHECK1:       cond.false274:
+// CHECK1-NEXT:    [[TMP83:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB275:%.*]] = sub nsw i64 [[TMP83]], 1
+// CHECK1-NEXT:    [[DIV276:%.*]] = sdiv i64 [[SUB275]], 1
+// CHECK1-NEXT:    [[ADD277:%.*]] = add nsw i64 [[DIV276]], 1
+// CHECK1-NEXT:    br label [[COND_END278]]
+// CHECK1:       cond.end278:
+// CHECK1-NEXT:    [[COND279:%.*]] = phi i64 [ 0, [[COND_TRUE273]] ], [ [[ADD277]], [[COND_FALSE274]] ]
+// CHECK1-NEXT:    [[MUL280:%.*]] = mul nsw i64 [[MUL271]], [[COND279]]
+// CHECK1-NEXT:    [[MUL281:%.*]] = mul nsw i64 [[MUL280]], 128
+// CHECK1-NEXT:    [[DIV282:%.*]] = sdiv i64 [[TMP79]], [[MUL281]]
+// CHECK1-NEXT:    [[TMP84:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP283:%.*]] = icmp eq i64 [[TMP84]], 0
+// CHECK1-NEXT:    br i1 [[CMP283]], label [[COND_TRUE284:%.*]], label [[COND_FALSE285:%.*]]
+// CHECK1:       cond.true284:
+// CHECK1-NEXT:    br label [[COND_END289:%.*]]
+// CHECK1:       cond.false285:
+// CHECK1-NEXT:    [[TMP85:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB286:%.*]] = sub nsw i64 [[TMP85]], 1
+// CHECK1-NEXT:    [[DIV287:%.*]] = sdiv i64 [[SUB286]], 1
+// CHECK1-NEXT:    [[ADD288:%.*]] = add nsw i64 [[DIV287]], 1
+// CHECK1-NEXT:    br label [[COND_END289]]
+// CHECK1:       cond.end289:
+// CHECK1-NEXT:    [[COND290:%.*]] = phi i64 [ 0, [[COND_TRUE284]] ], [ [[ADD288]], [[COND_FALSE285]] ]
+// CHECK1-NEXT:    [[MUL291:%.*]] = mul nsw i64 1, [[COND290]]
+// CHECK1-NEXT:    [[TMP86:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP292:%.*]] = icmp eq i64 [[TMP86]], 0
+// CHECK1-NEXT:    br i1 [[CMP292]], label [[COND_TRUE293:%.*]], label [[COND_FALSE294:%.*]]
+// CHECK1:       cond.true293:
+// CHECK1-NEXT:    br label [[COND_END298:%.*]]
+// CHECK1:       cond.false294:
+// CHECK1-NEXT:    [[TMP87:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB295:%.*]] = sub nsw i64 [[TMP87]], 1
+// CHECK1-NEXT:    [[DIV296:%.*]] = sdiv i64 [[SUB295]], 1
+// CHECK1-NEXT:    [[ADD297:%.*]] = add nsw i64 [[DIV296]], 1
+// CHECK1-NEXT:    br label [[COND_END298]]
+// CHECK1:       cond.end298:
+// CHECK1-NEXT:    [[COND299:%.*]] = phi i64 [ 0, [[COND_TRUE293]] ], [ [[ADD297]], [[COND_FALSE294]] ]
+// CHECK1-NEXT:    [[MUL300:%.*]] = mul nsw i64 [[MUL291]], [[COND299]]
+// CHECK1-NEXT:    [[MUL301:%.*]] = mul nsw i64 [[MUL300]], 128
+// CHECK1-NEXT:    [[MUL302:%.*]] = mul nsw i64 [[DIV282]], [[MUL301]]
+// CHECK1-NEXT:    [[SUB303:%.*]] = sub nsw i64 [[TMP78]], [[MUL302]]
+// CHECK1-NEXT:    [[TMP88:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP89:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP90:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP304:%.*]] = icmp eq i64 [[TMP90]], 0
+// CHECK1-NEXT:    br i1 [[CMP304]], label [[COND_TRUE305:%.*]], label [[COND_FALSE306:%.*]]
+// CHECK1:       cond.true305:
+// CHECK1-NEXT:    br label [[COND_END310:%.*]]
+// CHECK1:       cond.false306:
+// CHECK1-NEXT:    [[TMP91:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB307:%.*]] = sub nsw i64 [[TMP91]], 1
+// CHECK1-NEXT:    [[DIV308:%.*]] = sdiv i64 [[SUB307]], 1
+// CHECK1-NEXT:    [[ADD309:%.*]] = add nsw i64 [[DIV308]], 1
+// CHECK1-NEXT:    br label [[COND_END310]]
+// CHECK1:       cond.end310:
+// CHECK1-NEXT:    [[COND311:%.*]] = phi i64 [ 0, [[COND_TRUE305]] ], [ [[ADD309]], [[COND_FALSE306]] ]
+// CHECK1-NEXT:    [[MUL312:%.*]] = mul nsw i64 1, [[COND311]]
+// CHECK1-NEXT:    [[TMP92:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP313:%.*]] = icmp eq i64 [[TMP92]], 0
+// CHECK1-NEXT:    br i1 [[CMP313]], label [[COND_TRUE314:%.*]], label [[COND_FALSE315:%.*]]
+// CHECK1:       cond.true314:
+// CHECK1-NEXT:    br label [[COND_END319:%.*]]
+// CHECK1:       cond.false315:
+// CHECK1-NEXT:    [[TMP93:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB316:%.*]] = sub nsw i64 [[TMP93]], 1
+// CHECK1-NEXT:    [[DIV317:%.*]] = sdiv i64 [[SUB316]], 1
+// CHECK1-NEXT:    [[ADD318:%.*]] = add nsw i64 [[DIV317]], 1
+// CHECK1-NEXT:    br label [[COND_END319]]
+// CHECK1:       cond.end319:
+// CHECK1-NEXT:    [[COND320:%.*]] = phi i64 [ 0, [[COND_TRUE314]] ], [ [[ADD318]], [[COND_FALSE315]] ]
+// CHECK1-NEXT:    [[MUL321:%.*]] = mul nsw i64 [[MUL312]], [[COND320]]
+// CHECK1-NEXT:    [[MUL322:%.*]] = mul nsw i64 [[MUL321]], 128
+// CHECK1-NEXT:    [[DIV323:%.*]] = sdiv i64 [[TMP89]], [[MUL322]]
+// CHECK1-NEXT:    [[TMP94:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP324:%.*]] = icmp eq i64 [[TMP94]], 0
+// CHECK1-NEXT:    br i1 [[CMP324]], label [[COND_TRUE325:%.*]], label [[COND_FALSE326:%.*]]
+// CHECK1:       cond.true325:
+// CHECK1-NEXT:    br label [[COND_END330:%.*]]
+// CHECK1:       cond.false326:
+// CHECK1-NEXT:    [[TMP95:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB327:%.*]] = sub nsw i64 [[TMP95]], 1
+// CHECK1-NEXT:    [[DIV328:%.*]] = sdiv i64 [[SUB327]], 1
+// CHECK1-NEXT:    [[ADD329:%.*]] = add nsw i64 [[DIV328]], 1
+// CHECK1-NEXT:    br label [[COND_END330]]
+// CHECK1:       cond.end330:
+// CHECK1-NEXT:    [[COND331:%.*]] = phi i64 [ 0, [[COND_TRUE325]] ], [ [[ADD329]], [[COND_FALSE326]] ]
+// CHECK1-NEXT:    [[MUL332:%.*]] = mul nsw i64 1, [[COND331]]
+// CHECK1-NEXT:    [[TMP96:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP333:%.*]] = icmp eq i64 [[TMP96]], 0
+// CHECK1-NEXT:    br i1 [[CMP333]], label [[COND_TRUE334:%.*]], label [[COND_FALSE335:%.*]]
+// CHECK1:       cond.true334:
+// CHECK1-NEXT:    br label [[COND_END339:%.*]]
+// CHECK1:       cond.false335:
+// CHECK1-NEXT:    [[TMP97:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB336:%.*]] = sub nsw i64 [[TMP97]], 1
+// CHECK1-NEXT:    [[DIV337:%.*]] = sdiv i64 [[SUB336]], 1
+// CHECK1-NEXT:    [[ADD338:%.*]] = add nsw i64 [[DIV337]], 1
+// CHECK1-NEXT:    br label [[COND_END339]]
+// CHECK1:       cond.end339:
+// CHECK1-NEXT:    [[COND340:%.*]] = phi i64 [ 0, [[COND_TRUE334]] ], [ [[ADD338]], [[COND_FALSE335]] ]
+// CHECK1-NEXT:    [[MUL341:%.*]] = mul nsw i64 [[MUL332]], [[COND340]]
+// CHECK1-NEXT:    [[MUL342:%.*]] = mul nsw i64 [[MUL341]], 128
+// CHECK1-NEXT:    [[MUL343:%.*]] = mul nsw i64 [[DIV323]], [[MUL342]]
+// CHECK1-NEXT:    [[SUB344:%.*]] = sub nsw i64 [[TMP88]], [[MUL343]]
+// CHECK1-NEXT:    [[TMP98:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP345:%.*]] = icmp eq i64 [[TMP98]], 0
+// CHECK1-NEXT:    br i1 [[CMP345]], label [[COND_TRUE346:%.*]], label [[COND_FALSE347:%.*]]
+// CHECK1:       cond.true346:
+// CHECK1-NEXT:    br label [[COND_END351:%.*]]
+// CHECK1:       cond.false347:
+// CHECK1-NEXT:    [[TMP99:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB348:%.*]] = sub nsw i64 [[TMP99]], 1
+// CHECK1-NEXT:    [[DIV349:%.*]] = sdiv i64 [[SUB348]], 1
+// CHECK1-NEXT:    [[ADD350:%.*]] = add nsw i64 [[DIV349]], 1
+// CHECK1-NEXT:    br label [[COND_END351]]
+// CHECK1:       cond.end351:
+// CHECK1-NEXT:    [[COND352:%.*]] = phi i64 [ 0, [[COND_TRUE346]] ], [ [[ADD350]], [[COND_FALSE347]] ]
+// CHECK1-NEXT:    [[MUL353:%.*]] = mul nsw i64 1, [[COND352]]
+// CHECK1-NEXT:    [[MUL354:%.*]] = mul nsw i64 [[MUL353]], 128
+// CHECK1-NEXT:    [[DIV355:%.*]] = sdiv i64 [[SUB344]], [[MUL354]]
+// CHECK1-NEXT:    [[TMP100:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP356:%.*]] = icmp eq i64 [[TMP100]], 0
+// CHECK1-NEXT:    br i1 [[CMP356]], label [[COND_TRUE357:%.*]], label [[COND_FALSE358:%.*]]
+// CHECK1:       cond.true357:
+// CHECK1-NEXT:    br label [[COND_END362:%.*]]
+// CHECK1:       cond.false358:
+// CHECK1-NEXT:    [[TMP101:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB359:%.*]] = sub nsw i64 [[TMP101]], 1
+// CHECK1-NEXT:    [[DIV360:%.*]] = sdiv i64 [[SUB359]], 1
+// CHECK1-NEXT:    [[ADD361:%.*]] = add nsw i64 [[DIV360]], 1
+// CHECK1-NEXT:    br label [[COND_END362]]
+// CHECK1:       cond.end362:
+// CHECK1-NEXT:    [[COND363:%.*]] = phi i64 [ 0, [[COND_TRUE357]] ], [ [[ADD361]], [[COND_FALSE358]] ]
+// CHECK1-NEXT:    [[MUL364:%.*]] = mul nsw i64 1, [[COND363]]
+// CHECK1-NEXT:    [[MUL365:%.*]] = mul nsw i64 [[MUL364]], 128
+// CHECK1-NEXT:    [[MUL366:%.*]] = mul nsw i64 [[DIV355]], [[MUL365]]
+// CHECK1-NEXT:    [[SUB367:%.*]] = sub nsw i64 [[SUB303]], [[MUL366]]
+// CHECK1-NEXT:    [[TMP102:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP103:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP104:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP368:%.*]] = icmp eq i64 [[TMP104]], 0
+// CHECK1-NEXT:    br i1 [[CMP368]], label [[COND_TRUE369:%.*]], label [[COND_FALSE370:%.*]]
+// CHECK1:       cond.true369:
+// CHECK1-NEXT:    br label [[COND_END374:%.*]]
+// CHECK1:       cond.false370:
+// CHECK1-NEXT:    [[TMP105:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB371:%.*]] = sub nsw i64 [[TMP105]], 1
+// CHECK1-NEXT:    [[DIV372:%.*]] = sdiv i64 [[SUB371]], 1
+// CHECK1-NEXT:    [[ADD373:%.*]] = add nsw i64 [[DIV372]], 1
+// CHECK1-NEXT:    br label [[COND_END374]]
+// CHECK1:       cond.end374:
+// CHECK1-NEXT:    [[COND375:%.*]] = phi i64 [ 0, [[COND_TRUE369]] ], [ [[ADD373]], [[COND_FALSE370]] ]
+// CHECK1-NEXT:    [[MUL376:%.*]] = mul nsw i64 1, [[COND375]]
+// CHECK1-NEXT:    [[TMP106:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP377:%.*]] = icmp eq i64 [[TMP106]], 0
+// CHECK1-NEXT:    br i1 [[CMP377]], label [[COND_TRUE378:%.*]], label [[COND_FALSE379:%.*]]
+// CHECK1:       cond.true378:
+// CHECK1-NEXT:    br label [[COND_END383:%.*]]
+// CHECK1:       cond.false379:
+// CHECK1-NEXT:    [[TMP107:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB380:%.*]] = sub nsw i64 [[TMP107]], 1
+// CHECK1-NEXT:    [[DIV381:%.*]] = sdiv i64 [[SUB380]], 1
+// CHECK1-NEXT:    [[ADD382:%.*]] = add nsw i64 [[DIV381]], 1
+// CHECK1-NEXT:    br label [[COND_END383]]
+// CHECK1:       cond.end383:
+// CHECK1-NEXT:    [[COND384:%.*]] = phi i64 [ 0, [[COND_TRUE378]] ], [ [[ADD382]], [[COND_FALSE379]] ]
+// CHECK1-NEXT:    [[MUL385:%.*]] = mul nsw i64 [[MUL376]], [[COND384]]
+// CHECK1-NEXT:    [[MUL386:%.*]] = mul nsw i64 [[MUL385]], 128
+// CHECK1-NEXT:    [[DIV387:%.*]] = sdiv i64 [[TMP103]], [[MUL386]]
+// CHECK1-NEXT:    [[TMP108:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP388:%.*]] = icmp eq i64 [[TMP108]], 0
+// CHECK1-NEXT:    br i1 [[CMP388]], label [[COND_TRUE389:%.*]], label [[COND_FALSE390:%.*]]
+// CHECK1:       cond.true389:
+// CHECK1-NEXT:    br label [[COND_END394:%.*]]
+// CHECK1:       cond.false390:
+// CHECK1-NEXT:    [[TMP109:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB391:%.*]] = sub nsw i64 [[TMP109]], 1
+// CHECK1-NEXT:    [[DIV392:%.*]] = sdiv i64 [[SUB391]], 1
+// CHECK1-NEXT:    [[ADD393:%.*]] = add nsw i64 [[DIV392]], 1
+// CHECK1-NEXT:    br label [[COND_END394]]
+// CHECK1:       cond.end394:
+// CHECK1-NEXT:    [[COND395:%.*]] = phi i64 [ 0, [[COND_TRUE389]] ], [ [[ADD393]], [[COND_FALSE390]] ]
+// CHECK1-NEXT:    [[MUL396:%.*]] = mul nsw i64 1, [[COND395]]
+// CHECK1-NEXT:    [[TMP110:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP397:%.*]] = icmp eq i64 [[TMP110]], 0
+// CHECK1-NEXT:    br i1 [[CMP397]], label [[COND_TRUE398:%.*]], label [[COND_FALSE399:%.*]]
+// CHECK1:       cond.true398:
+// CHECK1-NEXT:    br label [[COND_END403:%.*]]
+// CHECK1:       cond.false399:
+// CHECK1-NEXT:    [[TMP111:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB400:%.*]] = sub nsw i64 [[TMP111]], 1
+// CHECK1-NEXT:    [[DIV401:%.*]] = sdiv i64 [[SUB400]], 1
+// CHECK1-NEXT:    [[ADD402:%.*]] = add nsw i64 [[DIV401]], 1
+// CHECK1-NEXT:    br label [[COND_END403]]
+// CHECK1:       cond.end403:
+// CHECK1-NEXT:    [[COND404:%.*]] = phi i64 [ 0, [[COND_TRUE398]] ], [ [[ADD402]], [[COND_FALSE399]] ]
+// CHECK1-NEXT:    [[MUL405:%.*]] = mul nsw i64 [[MUL396]], [[COND404]]
+// CHECK1-NEXT:    [[MUL406:%.*]] = mul nsw i64 [[MUL405]], 128
+// CHECK1-NEXT:    [[MUL407:%.*]] = mul nsw i64 [[DIV387]], [[MUL406]]
+// CHECK1-NEXT:    [[SUB408:%.*]] = sub nsw i64 [[TMP102]], [[MUL407]]
+// CHECK1-NEXT:    [[TMP112:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP113:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP114:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP409:%.*]] = icmp eq i64 [[TMP114]], 0
+// CHECK1-NEXT:    br i1 [[CMP409]], label [[COND_TRUE410:%.*]], label [[COND_FALSE411:%.*]]
+// CHECK1:       cond.true410:
+// CHECK1-NEXT:    br label [[COND_END415:%.*]]
+// CHECK1:       cond.false411:
+// CHECK1-NEXT:    [[TMP115:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB412:%.*]] = sub nsw i64 [[TMP115]], 1
+// CHECK1-NEXT:    [[DIV413:%.*]] = sdiv i64 [[SUB412]], 1
+// CHECK1-NEXT:    [[ADD414:%.*]] = add nsw i64 [[DIV413]], 1
+// CHECK1-NEXT:    br label [[COND_END415]]
+// CHECK1:       cond.end415:
+// CHECK1-NEXT:    [[COND416:%.*]] = phi i64 [ 0, [[COND_TRUE410]] ], [ [[ADD414]], [[COND_FALSE411]] ]
+// CHECK1-NEXT:    [[MUL417:%.*]] = mul nsw i64 1, [[COND416]]
+// CHECK1-NEXT:    [[TMP116:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP418:%.*]] = icmp eq i64 [[TMP116]], 0
+// CHECK1-NEXT:    br i1 [[CMP418]], label [[COND_TRUE419:%.*]], label [[COND_FALSE420:%.*]]
+// CHECK1:       cond.true419:
+// CHECK1-NEXT:    br label [[COND_END424:%.*]]
+// CHECK1:       cond.false420:
+// CHECK1-NEXT:    [[TMP117:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB421:%.*]] = sub nsw i64 [[TMP117]], 1
+// CHECK1-NEXT:    [[DIV422:%.*]] = sdiv i64 [[SUB421]], 1
+// CHECK1-NEXT:    [[ADD423:%.*]] = add nsw i64 [[DIV422]], 1
+// CHECK1-NEXT:    br label [[COND_END424]]
+// CHECK1:       cond.end424:
+// CHECK1-NEXT:    [[COND425:%.*]] = phi i64 [ 0, [[COND_TRUE419]] ], [ [[ADD423]], [[COND_FALSE420]] ]
+// CHECK1-NEXT:    [[MUL426:%.*]] = mul nsw i64 [[MUL417]], [[COND425]]
+// CHECK1-NEXT:    [[MUL427:%.*]] = mul nsw i64 [[MUL426]], 128
+// CHECK1-NEXT:    [[DIV428:%.*]] = sdiv i64 [[TMP113]], [[MUL427]]
+// CHECK1-NEXT:    [[TMP118:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[CMP429:%.*]] = icmp eq i64 [[TMP118]], 0
+// CHECK1-NEXT:    br i1 [[CMP429]], label [[COND_TRUE430:%.*]], label [[COND_FALSE431:%.*]]
+// CHECK1:       cond.true430:
+// CHECK1-NEXT:    br label [[COND_END435:%.*]]
+// CHECK1:       cond.false431:
+// CHECK1-NEXT:    [[TMP119:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK1-NEXT:    [[SUB432:%.*]] = sub nsw i64 [[TMP119]], 1
+// CHECK1-NEXT:    [[DIV433:%.*]] = sdiv i64 [[SUB432]], 1
+// CHECK1-NEXT:    [[ADD434:%.*]] = add nsw i64 [[DIV433]], 1
+// CHECK1-NEXT:    br label [[COND_END435]]
+// CHECK1:       cond.end435:
+// CHECK1-NEXT:    [[COND436:%.*]] = phi i64 [ 0, [[COND_TRUE430]] ], [ [[ADD434]], [[COND_FALSE431]] ]
+// CHECK1-NEXT:    [[MUL437:%.*]] = mul nsw i64 1, [[COND436]]
+// CHECK1-NEXT:    [[TMP120:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP438:%.*]] = icmp eq i64 [[TMP120]], 0
+// CHECK1-NEXT:    br i1 [[CMP438]], label [[COND_TRUE439:%.*]], label [[COND_FALSE440:%.*]]
+// CHECK1:       cond.true439:
+// CHECK1-NEXT:    br label [[COND_END444:%.*]]
+// CHECK1:       cond.false440:
+// CHECK1-NEXT:    [[TMP121:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB441:%.*]] = sub nsw i64 [[TMP121]], 1
+// CHECK1-NEXT:    [[DIV442:%.*]] = sdiv i64 [[SUB441]], 1
+// CHECK1-NEXT:    [[ADD443:%.*]] = add nsw i64 [[DIV442]], 1
+// CHECK1-NEXT:    br label [[COND_END444]]
+// CHECK1:       cond.end444:
+// CHECK1-NEXT:    [[COND445:%.*]] = phi i64 [ 0, [[COND_TRUE439]] ], [ [[ADD443]], [[COND_FALSE440]] ]
+// CHECK1-NEXT:    [[MUL446:%.*]] = mul nsw i64 [[MUL437]], [[COND445]]
+// CHECK1-NEXT:    [[MUL447:%.*]] = mul nsw i64 [[MUL446]], 128
+// CHECK1-NEXT:    [[MUL448:%.*]] = mul nsw i64 [[DIV428]], [[MUL447]]
+// CHECK1-NEXT:    [[SUB449:%.*]] = sub nsw i64 [[TMP112]], [[MUL448]]
+// CHECK1-NEXT:    [[TMP122:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP450:%.*]] = icmp eq i64 [[TMP122]], 0
+// CHECK1-NEXT:    br i1 [[CMP450]], label [[COND_TRUE451:%.*]], label [[COND_FALSE452:%.*]]
+// CHECK1:       cond.true451:
+// CHECK1-NEXT:    br label [[COND_END456:%.*]]
+// CHECK1:       cond.false452:
+// CHECK1-NEXT:    [[TMP123:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB453:%.*]] = sub nsw i64 [[TMP123]], 1
+// CHECK1-NEXT:    [[DIV454:%.*]] = sdiv i64 [[SUB453]], 1
+// CHECK1-NEXT:    [[ADD455:%.*]] = add nsw i64 [[DIV454]], 1
+// CHECK1-NEXT:    br label [[COND_END456]]
+// CHECK1:       cond.end456:
+// CHECK1-NEXT:    [[COND457:%.*]] = phi i64 [ 0, [[COND_TRUE451]] ], [ [[ADD455]], [[COND_FALSE452]] ]
+// CHECK1-NEXT:    [[MUL458:%.*]] = mul nsw i64 1, [[COND457]]
+// CHECK1-NEXT:    [[MUL459:%.*]] = mul nsw i64 [[MUL458]], 128
+// CHECK1-NEXT:    [[DIV460:%.*]] = sdiv i64 [[SUB449]], [[MUL459]]
+// CHECK1-NEXT:    [[TMP124:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[CMP461:%.*]] = icmp eq i64 [[TMP124]], 0
+// CHECK1-NEXT:    br i1 [[CMP461]], label [[COND_TRUE462:%.*]], label [[COND_FALSE463:%.*]]
+// CHECK1:       cond.true462:
+// CHECK1-NEXT:    br label [[COND_END467:%.*]]
+// CHECK1:       cond.false463:
+// CHECK1-NEXT:    [[TMP125:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK1-NEXT:    [[SUB464:%.*]] = sub nsw i64 [[TMP125]], 1
+// CHECK1-NEXT:    [[DIV465:%.*]] = sdiv i64 [[SUB464]], 1
+// CHECK1-NEXT:    [[ADD466:%.*]] = add nsw i64 [[DIV465]], 1
+// CHECK1-NEXT:    br label [[COND_END467]]
+// CHECK1:       cond.end467:
+// CHECK1-NEXT:    [[COND468:%.*]] = phi i64 [ 0, [[COND_TRUE462]] ], [ [[ADD466]], [[COND_FALSE463]] ]
+// CHECK1-NEXT:    [[MUL469:%.*]] = mul nsw i64 1, [[COND468]]
+// CHECK1-NEXT:    [[MUL470:%.*]] = mul nsw i64 [[MUL469]], 128
+// CHECK1-NEXT:    [[MUL471:%.*]] = mul nsw i64 [[DIV460]], [[MUL470]]
+// CHECK1-NEXT:    [[SUB472:%.*]] = sub nsw i64 [[SUB408]], [[MUL471]]
+// CHECK1-NEXT:    [[DIV473:%.*]] = sdiv i64 [[SUB472]], 128
+// CHECK1-NEXT:    [[MUL474:%.*]] = mul nsw i64 [[DIV473]], 128
+// CHECK1-NEXT:    [[SUB475:%.*]] = sub nsw i64 [[SUB367]], [[MUL474]]
+// CHECK1-NEXT:    [[MUL476:%.*]] = mul nsw i64 [[SUB475]], 1
+// CHECK1-NEXT:    [[ADD477:%.*]] = add nsw i64 0, [[MUL476]]
+// CHECK1-NEXT:    [[CONV478:%.*]] = trunc i64 [[ADD477]] to i32
+// CHECK1-NEXT:    store i32 [[CONV478]], ptr [[J72]], align 4
+// CHECK1-NEXT:    [[TMP126:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_12]], align 8
+// CHECK1-NEXT:    [[TMP127:%.*]] = load i64, ptr [[DOTPERMUTED_0_IV___BEGIN470]], align 8
+// CHECK1-NEXT:    [[MUL479:%.*]] = mul nsw i64 [[TMP127]], 1
+// CHECK1-NEXT:    [[ADD_PTR480:%.*]] = getelementptr inbounds double, ptr [[TMP126]], i64 [[MUL479]]
+// CHECK1-NEXT:    store ptr [[ADD_PTR480]], ptr [[__BEGIN4]], align 8
+// CHECK1-NEXT:    [[TMP128:%.*]] = load ptr, ptr [[__BEGIN4]], align 8
+// CHECK1-NEXT:    store ptr [[TMP128]], ptr [[BB]], align 8
+// CHECK1-NEXT:    [[TMP129:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
+// CHECK1-NEXT:    [[TMP130:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN371]], align 8
+// CHECK1-NEXT:    [[MUL481:%.*]] = mul nsw i64 [[TMP130]], 1
+// CHECK1-NEXT:    [[ADD_PTR482:%.*]] = getelementptr inbounds double, ptr [[TMP129]], i64 [[MUL481]]
+// CHECK1-NEXT:    store ptr [[ADD_PTR482]], ptr [[__BEGIN3]], align 8
+// CHECK1-NEXT:    [[TMP131:%.*]] = load ptr, ptr [[__BEGIN3]], align 8
+// CHECK1-NEXT:    [[TMP132:%.*]] = load double, ptr [[TMP131]], align 8
+// CHECK1-NEXT:    store double [[TMP132]], ptr [[AA]], align 8
+// CHECK1-NEXT:    [[TMP133:%.*]] = load i32, ptr [[I69]], align 4
+// CHECK1-NEXT:    [[TMP134:%.*]] = load double, ptr [[C]], align 8
+// CHECK1-NEXT:    [[TMP135:%.*]] = load double, ptr [[AA]], align 8
+// CHECK1-NEXT:    [[TMP136:%.*]] = load double, ptr [[D]], align 8
+// CHECK1-NEXT:    [[TMP137:%.*]] = load ptr, ptr [[BB]], align 8, !nonnull [[META12]], !align [[META13]]
+// CHECK1-NEXT:    [[TMP138:%.*]] = load double, ptr [[TMP137]], align 8
+// CHECK1-NEXT:    [[TMP139:%.*]] = load i32, ptr [[J72]], align 4
+// CHECK1-NEXT:    call void (...) @body(i32 noundef [[TMP133]], double noundef [[TMP134]], double noundef [[TMP135]], double noundef [[TMP136]], double noundef [[TMP138]], i32 noundef [[TMP139]])
 // CHECK1-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // CHECK1:       omp.body.continue:
 // CHECK1-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // CHECK1:       omp.inner.for.inc:
-// CHECK1-NEXT:    [[TMP95:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK1-NEXT:    [[ADD234:%.*]] = add nsw i64 [[TMP95]], 1
-// CHECK1-NEXT:    store i64 [[ADD234]], ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[TMP140:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK1-NEXT:    [[ADD483:%.*]] = add nsw i64 [[TMP140]], 1
+// CHECK1-NEXT:    store i64 [[ADD483]], ptr [[DOTOMP_IV]], align 8
 // CHECK1-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // CHECK1:       omp.inner.for.end:
 // CHECK1-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
@@ -2524,6 +3640,7 @@ extern "C" void foo10() {
 // CHECK2-NEXT:    [[__BEGIN3:%.*]] = alloca ptr, align 8
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca ptr, align 8
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_6:%.*]] = alloca ptr, align 8
+// CHECK2-NEXT:    [[DOTDIFF:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_7:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[D:%.*]] = alloca double, align 8
 // CHECK2-NEXT:    [[__RANGE4:%.*]] = alloca ptr, align 8
@@ -2531,10 +3648,13 @@ extern "C" void foo10() {
 // CHECK2-NEXT:    [[__BEGIN4:%.*]] = alloca ptr, align 8
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_12:%.*]] = alloca ptr, align 8
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_14:%.*]] = alloca ptr, align 8
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_15:%.*]] = alloca i64, align 8
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_24:%.*]] = alloca i64, align 8
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_29:%.*]] = alloca i64, align 8
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_31:%.*]] = alloca i64, align 8
+// CHECK2-NEXT:    [[DOTDIFF15:%.*]] = alloca i64, align 8
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_20:%.*]] = alloca i64, align 8
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_30:%.*]] = alloca i64, align 8
+// CHECK2-NEXT:    [[DOTDIFF40:%.*]] = alloca i64, align 8
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_42:%.*]] = alloca i64, align 8
+// CHECK2-NEXT:    [[DOTDIFF44:%.*]] = alloca i64, align 8
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_46:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[I:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTPERMUTED_0_IV___BEGIN4:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[DOTPERMUTED_1_IV___BEGIN3:%.*]] = alloca i64, align 8
@@ -2543,10 +3663,10 @@ extern "C" void foo10() {
 // CHECK2-NEXT:    [[DOTOMP_UB:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[I42:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTPERMUTED_0_IV___BEGIN443:%.*]] = alloca i64, align 8
-// CHECK2-NEXT:    [[DOTPERMUTED_1_IV___BEGIN344:%.*]] = alloca i64, align 8
-// CHECK2-NEXT:    [[J45:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[I69:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTPERMUTED_0_IV___BEGIN470:%.*]] = alloca i64, align 8
+// CHECK2-NEXT:    [[DOTPERMUTED_1_IV___BEGIN371:%.*]] = alloca i64, align 8
+// CHECK2-NEXT:    [[J72:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[BB:%.*]] = alloca ptr, align 8
 // CHECK2-NEXT:    [[AA:%.*]] = alloca double, align 8
 // CHECK2-NEXT:    [[TMP0:%.*]] = call i32 @__kmpc_global_thread_num(ptr @[[GLOB2:[0-9]+]])
@@ -2570,373 +3690,791 @@ extern "C" void foo10() {
 // CHECK2-NEXT:    [[SUB_PTR_RHS_CAST:%.*]] = ptrtoaddr ptr [[TMP6]] to i64
 // CHECK2-NEXT:    [[SUB_PTR_SUB:%.*]] = sub i64 [[SUB_PTR_LHS_CAST]], [[SUB_PTR_RHS_CAST]]
 // CHECK2-NEXT:    [[SUB_PTR_DIV:%.*]] = sdiv exact i64 [[SUB_PTR_SUB]], 8
-// CHECK2-NEXT:    [[SUB:%.*]] = sub nsw i64 [[SUB_PTR_DIV]], 1
-// CHECK2-NEXT:    [[ADD:%.*]] = add nsw i64 [[SUB]], 1
-// CHECK2-NEXT:    [[DIV:%.*]] = sdiv i64 [[ADD]], 1
-// CHECK2-NEXT:    [[SUB8:%.*]] = sub nsw i64 [[DIV]], 1
+// CHECK2-NEXT:    store i64 [[SUB_PTR_DIV]], ptr [[DOTDIFF]], align 8
+// CHECK2-NEXT:    [[TMP7:%.*]] = load i64, ptr [[DOTDIFF]], align 8
+// CHECK2-NEXT:    [[CMP:%.*]] = icmp eq i64 [[TMP7]], 0
+// CHECK2-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK2:       cond.true:
+// CHECK2-NEXT:    br label [[COND_END:%.*]]
+// CHECK2:       cond.false:
+// CHECK2-NEXT:    [[TMP8:%.*]] = load i64, ptr [[DOTDIFF]], align 8
+// CHECK2-NEXT:    [[SUB:%.*]] = sub nsw i64 [[TMP8]], 1
+// CHECK2-NEXT:    [[DIV:%.*]] = sdiv i64 [[SUB]], 1
+// CHECK2-NEXT:    [[ADD:%.*]] = add nsw i64 [[DIV]], 1
+// CHECK2-NEXT:    br label [[COND_END]]
+// CHECK2:       cond.end:
+// CHECK2-NEXT:    [[COND:%.*]] = phi i64 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// CHECK2-NEXT:    [[SUB8:%.*]] = sub nsw i64 [[COND]], 1
 // CHECK2-NEXT:    store i64 [[SUB8]], ptr [[DOTCAPTURE_EXPR_7]], align 8
 // CHECK2-NEXT:    store double 4.200000e+01, ptr [[D]], align 8
 // CHECK2-NEXT:    store ptr [[B]], ptr [[__RANGE4]], align 8
-// CHECK2-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[__RANGE4]], align 8, !nonnull [[META4]], !align [[META5]]
-// CHECK2-NEXT:    [[ARRAYDECAY9:%.*]] = getelementptr inbounds [16 x double], ptr [[TMP7]], i64 0, i64 0
+// CHECK2-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[__RANGE4]], align 8, !nonnull [[META4]], !align [[META5]]
+// CHECK2-NEXT:    [[ARRAYDECAY9:%.*]] = getelementptr inbounds [16 x double], ptr [[TMP9]], i64 0, i64 0
 // CHECK2-NEXT:    [[ADD_PTR10:%.*]] = getelementptr inbounds double, ptr [[ARRAYDECAY9]], i64 16
 // CHECK2-NEXT:    store ptr [[ADD_PTR10]], ptr [[__END4]], align 8
-// CHECK2-NEXT:    [[TMP8:%.*]] = load ptr, ptr [[__RANGE4]], align 8, !nonnull [[META4]], !align [[META5]]
-// CHECK2-NEXT:    [[ARRAYDECAY11:%.*]] = getelementptr inbounds [16 x double], ptr [[TMP8]], i64 0, i64 0
+// CHECK2-NEXT:    [[TMP10:%.*]] = load ptr, ptr [[__RANGE4]], align 8, !nonnull [[META4]], !align [[META5]]
+// CHECK2-NEXT:    [[ARRAYDECAY11:%.*]] = getelementptr inbounds [16 x double], ptr [[TMP10]], i64 0, i64 0
 // CHECK2-NEXT:    store ptr [[ARRAYDECAY11]], ptr [[__BEGIN4]], align 8
-// CHECK2-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[__RANGE4]], align 8, !nonnull [[META4]], !align [[META5]]
-// CHECK2-NEXT:    [[ARRAYDECAY13:%.*]] = getelementptr inbounds [16 x double], ptr [[TMP9]], i64 0, i64 0
+// CHECK2-NEXT:    [[TMP11:%.*]] = load ptr, ptr [[__RANGE4]], align 8, !nonnull [[META4]], !align [[META5]]
+// CHECK2-NEXT:    [[ARRAYDECAY13:%.*]] = getelementptr inbounds [16 x double], ptr [[TMP11]], i64 0, i64 0
 // CHECK2-NEXT:    store ptr [[ARRAYDECAY13]], ptr [[DOTCAPTURE_EXPR_12]], align 8
-// CHECK2-NEXT:    [[TMP10:%.*]] = load ptr, ptr [[__END4]], align 8
-// CHECK2-NEXT:    store ptr [[TMP10]], ptr [[DOTCAPTURE_EXPR_14]], align 8
-// CHECK2-NEXT:    [[TMP11:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_14]], align 8
-// CHECK2-NEXT:    [[TMP12:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_12]], align 8
-// CHECK2-NEXT:    [[SUB_PTR_LHS_CAST16:%.*]] = ptrtoaddr ptr [[TMP11]] to i64
-// CHECK2-NEXT:    [[SUB_PTR_RHS_CAST17:%.*]] = ptrtoaddr ptr [[TMP12]] to i64
+// CHECK2-NEXT:    [[TMP12:%.*]] = load ptr, ptr [[__END4]], align 8
+// CHECK2-NEXT:    store ptr [[TMP12]], ptr [[DOTCAPTURE_EXPR_14]], align 8
+// CHECK2-NEXT:    [[TMP13:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_14]], align 8
+// CHECK2-NEXT:    [[TMP14:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_12]], align 8
+// CHECK2-NEXT:    [[SUB_PTR_LHS_CAST16:%.*]] = ptrtoaddr ptr [[TMP13]] to i64
+// CHECK2-NEXT:    [[SUB_PTR_RHS_CAST17:%.*]] = ptrtoaddr ptr [[TMP14]] to i64
 // CHECK2-NEXT:    [[SUB_PTR_SUB18:%.*]] = sub i64 [[SUB_PTR_LHS_CAST16]], [[SUB_PTR_RHS_CAST17]]
 // CHECK2-NEXT:    [[SUB_PTR_DIV19:%.*]] = sdiv exact i64 [[SUB_PTR_SUB18]], 8
-// CHECK2-NEXT:    [[SUB20:%.*]] = sub nsw i64 [[SUB_PTR_DIV19]], 1
-// CHECK2-NEXT:    [[ADD21:%.*]] = add nsw i64 [[SUB20]], 1
-// CHECK2-NEXT:    [[DIV22:%.*]] = sdiv i64 [[ADD21]], 1
-// CHECK2-NEXT:    [[SUB23:%.*]] = sub nsw i64 [[DIV22]], 1
-// CHECK2-NEXT:    store i64 [[SUB23]], ptr [[DOTCAPTURE_EXPR_15]], align 8
-// CHECK2-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_7]], align 8
-// CHECK2-NEXT:    [[ADD25:%.*]] = add nsw i64 [[TMP13]], 1
-// CHECK2-NEXT:    [[CMP:%.*]] = icmp ne i64 [[ADD25]], 0
-// CHECK2-NEXT:    br i1 [[CMP]], label [[LAND_LHS_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK2-NEXT:    store i64 [[SUB_PTR_DIV19]], ptr [[DOTDIFF15]], align 8
+// CHECK2-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTDIFF15]], align 8
+// CHECK2-NEXT:    [[CMP21:%.*]] = icmp eq i64 [[TMP15]], 0
+// CHECK2-NEXT:    br i1 [[CMP21]], label [[COND_TRUE22:%.*]], label [[COND_FALSE23:%.*]]
+// CHECK2:       cond.true22:
+// CHECK2-NEXT:    br label [[COND_END27:%.*]]
+// CHECK2:       cond.false23:
+// CHECK2-NEXT:    [[TMP16:%.*]] = load i64, ptr [[DOTDIFF15]], align 8
+// CHECK2-NEXT:    [[SUB24:%.*]] = sub nsw i64 [[TMP16]], 1
+// CHECK2-NEXT:    [[DIV25:%.*]] = sdiv i64 [[SUB24]], 1
+// CHECK2-NEXT:    [[ADD26:%.*]] = add nsw i64 [[DIV25]], 1
+// CHECK2-NEXT:    br label [[COND_END27]]
+// CHECK2:       cond.end27:
+// CHECK2-NEXT:    [[COND28:%.*]] = phi i64 [ 0, [[COND_TRUE22]] ], [ [[ADD26]], [[COND_FALSE23]] ]
+// CHECK2-NEXT:    [[SUB29:%.*]] = sub nsw i64 [[COND28]], 1
+// CHECK2-NEXT:    store i64 [[SUB29]], ptr [[DOTCAPTURE_EXPR_20]], align 8
+// CHECK2-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_7]], align 8
+// CHECK2-NEXT:    [[ADD31:%.*]] = add nsw i64 [[TMP17]], 1
+// CHECK2-NEXT:    [[CMP32:%.*]] = icmp ne i64 [[ADD31]], 0
+// CHECK2-NEXT:    br i1 [[CMP32]], label [[LAND_LHS_TRUE:%.*]], label [[COND_FALSE37:%.*]]
 // CHECK2:       land.lhs.true:
-// CHECK2-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_15]], align 8
-// CHECK2-NEXT:    [[ADD26:%.*]] = add nsw i64 [[TMP14]], 1
-// CHECK2-NEXT:    [[CMP27:%.*]] = icmp ne i64 [[ADD26]], 0
-// CHECK2-NEXT:    br i1 [[CMP27]], label [[COND_TRUE:%.*]], label [[COND_FALSE]]
-// CHECK2:       cond.true:
-// CHECK2-NEXT:    [[TMP15:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_15]], align 8
-// CHECK2-NEXT:    [[ADD28:%.*]] = add nsw i64 [[TMP15]], 1
-// CHECK2-NEXT:    br label [[COND_END:%.*]]
-// CHECK2:       cond.false:
-// CHECK2-NEXT:    br label [[COND_END]]
-// CHECK2:       cond.end:
-// CHECK2-NEXT:    [[COND:%.*]] = phi i64 [ [[ADD28]], [[COND_TRUE]] ], [ 0, [[COND_FALSE]] ]
-// CHECK2-NEXT:    store i64 [[COND]], ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[TMP16:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_7]], align 8
-// CHECK2-NEXT:    [[ADD30:%.*]] = add nsw i64 [[TMP16]], 1
-// CHECK2-NEXT:    store i64 [[ADD30]], ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[TMP17:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB32:%.*]] = sub nsw i64 [[TMP17]], 0
-// CHECK2-NEXT:    [[DIV33:%.*]] = sdiv i64 [[SUB32]], 1
-// CHECK2-NEXT:    [[MUL:%.*]] = mul nsw i64 128, [[DIV33]]
-// CHECK2-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB34:%.*]] = sub nsw i64 [[TMP18]], 0
-// CHECK2-NEXT:    [[DIV35:%.*]] = sdiv i64 [[SUB34]], 1
-// CHECK2-NEXT:    [[MUL36:%.*]] = mul nsw i64 [[MUL]], [[DIV35]]
-// CHECK2-NEXT:    [[MUL37:%.*]] = mul nsw i64 [[MUL36]], 128
-// CHECK2-NEXT:    [[SUB38:%.*]] = sub nsw i64 [[MUL37]], 1
-// CHECK2-NEXT:    store i64 [[SUB38]], ptr [[DOTCAPTURE_EXPR_31]], align 8
+// CHECK2-NEXT:    [[TMP18:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_20]], align 8
+// CHECK2-NEXT:    [[ADD33:%.*]] = add nsw i64 [[TMP18]], 1
+// CHECK2-NEXT:    [[CMP34:%.*]] = icmp ne i64 [[ADD33]], 0
+// CHECK2-NEXT:    br i1 [[CMP34]], label [[COND_TRUE35:%.*]], label [[COND_FALSE37]]
+// CHECK2:       cond.true35:
+// CHECK2-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_20]], align 8
+// CHECK2-NEXT:    [[ADD36:%.*]] = add nsw i64 [[TMP19]], 1
+// CHECK2-NEXT:    br label [[COND_END38:%.*]]
+// CHECK2:       cond.false37:
+// CHECK2-NEXT:    br label [[COND_END38]]
+// CHECK2:       cond.end38:
+// CHECK2-NEXT:    [[COND39:%.*]] = phi i64 [ [[ADD36]], [[COND_TRUE35]] ], [ 0, [[COND_FALSE37]] ]
+// CHECK2-NEXT:    store i64 [[COND39]], ptr [[DOTCAPTURE_EXPR_30]], align 8
+// CHECK2-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_30]], align 8
+// CHECK2-NEXT:    [[SUB41:%.*]] = sub nsw i64 [[TMP20]], 0
+// CHECK2-NEXT:    store i64 [[SUB41]], ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[TMP21:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_7]], align 8
+// CHECK2-NEXT:    [[ADD43:%.*]] = add nsw i64 [[TMP21]], 1
+// CHECK2-NEXT:    store i64 [[ADD43]], ptr [[DOTCAPTURE_EXPR_42]], align 8
+// CHECK2-NEXT:    [[TMP22:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_42]], align 8
+// CHECK2-NEXT:    [[SUB45:%.*]] = sub nsw i64 [[TMP22]], 0
+// CHECK2-NEXT:    store i64 [[SUB45]], ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[TMP23:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP47:%.*]] = icmp eq i64 [[TMP23]], 0
+// CHECK2-NEXT:    br i1 [[CMP47]], label [[COND_TRUE48:%.*]], label [[COND_FALSE49:%.*]]
+// CHECK2:       cond.true48:
+// CHECK2-NEXT:    br label [[COND_END53:%.*]]
+// CHECK2:       cond.false49:
+// CHECK2-NEXT:    [[TMP24:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB50:%.*]] = sub nsw i64 [[TMP24]], 1
+// CHECK2-NEXT:    [[DIV51:%.*]] = sdiv i64 [[SUB50]], 1
+// CHECK2-NEXT:    [[ADD52:%.*]] = add nsw i64 [[DIV51]], 1
+// CHECK2-NEXT:    br label [[COND_END53]]
+// CHECK2:       cond.end53:
+// CHECK2-NEXT:    [[COND54:%.*]] = phi i64 [ 0, [[COND_TRUE48]] ], [ [[ADD52]], [[COND_FALSE49]] ]
+// CHECK2-NEXT:    [[MUL:%.*]] = mul nsw i64 128, [[COND54]]
+// CHECK2-NEXT:    [[TMP25:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP55:%.*]] = icmp eq i64 [[TMP25]], 0
+// CHECK2-NEXT:    br i1 [[CMP55]], label [[COND_TRUE56:%.*]], label [[COND_FALSE57:%.*]]
+// CHECK2:       cond.true56:
+// CHECK2-NEXT:    br label [[COND_END61:%.*]]
+// CHECK2:       cond.false57:
+// CHECK2-NEXT:    [[TMP26:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB58:%.*]] = sub nsw i64 [[TMP26]], 1
+// CHECK2-NEXT:    [[DIV59:%.*]] = sdiv i64 [[SUB58]], 1
+// CHECK2-NEXT:    [[ADD60:%.*]] = add nsw i64 [[DIV59]], 1
+// CHECK2-NEXT:    br label [[COND_END61]]
+// CHECK2:       cond.end61:
+// CHECK2-NEXT:    [[COND62:%.*]] = phi i64 [ 0, [[COND_TRUE56]] ], [ [[ADD60]], [[COND_FALSE57]] ]
+// CHECK2-NEXT:    [[MUL63:%.*]] = mul nsw i64 [[MUL]], [[COND62]]
+// CHECK2-NEXT:    [[MUL64:%.*]] = mul nsw i64 [[MUL63]], 128
+// CHECK2-NEXT:    [[SUB65:%.*]] = sub nsw i64 [[MUL64]], 1
+// CHECK2-NEXT:    store i64 [[SUB65]], ptr [[DOTCAPTURE_EXPR_46]], align 8
 // CHECK2-NEXT:    store i32 0, ptr [[I]], align 4
 // CHECK2-NEXT:    store i64 0, ptr [[DOTPERMUTED_0_IV___BEGIN4]], align 8
 // CHECK2-NEXT:    store i64 0, ptr [[DOTPERMUTED_1_IV___BEGIN3]], align 8
 // CHECK2-NEXT:    store i32 0, ptr [[J]], align 4
-// CHECK2-NEXT:    [[TMP19:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[CMP39:%.*]] = icmp slt i64 0, [[TMP19]]
-// CHECK2-NEXT:    br i1 [[CMP39]], label [[LAND_LHS_TRUE40:%.*]], label [[OMP_PRECOND_END:%.*]]
-// CHECK2:       land.lhs.true40:
-// CHECK2-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[CMP41:%.*]] = icmp slt i64 0, [[TMP20]]
-// CHECK2-NEXT:    br i1 [[CMP41]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END]]
+// CHECK2-NEXT:    [[TMP27:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_30]], align 8
+// CHECK2-NEXT:    [[CMP66:%.*]] = icmp slt i64 0, [[TMP27]]
+// CHECK2-NEXT:    br i1 [[CMP66]], label [[LAND_LHS_TRUE67:%.*]], label [[OMP_PRECOND_END:%.*]]
+// CHECK2:       land.lhs.true67:
+// CHECK2-NEXT:    [[TMP28:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_42]], align 8
+// CHECK2-NEXT:    [[CMP68:%.*]] = icmp slt i64 0, [[TMP28]]
+// CHECK2-NEXT:    br i1 [[CMP68]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END]]
 // CHECK2:       omp.precond.then:
 // CHECK2-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
-// CHECK2-NEXT:    [[TMP21:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_31]], align 8
-// CHECK2-NEXT:    store i64 [[TMP21]], ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[TMP29:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_46]], align 8
+// CHECK2-NEXT:    store i64 [[TMP29]], ptr [[DOTOMP_UB]], align 8
 // CHECK2-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
 // CHECK2-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
 // CHECK2-NEXT:    call void @__kmpc_for_static_init_8(ptr @[[GLOB1:[0-9]+]], i32 [[TMP0]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 1)
-// CHECK2-NEXT:    [[TMP22:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    [[TMP23:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_31]], align 8
-// CHECK2-NEXT:    [[CMP46:%.*]] = icmp sgt i64 [[TMP22]], [[TMP23]]
-// CHECK2-NEXT:    br i1 [[CMP46]], label [[COND_TRUE47:%.*]], label [[COND_FALSE48:%.*]]
-// CHECK2:       cond.true47:
-// CHECK2-NEXT:    [[TMP24:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_31]], align 8
-// CHECK2-NEXT:    br label [[COND_END49:%.*]]
-// CHECK2:       cond.false48:
-// CHECK2-NEXT:    [[TMP25:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    br label [[COND_END49]]
-// CHECK2:       cond.end49:
-// CHECK2-NEXT:    [[COND50:%.*]] = phi i64 [ [[TMP24]], [[COND_TRUE47]] ], [ [[TMP25]], [[COND_FALSE48]] ]
-// CHECK2-NEXT:    store i64 [[COND50]], ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    [[TMP26:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// CHECK2-NEXT:    store i64 [[TMP26]], ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP30:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[TMP31:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_46]], align 8
+// CHECK2-NEXT:    [[CMP73:%.*]] = icmp sgt i64 [[TMP30]], [[TMP31]]
+// CHECK2-NEXT:    br i1 [[CMP73]], label [[COND_TRUE74:%.*]], label [[COND_FALSE75:%.*]]
+// CHECK2:       cond.true74:
+// CHECK2-NEXT:    [[TMP32:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_46]], align 8
+// CHECK2-NEXT:    br label [[COND_END76:%.*]]
+// CHECK2:       cond.false75:
+// CHECK2-NEXT:    [[TMP33:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    br label [[COND_END76]]
+// CHECK2:       cond.end76:
+// CHECK2-NEXT:    [[COND77:%.*]] = phi i64 [ [[TMP32]], [[COND_TRUE74]] ], [ [[TMP33]], [[COND_FALSE75]] ]
+// CHECK2-NEXT:    store i64 [[COND77]], ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[TMP34:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
+// CHECK2-NEXT:    store i64 [[TMP34]], ptr [[DOTOMP_IV]], align 8
 // CHECK2-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // CHECK2:       omp.inner.for.cond:
-// CHECK2-NEXT:    [[TMP27:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP28:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    [[CMP51:%.*]] = icmp sle i64 [[TMP27]], [[TMP28]]
-// CHECK2-NEXT:    br i1 [[CMP51]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// CHECK2-NEXT:    [[TMP35:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP36:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[CMP78:%.*]] = icmp sle i64 [[TMP35]], [[TMP36]]
+// CHECK2-NEXT:    br i1 [[CMP78]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
 // CHECK2:       omp.inner.for.body:
-// CHECK2-NEXT:    [[TMP29:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP30:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB52:%.*]] = sub nsw i64 [[TMP30]], 0
-// CHECK2-NEXT:    [[DIV53:%.*]] = sdiv i64 [[SUB52]], 1
-// CHECK2-NEXT:    [[MUL54:%.*]] = mul nsw i64 1, [[DIV53]]
-// CHECK2-NEXT:    [[TMP31:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB55:%.*]] = sub nsw i64 [[TMP31]], 0
-// CHECK2-NEXT:    [[DIV56:%.*]] = sdiv i64 [[SUB55]], 1
-// CHECK2-NEXT:    [[MUL57:%.*]] = mul nsw i64 [[MUL54]], [[DIV56]]
-// CHECK2-NEXT:    [[MUL58:%.*]] = mul nsw i64 [[MUL57]], 128
-// CHECK2-NEXT:    [[DIV59:%.*]] = sdiv i64 [[TMP29]], [[MUL58]]
-// CHECK2-NEXT:    [[MUL60:%.*]] = mul nsw i64 [[DIV59]], 1
-// CHECK2-NEXT:    [[ADD61:%.*]] = add nsw i64 0, [[MUL60]]
-// CHECK2-NEXT:    [[CONV:%.*]] = trunc i64 [[ADD61]] to i32
-// CHECK2-NEXT:    store i32 [[CONV]], ptr [[I42]], align 4
-// CHECK2-NEXT:    [[TMP32:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP33:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP34:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB62:%.*]] = sub nsw i64 [[TMP34]], 0
-// CHECK2-NEXT:    [[DIV63:%.*]] = sdiv i64 [[SUB62]], 1
-// CHECK2-NEXT:    [[MUL64:%.*]] = mul nsw i64 1, [[DIV63]]
-// CHECK2-NEXT:    [[TMP35:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB65:%.*]] = sub nsw i64 [[TMP35]], 0
-// CHECK2-NEXT:    [[DIV66:%.*]] = sdiv i64 [[SUB65]], 1
-// CHECK2-NEXT:    [[MUL67:%.*]] = mul nsw i64 [[MUL64]], [[DIV66]]
-// CHECK2-NEXT:    [[MUL68:%.*]] = mul nsw i64 [[MUL67]], 128
-// CHECK2-NEXT:    [[DIV69:%.*]] = sdiv i64 [[TMP33]], [[MUL68]]
-// CHECK2-NEXT:    [[TMP36:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB70:%.*]] = sub nsw i64 [[TMP36]], 0
-// CHECK2-NEXT:    [[DIV71:%.*]] = sdiv i64 [[SUB70]], 1
-// CHECK2-NEXT:    [[MUL72:%.*]] = mul nsw i64 1, [[DIV71]]
-// CHECK2-NEXT:    [[TMP37:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB73:%.*]] = sub nsw i64 [[TMP37]], 0
-// CHECK2-NEXT:    [[DIV74:%.*]] = sdiv i64 [[SUB73]], 1
-// CHECK2-NEXT:    [[MUL75:%.*]] = mul nsw i64 [[MUL72]], [[DIV74]]
-// CHECK2-NEXT:    [[MUL76:%.*]] = mul nsw i64 [[MUL75]], 128
-// CHECK2-NEXT:    [[MUL77:%.*]] = mul nsw i64 [[DIV69]], [[MUL76]]
-// CHECK2-NEXT:    [[SUB78:%.*]] = sub nsw i64 [[TMP32]], [[MUL77]]
-// CHECK2-NEXT:    [[TMP38:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB79:%.*]] = sub nsw i64 [[TMP38]], 0
-// CHECK2-NEXT:    [[DIV80:%.*]] = sdiv i64 [[SUB79]], 1
-// CHECK2-NEXT:    [[MUL81:%.*]] = mul nsw i64 1, [[DIV80]]
-// CHECK2-NEXT:    [[MUL82:%.*]] = mul nsw i64 [[MUL81]], 128
-// CHECK2-NEXT:    [[DIV83:%.*]] = sdiv i64 [[SUB78]], [[MUL82]]
-// CHECK2-NEXT:    [[MUL84:%.*]] = mul nsw i64 [[DIV83]], 1
-// CHECK2-NEXT:    [[ADD85:%.*]] = add nsw i64 0, [[MUL84]]
-// CHECK2-NEXT:    store i64 [[ADD85]], ptr [[DOTPERMUTED_0_IV___BEGIN443]], align 8
-// CHECK2-NEXT:    [[TMP39:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP40:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP41:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB86:%.*]] = sub nsw i64 [[TMP41]], 0
-// CHECK2-NEXT:    [[DIV87:%.*]] = sdiv i64 [[SUB86]], 1
-// CHECK2-NEXT:    [[MUL88:%.*]] = mul nsw i64 1, [[DIV87]]
-// CHECK2-NEXT:    [[TMP42:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB89:%.*]] = sub nsw i64 [[TMP42]], 0
-// CHECK2-NEXT:    [[DIV90:%.*]] = sdiv i64 [[SUB89]], 1
-// CHECK2-NEXT:    [[MUL91:%.*]] = mul nsw i64 [[MUL88]], [[DIV90]]
-// CHECK2-NEXT:    [[MUL92:%.*]] = mul nsw i64 [[MUL91]], 128
-// CHECK2-NEXT:    [[DIV93:%.*]] = sdiv i64 [[TMP40]], [[MUL92]]
-// CHECK2-NEXT:    [[TMP43:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB94:%.*]] = sub nsw i64 [[TMP43]], 0
-// CHECK2-NEXT:    [[DIV95:%.*]] = sdiv i64 [[SUB94]], 1
-// CHECK2-NEXT:    [[MUL96:%.*]] = mul nsw i64 1, [[DIV95]]
-// CHECK2-NEXT:    [[TMP44:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB97:%.*]] = sub nsw i64 [[TMP44]], 0
-// CHECK2-NEXT:    [[DIV98:%.*]] = sdiv i64 [[SUB97]], 1
-// CHECK2-NEXT:    [[MUL99:%.*]] = mul nsw i64 [[MUL96]], [[DIV98]]
-// CHECK2-NEXT:    [[MUL100:%.*]] = mul nsw i64 [[MUL99]], 128
-// CHECK2-NEXT:    [[MUL101:%.*]] = mul nsw i64 [[DIV93]], [[MUL100]]
-// CHECK2-NEXT:    [[SUB102:%.*]] = sub nsw i64 [[TMP39]], [[MUL101]]
-// CHECK2-NEXT:    [[TMP45:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP46:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP47:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB103:%.*]] = sub nsw i64 [[TMP47]], 0
-// CHECK2-NEXT:    [[DIV104:%.*]] = sdiv i64 [[SUB103]], 1
-// CHECK2-NEXT:    [[MUL105:%.*]] = mul nsw i64 1, [[DIV104]]
-// CHECK2-NEXT:    [[TMP48:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB106:%.*]] = sub nsw i64 [[TMP48]], 0
-// CHECK2-NEXT:    [[DIV107:%.*]] = sdiv i64 [[SUB106]], 1
-// CHECK2-NEXT:    [[MUL108:%.*]] = mul nsw i64 [[MUL105]], [[DIV107]]
-// CHECK2-NEXT:    [[MUL109:%.*]] = mul nsw i64 [[MUL108]], 128
-// CHECK2-NEXT:    [[DIV110:%.*]] = sdiv i64 [[TMP46]], [[MUL109]]
-// CHECK2-NEXT:    [[TMP49:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB111:%.*]] = sub nsw i64 [[TMP49]], 0
-// CHECK2-NEXT:    [[DIV112:%.*]] = sdiv i64 [[SUB111]], 1
-// CHECK2-NEXT:    [[MUL113:%.*]] = mul nsw i64 1, [[DIV112]]
-// CHECK2-NEXT:    [[TMP50:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB114:%.*]] = sub nsw i64 [[TMP50]], 0
-// CHECK2-NEXT:    [[DIV115:%.*]] = sdiv i64 [[SUB114]], 1
-// CHECK2-NEXT:    [[MUL116:%.*]] = mul nsw i64 [[MUL113]], [[DIV115]]
-// CHECK2-NEXT:    [[MUL117:%.*]] = mul nsw i64 [[MUL116]], 128
-// CHECK2-NEXT:    [[MUL118:%.*]] = mul nsw i64 [[DIV110]], [[MUL117]]
-// CHECK2-NEXT:    [[SUB119:%.*]] = sub nsw i64 [[TMP45]], [[MUL118]]
-// CHECK2-NEXT:    [[TMP51:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB120:%.*]] = sub nsw i64 [[TMP51]], 0
-// CHECK2-NEXT:    [[DIV121:%.*]] = sdiv i64 [[SUB120]], 1
-// CHECK2-NEXT:    [[MUL122:%.*]] = mul nsw i64 1, [[DIV121]]
-// CHECK2-NEXT:    [[MUL123:%.*]] = mul nsw i64 [[MUL122]], 128
-// CHECK2-NEXT:    [[DIV124:%.*]] = sdiv i64 [[SUB119]], [[MUL123]]
-// CHECK2-NEXT:    [[TMP52:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB125:%.*]] = sub nsw i64 [[TMP52]], 0
-// CHECK2-NEXT:    [[DIV126:%.*]] = sdiv i64 [[SUB125]], 1
-// CHECK2-NEXT:    [[MUL127:%.*]] = mul nsw i64 1, [[DIV126]]
-// CHECK2-NEXT:    [[MUL128:%.*]] = mul nsw i64 [[MUL127]], 128
-// CHECK2-NEXT:    [[MUL129:%.*]] = mul nsw i64 [[DIV124]], [[MUL128]]
-// CHECK2-NEXT:    [[SUB130:%.*]] = sub nsw i64 [[SUB102]], [[MUL129]]
-// CHECK2-NEXT:    [[DIV131:%.*]] = sdiv i64 [[SUB130]], 128
-// CHECK2-NEXT:    [[MUL132:%.*]] = mul nsw i64 [[DIV131]], 1
-// CHECK2-NEXT:    [[ADD133:%.*]] = add nsw i64 0, [[MUL132]]
-// CHECK2-NEXT:    store i64 [[ADD133]], ptr [[DOTPERMUTED_1_IV___BEGIN344]], align 8
-// CHECK2-NEXT:    [[TMP53:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP54:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP55:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB134:%.*]] = sub nsw i64 [[TMP55]], 0
-// CHECK2-NEXT:    [[DIV135:%.*]] = sdiv i64 [[SUB134]], 1
-// CHECK2-NEXT:    [[MUL136:%.*]] = mul nsw i64 1, [[DIV135]]
-// CHECK2-NEXT:    [[TMP56:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB137:%.*]] = sub nsw i64 [[TMP56]], 0
-// CHECK2-NEXT:    [[DIV138:%.*]] = sdiv i64 [[SUB137]], 1
-// CHECK2-NEXT:    [[MUL139:%.*]] = mul nsw i64 [[MUL136]], [[DIV138]]
-// CHECK2-NEXT:    [[MUL140:%.*]] = mul nsw i64 [[MUL139]], 128
-// CHECK2-NEXT:    [[DIV141:%.*]] = sdiv i64 [[TMP54]], [[MUL140]]
-// CHECK2-NEXT:    [[TMP57:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB142:%.*]] = sub nsw i64 [[TMP57]], 0
-// CHECK2-NEXT:    [[DIV143:%.*]] = sdiv i64 [[SUB142]], 1
-// CHECK2-NEXT:    [[MUL144:%.*]] = mul nsw i64 1, [[DIV143]]
-// CHECK2-NEXT:    [[TMP58:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB145:%.*]] = sub nsw i64 [[TMP58]], 0
+// CHECK2-NEXT:    [[TMP37:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP38:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP79:%.*]] = icmp eq i64 [[TMP38]], 0
+// CHECK2-NEXT:    br i1 [[CMP79]], label [[COND_TRUE80:%.*]], label [[COND_FALSE81:%.*]]
+// CHECK2:       cond.true80:
+// CHECK2-NEXT:    br label [[COND_END85:%.*]]
+// CHECK2:       cond.false81:
+// CHECK2-NEXT:    [[TMP39:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB82:%.*]] = sub nsw i64 [[TMP39]], 1
+// CHECK2-NEXT:    [[DIV83:%.*]] = sdiv i64 [[SUB82]], 1
+// CHECK2-NEXT:    [[ADD84:%.*]] = add nsw i64 [[DIV83]], 1
+// CHECK2-NEXT:    br label [[COND_END85]]
+// CHECK2:       cond.end85:
+// CHECK2-NEXT:    [[COND86:%.*]] = phi i64 [ 0, [[COND_TRUE80]] ], [ [[ADD84]], [[COND_FALSE81]] ]
+// CHECK2-NEXT:    [[MUL87:%.*]] = mul nsw i64 1, [[COND86]]
+// CHECK2-NEXT:    [[TMP40:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP88:%.*]] = icmp eq i64 [[TMP40]], 0
+// CHECK2-NEXT:    br i1 [[CMP88]], label [[COND_TRUE89:%.*]], label [[COND_FALSE90:%.*]]
+// CHECK2:       cond.true89:
+// CHECK2-NEXT:    br label [[COND_END94:%.*]]
+// CHECK2:       cond.false90:
+// CHECK2-NEXT:    [[TMP41:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB91:%.*]] = sub nsw i64 [[TMP41]], 1
+// CHECK2-NEXT:    [[DIV92:%.*]] = sdiv i64 [[SUB91]], 1
+// CHECK2-NEXT:    [[ADD93:%.*]] = add nsw i64 [[DIV92]], 1
+// CHECK2-NEXT:    br label [[COND_END94]]
+// CHECK2:       cond.end94:
+// CHECK2-NEXT:    [[COND95:%.*]] = phi i64 [ 0, [[COND_TRUE89]] ], [ [[ADD93]], [[COND_FALSE90]] ]
+// CHECK2-NEXT:    [[MUL96:%.*]] = mul nsw i64 [[MUL87]], [[COND95]]
+// CHECK2-NEXT:    [[MUL97:%.*]] = mul nsw i64 [[MUL96]], 128
+// CHECK2-NEXT:    [[DIV98:%.*]] = sdiv i64 [[TMP37]], [[MUL97]]
+// CHECK2-NEXT:    [[MUL99:%.*]] = mul nsw i64 [[DIV98]], 1
+// CHECK2-NEXT:    [[ADD100:%.*]] = add nsw i64 0, [[MUL99]]
+// CHECK2-NEXT:    [[CONV:%.*]] = trunc i64 [[ADD100]] to i32
+// CHECK2-NEXT:    store i32 [[CONV]], ptr [[I69]], align 4
+// CHECK2-NEXT:    [[TMP42:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP43:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP44:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP101:%.*]] = icmp eq i64 [[TMP44]], 0
+// CHECK2-NEXT:    br i1 [[CMP101]], label [[COND_TRUE102:%.*]], label [[COND_FALSE103:%.*]]
+// CHECK2:       cond.true102:
+// CHECK2-NEXT:    br label [[COND_END107:%.*]]
+// CHECK2:       cond.false103:
+// CHECK2-NEXT:    [[TMP45:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB104:%.*]] = sub nsw i64 [[TMP45]], 1
+// CHECK2-NEXT:    [[DIV105:%.*]] = sdiv i64 [[SUB104]], 1
+// CHECK2-NEXT:    [[ADD106:%.*]] = add nsw i64 [[DIV105]], 1
+// CHECK2-NEXT:    br label [[COND_END107]]
+// CHECK2:       cond.end107:
+// CHECK2-NEXT:    [[COND108:%.*]] = phi i64 [ 0, [[COND_TRUE102]] ], [ [[ADD106]], [[COND_FALSE103]] ]
+// CHECK2-NEXT:    [[MUL109:%.*]] = mul nsw i64 1, [[COND108]]
+// CHECK2-NEXT:    [[TMP46:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP110:%.*]] = icmp eq i64 [[TMP46]], 0
+// CHECK2-NEXT:    br i1 [[CMP110]], label [[COND_TRUE111:%.*]], label [[COND_FALSE112:%.*]]
+// CHECK2:       cond.true111:
+// CHECK2-NEXT:    br label [[COND_END116:%.*]]
+// CHECK2:       cond.false112:
+// CHECK2-NEXT:    [[TMP47:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB113:%.*]] = sub nsw i64 [[TMP47]], 1
+// CHECK2-NEXT:    [[DIV114:%.*]] = sdiv i64 [[SUB113]], 1
+// CHECK2-NEXT:    [[ADD115:%.*]] = add nsw i64 [[DIV114]], 1
+// CHECK2-NEXT:    br label [[COND_END116]]
+// CHECK2:       cond.end116:
+// CHECK2-NEXT:    [[COND117:%.*]] = phi i64 [ 0, [[COND_TRUE111]] ], [ [[ADD115]], [[COND_FALSE112]] ]
+// CHECK2-NEXT:    [[MUL118:%.*]] = mul nsw i64 [[MUL109]], [[COND117]]
+// CHECK2-NEXT:    [[MUL119:%.*]] = mul nsw i64 [[MUL118]], 128
+// CHECK2-NEXT:    [[DIV120:%.*]] = sdiv i64 [[TMP43]], [[MUL119]]
+// CHECK2-NEXT:    [[TMP48:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP121:%.*]] = icmp eq i64 [[TMP48]], 0
+// CHECK2-NEXT:    br i1 [[CMP121]], label [[COND_TRUE122:%.*]], label [[COND_FALSE123:%.*]]
+// CHECK2:       cond.true122:
+// CHECK2-NEXT:    br label [[COND_END127:%.*]]
+// CHECK2:       cond.false123:
+// CHECK2-NEXT:    [[TMP49:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB124:%.*]] = sub nsw i64 [[TMP49]], 1
+// CHECK2-NEXT:    [[DIV125:%.*]] = sdiv i64 [[SUB124]], 1
+// CHECK2-NEXT:    [[ADD126:%.*]] = add nsw i64 [[DIV125]], 1
+// CHECK2-NEXT:    br label [[COND_END127]]
+// CHECK2:       cond.end127:
+// CHECK2-NEXT:    [[COND128:%.*]] = phi i64 [ 0, [[COND_TRUE122]] ], [ [[ADD126]], [[COND_FALSE123]] ]
+// CHECK2-NEXT:    [[MUL129:%.*]] = mul nsw i64 1, [[COND128]]
+// CHECK2-NEXT:    [[TMP50:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP130:%.*]] = icmp eq i64 [[TMP50]], 0
+// CHECK2-NEXT:    br i1 [[CMP130]], label [[COND_TRUE131:%.*]], label [[COND_FALSE132:%.*]]
+// CHECK2:       cond.true131:
+// CHECK2-NEXT:    br label [[COND_END136:%.*]]
+// CHECK2:       cond.false132:
+// CHECK2-NEXT:    [[TMP51:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB133:%.*]] = sub nsw i64 [[TMP51]], 1
+// CHECK2-NEXT:    [[DIV134:%.*]] = sdiv i64 [[SUB133]], 1
+// CHECK2-NEXT:    [[ADD135:%.*]] = add nsw i64 [[DIV134]], 1
+// CHECK2-NEXT:    br label [[COND_END136]]
+// CHECK2:       cond.end136:
+// CHECK2-NEXT:    [[COND137:%.*]] = phi i64 [ 0, [[COND_TRUE131]] ], [ [[ADD135]], [[COND_FALSE132]] ]
+// CHECK2-NEXT:    [[MUL138:%.*]] = mul nsw i64 [[MUL129]], [[COND137]]
+// CHECK2-NEXT:    [[MUL139:%.*]] = mul nsw i64 [[MUL138]], 128
+// CHECK2-NEXT:    [[MUL140:%.*]] = mul nsw i64 [[DIV120]], [[MUL139]]
+// CHECK2-NEXT:    [[SUB141:%.*]] = sub nsw i64 [[TMP42]], [[MUL140]]
+// CHECK2-NEXT:    [[TMP52:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP142:%.*]] = icmp eq i64 [[TMP52]], 0
+// CHECK2-NEXT:    br i1 [[CMP142]], label [[COND_TRUE143:%.*]], label [[COND_FALSE144:%.*]]
+// CHECK2:       cond.true143:
+// CHECK2-NEXT:    br label [[COND_END148:%.*]]
+// CHECK2:       cond.false144:
+// CHECK2-NEXT:    [[TMP53:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB145:%.*]] = sub nsw i64 [[TMP53]], 1
 // CHECK2-NEXT:    [[DIV146:%.*]] = sdiv i64 [[SUB145]], 1
-// CHECK2-NEXT:    [[MUL147:%.*]] = mul nsw i64 [[MUL144]], [[DIV146]]
-// CHECK2-NEXT:    [[MUL148:%.*]] = mul nsw i64 [[MUL147]], 128
-// CHECK2-NEXT:    [[MUL149:%.*]] = mul nsw i64 [[DIV141]], [[MUL148]]
-// CHECK2-NEXT:    [[SUB150:%.*]] = sub nsw i64 [[TMP53]], [[MUL149]]
-// CHECK2-NEXT:    [[TMP59:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP60:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP61:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB151:%.*]] = sub nsw i64 [[TMP61]], 0
-// CHECK2-NEXT:    [[DIV152:%.*]] = sdiv i64 [[SUB151]], 1
-// CHECK2-NEXT:    [[MUL153:%.*]] = mul nsw i64 1, [[DIV152]]
-// CHECK2-NEXT:    [[TMP62:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB154:%.*]] = sub nsw i64 [[TMP62]], 0
-// CHECK2-NEXT:    [[DIV155:%.*]] = sdiv i64 [[SUB154]], 1
-// CHECK2-NEXT:    [[MUL156:%.*]] = mul nsw i64 [[MUL153]], [[DIV155]]
-// CHECK2-NEXT:    [[MUL157:%.*]] = mul nsw i64 [[MUL156]], 128
-// CHECK2-NEXT:    [[DIV158:%.*]] = sdiv i64 [[TMP60]], [[MUL157]]
-// CHECK2-NEXT:    [[TMP63:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB159:%.*]] = sub nsw i64 [[TMP63]], 0
-// CHECK2-NEXT:    [[DIV160:%.*]] = sdiv i64 [[SUB159]], 1
-// CHECK2-NEXT:    [[MUL161:%.*]] = mul nsw i64 1, [[DIV160]]
-// CHECK2-NEXT:    [[TMP64:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB162:%.*]] = sub nsw i64 [[TMP64]], 0
-// CHECK2-NEXT:    [[DIV163:%.*]] = sdiv i64 [[SUB162]], 1
-// CHECK2-NEXT:    [[MUL164:%.*]] = mul nsw i64 [[MUL161]], [[DIV163]]
-// CHECK2-NEXT:    [[MUL165:%.*]] = mul nsw i64 [[MUL164]], 128
-// CHECK2-NEXT:    [[MUL166:%.*]] = mul nsw i64 [[DIV158]], [[MUL165]]
-// CHECK2-NEXT:    [[SUB167:%.*]] = sub nsw i64 [[TMP59]], [[MUL166]]
-// CHECK2-NEXT:    [[TMP65:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB168:%.*]] = sub nsw i64 [[TMP65]], 0
-// CHECK2-NEXT:    [[DIV169:%.*]] = sdiv i64 [[SUB168]], 1
-// CHECK2-NEXT:    [[MUL170:%.*]] = mul nsw i64 1, [[DIV169]]
-// CHECK2-NEXT:    [[MUL171:%.*]] = mul nsw i64 [[MUL170]], 128
-// CHECK2-NEXT:    [[DIV172:%.*]] = sdiv i64 [[SUB167]], [[MUL171]]
-// CHECK2-NEXT:    [[TMP66:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB173:%.*]] = sub nsw i64 [[TMP66]], 0
-// CHECK2-NEXT:    [[DIV174:%.*]] = sdiv i64 [[SUB173]], 1
-// CHECK2-NEXT:    [[MUL175:%.*]] = mul nsw i64 1, [[DIV174]]
-// CHECK2-NEXT:    [[MUL176:%.*]] = mul nsw i64 [[MUL175]], 128
-// CHECK2-NEXT:    [[MUL177:%.*]] = mul nsw i64 [[DIV172]], [[MUL176]]
-// CHECK2-NEXT:    [[SUB178:%.*]] = sub nsw i64 [[SUB150]], [[MUL177]]
-// CHECK2-NEXT:    [[TMP67:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP68:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP69:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB179:%.*]] = sub nsw i64 [[TMP69]], 0
-// CHECK2-NEXT:    [[DIV180:%.*]] = sdiv i64 [[SUB179]], 1
-// CHECK2-NEXT:    [[MUL181:%.*]] = mul nsw i64 1, [[DIV180]]
-// CHECK2-NEXT:    [[TMP70:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB182:%.*]] = sub nsw i64 [[TMP70]], 0
-// CHECK2-NEXT:    [[DIV183:%.*]] = sdiv i64 [[SUB182]], 1
-// CHECK2-NEXT:    [[MUL184:%.*]] = mul nsw i64 [[MUL181]], [[DIV183]]
-// CHECK2-NEXT:    [[MUL185:%.*]] = mul nsw i64 [[MUL184]], 128
-// CHECK2-NEXT:    [[DIV186:%.*]] = sdiv i64 [[TMP68]], [[MUL185]]
-// CHECK2-NEXT:    [[TMP71:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB187:%.*]] = sub nsw i64 [[TMP71]], 0
+// CHECK2-NEXT:    [[ADD147:%.*]] = add nsw i64 [[DIV146]], 1
+// CHECK2-NEXT:    br label [[COND_END148]]
+// CHECK2:       cond.end148:
+// CHECK2-NEXT:    [[COND149:%.*]] = phi i64 [ 0, [[COND_TRUE143]] ], [ [[ADD147]], [[COND_FALSE144]] ]
+// CHECK2-NEXT:    [[MUL150:%.*]] = mul nsw i64 1, [[COND149]]
+// CHECK2-NEXT:    [[MUL151:%.*]] = mul nsw i64 [[MUL150]], 128
+// CHECK2-NEXT:    [[DIV152:%.*]] = sdiv i64 [[SUB141]], [[MUL151]]
+// CHECK2-NEXT:    [[MUL153:%.*]] = mul nsw i64 [[DIV152]], 1
+// CHECK2-NEXT:    [[ADD154:%.*]] = add nsw i64 0, [[MUL153]]
+// CHECK2-NEXT:    store i64 [[ADD154]], ptr [[DOTPERMUTED_0_IV___BEGIN470]], align 8
+// CHECK2-NEXT:    [[TMP54:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP55:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP56:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP155:%.*]] = icmp eq i64 [[TMP56]], 0
+// CHECK2-NEXT:    br i1 [[CMP155]], label [[COND_TRUE156:%.*]], label [[COND_FALSE157:%.*]]
+// CHECK2:       cond.true156:
+// CHECK2-NEXT:    br label [[COND_END161:%.*]]
+// CHECK2:       cond.false157:
+// CHECK2-NEXT:    [[TMP57:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB158:%.*]] = sub nsw i64 [[TMP57]], 1
+// CHECK2-NEXT:    [[DIV159:%.*]] = sdiv i64 [[SUB158]], 1
+// CHECK2-NEXT:    [[ADD160:%.*]] = add nsw i64 [[DIV159]], 1
+// CHECK2-NEXT:    br label [[COND_END161]]
+// CHECK2:       cond.end161:
+// CHECK2-NEXT:    [[COND162:%.*]] = phi i64 [ 0, [[COND_TRUE156]] ], [ [[ADD160]], [[COND_FALSE157]] ]
+// CHECK2-NEXT:    [[MUL163:%.*]] = mul nsw i64 1, [[COND162]]
+// CHECK2-NEXT:    [[TMP58:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP164:%.*]] = icmp eq i64 [[TMP58]], 0
+// CHECK2-NEXT:    br i1 [[CMP164]], label [[COND_TRUE165:%.*]], label [[COND_FALSE166:%.*]]
+// CHECK2:       cond.true165:
+// CHECK2-NEXT:    br label [[COND_END170:%.*]]
+// CHECK2:       cond.false166:
+// CHECK2-NEXT:    [[TMP59:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB167:%.*]] = sub nsw i64 [[TMP59]], 1
+// CHECK2-NEXT:    [[DIV168:%.*]] = sdiv i64 [[SUB167]], 1
+// CHECK2-NEXT:    [[ADD169:%.*]] = add nsw i64 [[DIV168]], 1
+// CHECK2-NEXT:    br label [[COND_END170]]
+// CHECK2:       cond.end170:
+// CHECK2-NEXT:    [[COND171:%.*]] = phi i64 [ 0, [[COND_TRUE165]] ], [ [[ADD169]], [[COND_FALSE166]] ]
+// CHECK2-NEXT:    [[MUL172:%.*]] = mul nsw i64 [[MUL163]], [[COND171]]
+// CHECK2-NEXT:    [[MUL173:%.*]] = mul nsw i64 [[MUL172]], 128
+// CHECK2-NEXT:    [[DIV174:%.*]] = sdiv i64 [[TMP55]], [[MUL173]]
+// CHECK2-NEXT:    [[TMP60:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP175:%.*]] = icmp eq i64 [[TMP60]], 0
+// CHECK2-NEXT:    br i1 [[CMP175]], label [[COND_TRUE176:%.*]], label [[COND_FALSE177:%.*]]
+// CHECK2:       cond.true176:
+// CHECK2-NEXT:    br label [[COND_END181:%.*]]
+// CHECK2:       cond.false177:
+// CHECK2-NEXT:    [[TMP61:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB178:%.*]] = sub nsw i64 [[TMP61]], 1
+// CHECK2-NEXT:    [[DIV179:%.*]] = sdiv i64 [[SUB178]], 1
+// CHECK2-NEXT:    [[ADD180:%.*]] = add nsw i64 [[DIV179]], 1
+// CHECK2-NEXT:    br label [[COND_END181]]
+// CHECK2:       cond.end181:
+// CHECK2-NEXT:    [[COND182:%.*]] = phi i64 [ 0, [[COND_TRUE176]] ], [ [[ADD180]], [[COND_FALSE177]] ]
+// CHECK2-NEXT:    [[MUL183:%.*]] = mul nsw i64 1, [[COND182]]
+// CHECK2-NEXT:    [[TMP62:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP184:%.*]] = icmp eq i64 [[TMP62]], 0
+// CHECK2-NEXT:    br i1 [[CMP184]], label [[COND_TRUE185:%.*]], label [[COND_FALSE186:%.*]]
+// CHECK2:       cond.true185:
+// CHECK2-NEXT:    br label [[COND_END190:%.*]]
+// CHECK2:       cond.false186:
+// CHECK2-NEXT:    [[TMP63:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB187:%.*]] = sub nsw i64 [[TMP63]], 1
 // CHECK2-NEXT:    [[DIV188:%.*]] = sdiv i64 [[SUB187]], 1
-// CHECK2-NEXT:    [[MUL189:%.*]] = mul nsw i64 1, [[DIV188]]
-// CHECK2-NEXT:    [[TMP72:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB190:%.*]] = sub nsw i64 [[TMP72]], 0
-// CHECK2-NEXT:    [[DIV191:%.*]] = sdiv i64 [[SUB190]], 1
-// CHECK2-NEXT:    [[MUL192:%.*]] = mul nsw i64 [[MUL189]], [[DIV191]]
+// CHECK2-NEXT:    [[ADD189:%.*]] = add nsw i64 [[DIV188]], 1
+// CHECK2-NEXT:    br label [[COND_END190]]
+// CHECK2:       cond.end190:
+// CHECK2-NEXT:    [[COND191:%.*]] = phi i64 [ 0, [[COND_TRUE185]] ], [ [[ADD189]], [[COND_FALSE186]] ]
+// CHECK2-NEXT:    [[MUL192:%.*]] = mul nsw i64 [[MUL183]], [[COND191]]
 // CHECK2-NEXT:    [[MUL193:%.*]] = mul nsw i64 [[MUL192]], 128
-// CHECK2-NEXT:    [[MUL194:%.*]] = mul nsw i64 [[DIV186]], [[MUL193]]
-// CHECK2-NEXT:    [[SUB195:%.*]] = sub nsw i64 [[TMP67]], [[MUL194]]
-// CHECK2-NEXT:    [[TMP73:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP74:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP75:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB196:%.*]] = sub nsw i64 [[TMP75]], 0
-// CHECK2-NEXT:    [[DIV197:%.*]] = sdiv i64 [[SUB196]], 1
-// CHECK2-NEXT:    [[MUL198:%.*]] = mul nsw i64 1, [[DIV197]]
-// CHECK2-NEXT:    [[TMP76:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB199:%.*]] = sub nsw i64 [[TMP76]], 0
+// CHECK2-NEXT:    [[MUL194:%.*]] = mul nsw i64 [[DIV174]], [[MUL193]]
+// CHECK2-NEXT:    [[SUB195:%.*]] = sub nsw i64 [[TMP54]], [[MUL194]]
+// CHECK2-NEXT:    [[TMP64:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP65:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP66:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP196:%.*]] = icmp eq i64 [[TMP66]], 0
+// CHECK2-NEXT:    br i1 [[CMP196]], label [[COND_TRUE197:%.*]], label [[COND_FALSE198:%.*]]
+// CHECK2:       cond.true197:
+// CHECK2-NEXT:    br label [[COND_END202:%.*]]
+// CHECK2:       cond.false198:
+// CHECK2-NEXT:    [[TMP67:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB199:%.*]] = sub nsw i64 [[TMP67]], 1
 // CHECK2-NEXT:    [[DIV200:%.*]] = sdiv i64 [[SUB199]], 1
-// CHECK2-NEXT:    [[MUL201:%.*]] = mul nsw i64 [[MUL198]], [[DIV200]]
-// CHECK2-NEXT:    [[MUL202:%.*]] = mul nsw i64 [[MUL201]], 128
-// CHECK2-NEXT:    [[DIV203:%.*]] = sdiv i64 [[TMP74]], [[MUL202]]
-// CHECK2-NEXT:    [[TMP77:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_24]], align 8
-// CHECK2-NEXT:    [[SUB204:%.*]] = sub nsw i64 [[TMP77]], 0
-// CHECK2-NEXT:    [[DIV205:%.*]] = sdiv i64 [[SUB204]], 1
-// CHECK2-NEXT:    [[MUL206:%.*]] = mul nsw i64 1, [[DIV205]]
-// CHECK2-NEXT:    [[TMP78:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB207:%.*]] = sub nsw i64 [[TMP78]], 0
-// CHECK2-NEXT:    [[DIV208:%.*]] = sdiv i64 [[SUB207]], 1
-// CHECK2-NEXT:    [[MUL209:%.*]] = mul nsw i64 [[MUL206]], [[DIV208]]
-// CHECK2-NEXT:    [[MUL210:%.*]] = mul nsw i64 [[MUL209]], 128
-// CHECK2-NEXT:    [[MUL211:%.*]] = mul nsw i64 [[DIV203]], [[MUL210]]
-// CHECK2-NEXT:    [[SUB212:%.*]] = sub nsw i64 [[TMP73]], [[MUL211]]
-// CHECK2-NEXT:    [[TMP79:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB213:%.*]] = sub nsw i64 [[TMP79]], 0
-// CHECK2-NEXT:    [[DIV214:%.*]] = sdiv i64 [[SUB213]], 1
-// CHECK2-NEXT:    [[MUL215:%.*]] = mul nsw i64 1, [[DIV214]]
-// CHECK2-NEXT:    [[MUL216:%.*]] = mul nsw i64 [[MUL215]], 128
-// CHECK2-NEXT:    [[DIV217:%.*]] = sdiv i64 [[SUB212]], [[MUL216]]
-// CHECK2-NEXT:    [[TMP80:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_29]], align 8
-// CHECK2-NEXT:    [[SUB218:%.*]] = sub nsw i64 [[TMP80]], 0
-// CHECK2-NEXT:    [[DIV219:%.*]] = sdiv i64 [[SUB218]], 1
-// CHECK2-NEXT:    [[MUL220:%.*]] = mul nsw i64 1, [[DIV219]]
-// CHECK2-NEXT:    [[MUL221:%.*]] = mul nsw i64 [[MUL220]], 128
-// CHECK2-NEXT:    [[MUL222:%.*]] = mul nsw i64 [[DIV217]], [[MUL221]]
-// CHECK2-NEXT:    [[SUB223:%.*]] = sub nsw i64 [[SUB195]], [[MUL222]]
-// CHECK2-NEXT:    [[DIV224:%.*]] = sdiv i64 [[SUB223]], 128
-// CHECK2-NEXT:    [[MUL225:%.*]] = mul nsw i64 [[DIV224]], 128
-// CHECK2-NEXT:    [[SUB226:%.*]] = sub nsw i64 [[SUB178]], [[MUL225]]
-// CHECK2-NEXT:    [[MUL227:%.*]] = mul nsw i64 [[SUB226]], 1
-// CHECK2-NEXT:    [[ADD228:%.*]] = add nsw i64 0, [[MUL227]]
-// CHECK2-NEXT:    [[CONV229:%.*]] = trunc i64 [[ADD228]] to i32
-// CHECK2-NEXT:    store i32 [[CONV229]], ptr [[J45]], align 4
-// CHECK2-NEXT:    [[TMP81:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_12]], align 8
-// CHECK2-NEXT:    [[TMP82:%.*]] = load i64, ptr [[DOTPERMUTED_0_IV___BEGIN443]], align 8
-// CHECK2-NEXT:    [[MUL230:%.*]] = mul nsw i64 [[TMP82]], 1
-// CHECK2-NEXT:    [[ADD_PTR231:%.*]] = getelementptr inbounds double, ptr [[TMP81]], i64 [[MUL230]]
-// CHECK2-NEXT:    store ptr [[ADD_PTR231]], ptr [[__BEGIN4]], align 8
-// CHECK2-NEXT:    [[TMP83:%.*]] = load ptr, ptr [[__BEGIN4]], align 8
-// CHECK2-NEXT:    store ptr [[TMP83]], ptr [[BB]], align 8
-// CHECK2-NEXT:    [[TMP84:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
-// CHECK2-NEXT:    [[TMP85:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN344]], align 8
-// CHECK2-NEXT:    [[MUL232:%.*]] = mul nsw i64 [[TMP85]], 1
-// CHECK2-NEXT:    [[ADD_PTR233:%.*]] = getelementptr inbounds double, ptr [[TMP84]], i64 [[MUL232]]
-// CHECK2-NEXT:    store ptr [[ADD_PTR233]], ptr [[__BEGIN3]], align 8
-// CHECK2-NEXT:    [[TMP86:%.*]] = load ptr, ptr [[__BEGIN3]], align 8
-// CHECK2-NEXT:    [[TMP87:%.*]] = load double, ptr [[TMP86]], align 8
-// CHECK2-NEXT:    store double [[TMP87]], ptr [[AA]], align 8
-// CHECK2-NEXT:    [[TMP88:%.*]] = load i32, ptr [[I42]], align 4
-// CHECK2-NEXT:    [[TMP89:%.*]] = load double, ptr [[C]], align 8
-// CHECK2-NEXT:    [[TMP90:%.*]] = load double, ptr [[AA]], align 8
-// CHECK2-NEXT:    [[TMP91:%.*]] = load double, ptr [[D]], align 8
-// CHECK2-NEXT:    [[TMP92:%.*]] = load ptr, ptr [[BB]], align 8, !nonnull [[META4]], !align [[META5]]
-// CHECK2-NEXT:    [[TMP93:%.*]] = load double, ptr [[TMP92]], align 8
-// CHECK2-NEXT:    [[TMP94:%.*]] = load i32, ptr [[J45]], align 4
-// CHECK2-NEXT:    call void (...) @body(i32 noundef [[TMP88]], double noundef [[TMP89]], double noundef [[TMP90]], double noundef [[TMP91]], double noundef [[TMP93]], i32 noundef [[TMP94]])
+// CHECK2-NEXT:    [[ADD201:%.*]] = add nsw i64 [[DIV200]], 1
+// CHECK2-NEXT:    br label [[COND_END202]]
+// CHECK2:       cond.end202:
+// CHECK2-NEXT:    [[COND203:%.*]] = phi i64 [ 0, [[COND_TRUE197]] ], [ [[ADD201]], [[COND_FALSE198]] ]
+// CHECK2-NEXT:    [[MUL204:%.*]] = mul nsw i64 1, [[COND203]]
+// CHECK2-NEXT:    [[TMP68:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP205:%.*]] = icmp eq i64 [[TMP68]], 0
+// CHECK2-NEXT:    br i1 [[CMP205]], label [[COND_TRUE206:%.*]], label [[COND_FALSE207:%.*]]
+// CHECK2:       cond.true206:
+// CHECK2-NEXT:    br label [[COND_END211:%.*]]
+// CHECK2:       cond.false207:
+// CHECK2-NEXT:    [[TMP69:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB208:%.*]] = sub nsw i64 [[TMP69]], 1
+// CHECK2-NEXT:    [[DIV209:%.*]] = sdiv i64 [[SUB208]], 1
+// CHECK2-NEXT:    [[ADD210:%.*]] = add nsw i64 [[DIV209]], 1
+// CHECK2-NEXT:    br label [[COND_END211]]
+// CHECK2:       cond.end211:
+// CHECK2-NEXT:    [[COND212:%.*]] = phi i64 [ 0, [[COND_TRUE206]] ], [ [[ADD210]], [[COND_FALSE207]] ]
+// CHECK2-NEXT:    [[MUL213:%.*]] = mul nsw i64 [[MUL204]], [[COND212]]
+// CHECK2-NEXT:    [[MUL214:%.*]] = mul nsw i64 [[MUL213]], 128
+// CHECK2-NEXT:    [[DIV215:%.*]] = sdiv i64 [[TMP65]], [[MUL214]]
+// CHECK2-NEXT:    [[TMP70:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP216:%.*]] = icmp eq i64 [[TMP70]], 0
+// CHECK2-NEXT:    br i1 [[CMP216]], label [[COND_TRUE217:%.*]], label [[COND_FALSE218:%.*]]
+// CHECK2:       cond.true217:
+// CHECK2-NEXT:    br label [[COND_END222:%.*]]
+// CHECK2:       cond.false218:
+// CHECK2-NEXT:    [[TMP71:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB219:%.*]] = sub nsw i64 [[TMP71]], 1
+// CHECK2-NEXT:    [[DIV220:%.*]] = sdiv i64 [[SUB219]], 1
+// CHECK2-NEXT:    [[ADD221:%.*]] = add nsw i64 [[DIV220]], 1
+// CHECK2-NEXT:    br label [[COND_END222]]
+// CHECK2:       cond.end222:
+// CHECK2-NEXT:    [[COND223:%.*]] = phi i64 [ 0, [[COND_TRUE217]] ], [ [[ADD221]], [[COND_FALSE218]] ]
+// CHECK2-NEXT:    [[MUL224:%.*]] = mul nsw i64 1, [[COND223]]
+// CHECK2-NEXT:    [[TMP72:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP225:%.*]] = icmp eq i64 [[TMP72]], 0
+// CHECK2-NEXT:    br i1 [[CMP225]], label [[COND_TRUE226:%.*]], label [[COND_FALSE227:%.*]]
+// CHECK2:       cond.true226:
+// CHECK2-NEXT:    br label [[COND_END231:%.*]]
+// CHECK2:       cond.false227:
+// CHECK2-NEXT:    [[TMP73:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB228:%.*]] = sub nsw i64 [[TMP73]], 1
+// CHECK2-NEXT:    [[DIV229:%.*]] = sdiv i64 [[SUB228]], 1
+// CHECK2-NEXT:    [[ADD230:%.*]] = add nsw i64 [[DIV229]], 1
+// CHECK2-NEXT:    br label [[COND_END231]]
+// CHECK2:       cond.end231:
+// CHECK2-NEXT:    [[COND232:%.*]] = phi i64 [ 0, [[COND_TRUE226]] ], [ [[ADD230]], [[COND_FALSE227]] ]
+// CHECK2-NEXT:    [[MUL233:%.*]] = mul nsw i64 [[MUL224]], [[COND232]]
+// CHECK2-NEXT:    [[MUL234:%.*]] = mul nsw i64 [[MUL233]], 128
+// CHECK2-NEXT:    [[MUL235:%.*]] = mul nsw i64 [[DIV215]], [[MUL234]]
+// CHECK2-NEXT:    [[SUB236:%.*]] = sub nsw i64 [[TMP64]], [[MUL235]]
+// CHECK2-NEXT:    [[TMP74:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP237:%.*]] = icmp eq i64 [[TMP74]], 0
+// CHECK2-NEXT:    br i1 [[CMP237]], label [[COND_TRUE238:%.*]], label [[COND_FALSE239:%.*]]
+// CHECK2:       cond.true238:
+// CHECK2-NEXT:    br label [[COND_END243:%.*]]
+// CHECK2:       cond.false239:
+// CHECK2-NEXT:    [[TMP75:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB240:%.*]] = sub nsw i64 [[TMP75]], 1
+// CHECK2-NEXT:    [[DIV241:%.*]] = sdiv i64 [[SUB240]], 1
+// CHECK2-NEXT:    [[ADD242:%.*]] = add nsw i64 [[DIV241]], 1
+// CHECK2-NEXT:    br label [[COND_END243]]
+// CHECK2:       cond.end243:
+// CHECK2-NEXT:    [[COND244:%.*]] = phi i64 [ 0, [[COND_TRUE238]] ], [ [[ADD242]], [[COND_FALSE239]] ]
+// CHECK2-NEXT:    [[MUL245:%.*]] = mul nsw i64 1, [[COND244]]
+// CHECK2-NEXT:    [[MUL246:%.*]] = mul nsw i64 [[MUL245]], 128
+// CHECK2-NEXT:    [[DIV247:%.*]] = sdiv i64 [[SUB236]], [[MUL246]]
+// CHECK2-NEXT:    [[TMP76:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP248:%.*]] = icmp eq i64 [[TMP76]], 0
+// CHECK2-NEXT:    br i1 [[CMP248]], label [[COND_TRUE249:%.*]], label [[COND_FALSE250:%.*]]
+// CHECK2:       cond.true249:
+// CHECK2-NEXT:    br label [[COND_END254:%.*]]
+// CHECK2:       cond.false250:
+// CHECK2-NEXT:    [[TMP77:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB251:%.*]] = sub nsw i64 [[TMP77]], 1
+// CHECK2-NEXT:    [[DIV252:%.*]] = sdiv i64 [[SUB251]], 1
+// CHECK2-NEXT:    [[ADD253:%.*]] = add nsw i64 [[DIV252]], 1
+// CHECK2-NEXT:    br label [[COND_END254]]
+// CHECK2:       cond.end254:
+// CHECK2-NEXT:    [[COND255:%.*]] = phi i64 [ 0, [[COND_TRUE249]] ], [ [[ADD253]], [[COND_FALSE250]] ]
+// CHECK2-NEXT:    [[MUL256:%.*]] = mul nsw i64 1, [[COND255]]
+// CHECK2-NEXT:    [[MUL257:%.*]] = mul nsw i64 [[MUL256]], 128
+// CHECK2-NEXT:    [[MUL258:%.*]] = mul nsw i64 [[DIV247]], [[MUL257]]
+// CHECK2-NEXT:    [[SUB259:%.*]] = sub nsw i64 [[SUB195]], [[MUL258]]
+// CHECK2-NEXT:    [[DIV260:%.*]] = sdiv i64 [[SUB259]], 128
+// CHECK2-NEXT:    [[MUL261:%.*]] = mul nsw i64 [[DIV260]], 1
+// CHECK2-NEXT:    [[ADD262:%.*]] = add nsw i64 0, [[MUL261]]
+// CHECK2-NEXT:    store i64 [[ADD262]], ptr [[DOTPERMUTED_1_IV___BEGIN371]], align 8
+// CHECK2-NEXT:    [[TMP78:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP79:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP80:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP263:%.*]] = icmp eq i64 [[TMP80]], 0
+// CHECK2-NEXT:    br i1 [[CMP263]], label [[COND_TRUE264:%.*]], label [[COND_FALSE265:%.*]]
+// CHECK2:       cond.true264:
+// CHECK2-NEXT:    br label [[COND_END269:%.*]]
+// CHECK2:       cond.false265:
+// CHECK2-NEXT:    [[TMP81:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB266:%.*]] = sub nsw i64 [[TMP81]], 1
+// CHECK2-NEXT:    [[DIV267:%.*]] = sdiv i64 [[SUB266]], 1
+// CHECK2-NEXT:    [[ADD268:%.*]] = add nsw i64 [[DIV267]], 1
+// CHECK2-NEXT:    br label [[COND_END269]]
+// CHECK2:       cond.end269:
+// CHECK2-NEXT:    [[COND270:%.*]] = phi i64 [ 0, [[COND_TRUE264]] ], [ [[ADD268]], [[COND_FALSE265]] ]
+// CHECK2-NEXT:    [[MUL271:%.*]] = mul nsw i64 1, [[COND270]]
+// CHECK2-NEXT:    [[TMP82:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP272:%.*]] = icmp eq i64 [[TMP82]], 0
+// CHECK2-NEXT:    br i1 [[CMP272]], label [[COND_TRUE273:%.*]], label [[COND_FALSE274:%.*]]
+// CHECK2:       cond.true273:
+// CHECK2-NEXT:    br label [[COND_END278:%.*]]
+// CHECK2:       cond.false274:
+// CHECK2-NEXT:    [[TMP83:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB275:%.*]] = sub nsw i64 [[TMP83]], 1
+// CHECK2-NEXT:    [[DIV276:%.*]] = sdiv i64 [[SUB275]], 1
+// CHECK2-NEXT:    [[ADD277:%.*]] = add nsw i64 [[DIV276]], 1
+// CHECK2-NEXT:    br label [[COND_END278]]
+// CHECK2:       cond.end278:
+// CHECK2-NEXT:    [[COND279:%.*]] = phi i64 [ 0, [[COND_TRUE273]] ], [ [[ADD277]], [[COND_FALSE274]] ]
+// CHECK2-NEXT:    [[MUL280:%.*]] = mul nsw i64 [[MUL271]], [[COND279]]
+// CHECK2-NEXT:    [[MUL281:%.*]] = mul nsw i64 [[MUL280]], 128
+// CHECK2-NEXT:    [[DIV282:%.*]] = sdiv i64 [[TMP79]], [[MUL281]]
+// CHECK2-NEXT:    [[TMP84:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP283:%.*]] = icmp eq i64 [[TMP84]], 0
+// CHECK2-NEXT:    br i1 [[CMP283]], label [[COND_TRUE284:%.*]], label [[COND_FALSE285:%.*]]
+// CHECK2:       cond.true284:
+// CHECK2-NEXT:    br label [[COND_END289:%.*]]
+// CHECK2:       cond.false285:
+// CHECK2-NEXT:    [[TMP85:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB286:%.*]] = sub nsw i64 [[TMP85]], 1
+// CHECK2-NEXT:    [[DIV287:%.*]] = sdiv i64 [[SUB286]], 1
+// CHECK2-NEXT:    [[ADD288:%.*]] = add nsw i64 [[DIV287]], 1
+// CHECK2-NEXT:    br label [[COND_END289]]
+// CHECK2:       cond.end289:
+// CHECK2-NEXT:    [[COND290:%.*]] = phi i64 [ 0, [[COND_TRUE284]] ], [ [[ADD288]], [[COND_FALSE285]] ]
+// CHECK2-NEXT:    [[MUL291:%.*]] = mul nsw i64 1, [[COND290]]
+// CHECK2-NEXT:    [[TMP86:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP292:%.*]] = icmp eq i64 [[TMP86]], 0
+// CHECK2-NEXT:    br i1 [[CMP292]], label [[COND_TRUE293:%.*]], label [[COND_FALSE294:%.*]]
+// CHECK2:       cond.true293:
+// CHECK2-NEXT:    br label [[COND_END298:%.*]]
+// CHECK2:       cond.false294:
+// CHECK2-NEXT:    [[TMP87:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB295:%.*]] = sub nsw i64 [[TMP87]], 1
+// CHECK2-NEXT:    [[DIV296:%.*]] = sdiv i64 [[SUB295]], 1
+// CHECK2-NEXT:    [[ADD297:%.*]] = add nsw i64 [[DIV296]], 1
+// CHECK2-NEXT:    br label [[COND_END298]]
+// CHECK2:       cond.end298:
+// CHECK2-NEXT:    [[COND299:%.*]] = phi i64 [ 0, [[COND_TRUE293]] ], [ [[ADD297]], [[COND_FALSE294]] ]
+// CHECK2-NEXT:    [[MUL300:%.*]] = mul nsw i64 [[MUL291]], [[COND299]]
+// CHECK2-NEXT:    [[MUL301:%.*]] = mul nsw i64 [[MUL300]], 128
+// CHECK2-NEXT:    [[MUL302:%.*]] = mul nsw i64 [[DIV282]], [[MUL301]]
+// CHECK2-NEXT:    [[SUB303:%.*]] = sub nsw i64 [[TMP78]], [[MUL302]]
+// CHECK2-NEXT:    [[TMP88:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP89:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP90:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP304:%.*]] = icmp eq i64 [[TMP90]], 0
+// CHECK2-NEXT:    br i1 [[CMP304]], label [[COND_TRUE305:%.*]], label [[COND_FALSE306:%.*]]
+// CHECK2:       cond.true305:
+// CHECK2-NEXT:    br label [[COND_END310:%.*]]
+// CHECK2:       cond.false306:
+// CHECK2-NEXT:    [[TMP91:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB307:%.*]] = sub nsw i64 [[TMP91]], 1
+// CHECK2-NEXT:    [[DIV308:%.*]] = sdiv i64 [[SUB307]], 1
+// CHECK2-NEXT:    [[ADD309:%.*]] = add nsw i64 [[DIV308]], 1
+// CHECK2-NEXT:    br label [[COND_END310]]
+// CHECK2:       cond.end310:
+// CHECK2-NEXT:    [[COND311:%.*]] = phi i64 [ 0, [[COND_TRUE305]] ], [ [[ADD309]], [[COND_FALSE306]] ]
+// CHECK2-NEXT:    [[MUL312:%.*]] = mul nsw i64 1, [[COND311]]
+// CHECK2-NEXT:    [[TMP92:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP313:%.*]] = icmp eq i64 [[TMP92]], 0
+// CHECK2-NEXT:    br i1 [[CMP313]], label [[COND_TRUE314:%.*]], label [[COND_FALSE315:%.*]]
+// CHECK2:       cond.true314:
+// CHECK2-NEXT:    br label [[COND_END319:%.*]]
+// CHECK2:       cond.false315:
+// CHECK2-NEXT:    [[TMP93:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB316:%.*]] = sub nsw i64 [[TMP93]], 1
+// CHECK2-NEXT:    [[DIV317:%.*]] = sdiv i64 [[SUB316]], 1
+// CHECK2-NEXT:    [[ADD318:%.*]] = add nsw i64 [[DIV317]], 1
+// CHECK2-NEXT:    br label [[COND_END319]]
+// CHECK2:       cond.end319:
+// CHECK2-NEXT:    [[COND320:%.*]] = phi i64 [ 0, [[COND_TRUE314]] ], [ [[ADD318]], [[COND_FALSE315]] ]
+// CHECK2-NEXT:    [[MUL321:%.*]] = mul nsw i64 [[MUL312]], [[COND320]]
+// CHECK2-NEXT:    [[MUL322:%.*]] = mul nsw i64 [[MUL321]], 128
+// CHECK2-NEXT:    [[DIV323:%.*]] = sdiv i64 [[TMP89]], [[MUL322]]
+// CHECK2-NEXT:    [[TMP94:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP324:%.*]] = icmp eq i64 [[TMP94]], 0
+// CHECK2-NEXT:    br i1 [[CMP324]], label [[COND_TRUE325:%.*]], label [[COND_FALSE326:%.*]]
+// CHECK2:       cond.true325:
+// CHECK2-NEXT:    br label [[COND_END330:%.*]]
+// CHECK2:       cond.false326:
+// CHECK2-NEXT:    [[TMP95:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB327:%.*]] = sub nsw i64 [[TMP95]], 1
+// CHECK2-NEXT:    [[DIV328:%.*]] = sdiv i64 [[SUB327]], 1
+// CHECK2-NEXT:    [[ADD329:%.*]] = add nsw i64 [[DIV328]], 1
+// CHECK2-NEXT:    br label [[COND_END330]]
+// CHECK2:       cond.end330:
+// CHECK2-NEXT:    [[COND331:%.*]] = phi i64 [ 0, [[COND_TRUE325]] ], [ [[ADD329]], [[COND_FALSE326]] ]
+// CHECK2-NEXT:    [[MUL332:%.*]] = mul nsw i64 1, [[COND331]]
+// CHECK2-NEXT:    [[TMP96:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP333:%.*]] = icmp eq i64 [[TMP96]], 0
+// CHECK2-NEXT:    br i1 [[CMP333]], label [[COND_TRUE334:%.*]], label [[COND_FALSE335:%.*]]
+// CHECK2:       cond.true334:
+// CHECK2-NEXT:    br label [[COND_END339:%.*]]
+// CHECK2:       cond.false335:
+// CHECK2-NEXT:    [[TMP97:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB336:%.*]] = sub nsw i64 [[TMP97]], 1
+// CHECK2-NEXT:    [[DIV337:%.*]] = sdiv i64 [[SUB336]], 1
+// CHECK2-NEXT:    [[ADD338:%.*]] = add nsw i64 [[DIV337]], 1
+// CHECK2-NEXT:    br label [[COND_END339]]
+// CHECK2:       cond.end339:
+// CHECK2-NEXT:    [[COND340:%.*]] = phi i64 [ 0, [[COND_TRUE334]] ], [ [[ADD338]], [[COND_FALSE335]] ]
+// CHECK2-NEXT:    [[MUL341:%.*]] = mul nsw i64 [[MUL332]], [[COND340]]
+// CHECK2-NEXT:    [[MUL342:%.*]] = mul nsw i64 [[MUL341]], 128
+// CHECK2-NEXT:    [[MUL343:%.*]] = mul nsw i64 [[DIV323]], [[MUL342]]
+// CHECK2-NEXT:    [[SUB344:%.*]] = sub nsw i64 [[TMP88]], [[MUL343]]
+// CHECK2-NEXT:    [[TMP98:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP345:%.*]] = icmp eq i64 [[TMP98]], 0
+// CHECK2-NEXT:    br i1 [[CMP345]], label [[COND_TRUE346:%.*]], label [[COND_FALSE347:%.*]]
+// CHECK2:       cond.true346:
+// CHECK2-NEXT:    br label [[COND_END351:%.*]]
+// CHECK2:       cond.false347:
+// CHECK2-NEXT:    [[TMP99:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB348:%.*]] = sub nsw i64 [[TMP99]], 1
+// CHECK2-NEXT:    [[DIV349:%.*]] = sdiv i64 [[SUB348]], 1
+// CHECK2-NEXT:    [[ADD350:%.*]] = add nsw i64 [[DIV349]], 1
+// CHECK2-NEXT:    br label [[COND_END351]]
+// CHECK2:       cond.end351:
+// CHECK2-NEXT:    [[COND352:%.*]] = phi i64 [ 0, [[COND_TRUE346]] ], [ [[ADD350]], [[COND_FALSE347]] ]
+// CHECK2-NEXT:    [[MUL353:%.*]] = mul nsw i64 1, [[COND352]]
+// CHECK2-NEXT:    [[MUL354:%.*]] = mul nsw i64 [[MUL353]], 128
+// CHECK2-NEXT:    [[DIV355:%.*]] = sdiv i64 [[SUB344]], [[MUL354]]
+// CHECK2-NEXT:    [[TMP100:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP356:%.*]] = icmp eq i64 [[TMP100]], 0
+// CHECK2-NEXT:    br i1 [[CMP356]], label [[COND_TRUE357:%.*]], label [[COND_FALSE358:%.*]]
+// CHECK2:       cond.true357:
+// CHECK2-NEXT:    br label [[COND_END362:%.*]]
+// CHECK2:       cond.false358:
+// CHECK2-NEXT:    [[TMP101:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB359:%.*]] = sub nsw i64 [[TMP101]], 1
+// CHECK2-NEXT:    [[DIV360:%.*]] = sdiv i64 [[SUB359]], 1
+// CHECK2-NEXT:    [[ADD361:%.*]] = add nsw i64 [[DIV360]], 1
+// CHECK2-NEXT:    br label [[COND_END362]]
+// CHECK2:       cond.end362:
+// CHECK2-NEXT:    [[COND363:%.*]] = phi i64 [ 0, [[COND_TRUE357]] ], [ [[ADD361]], [[COND_FALSE358]] ]
+// CHECK2-NEXT:    [[MUL364:%.*]] = mul nsw i64 1, [[COND363]]
+// CHECK2-NEXT:    [[MUL365:%.*]] = mul nsw i64 [[MUL364]], 128
+// CHECK2-NEXT:    [[MUL366:%.*]] = mul nsw i64 [[DIV355]], [[MUL365]]
+// CHECK2-NEXT:    [[SUB367:%.*]] = sub nsw i64 [[SUB303]], [[MUL366]]
+// CHECK2-NEXT:    [[TMP102:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP103:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP104:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP368:%.*]] = icmp eq i64 [[TMP104]], 0
+// CHECK2-NEXT:    br i1 [[CMP368]], label [[COND_TRUE369:%.*]], label [[COND_FALSE370:%.*]]
+// CHECK2:       cond.true369:
+// CHECK2-NEXT:    br label [[COND_END374:%.*]]
+// CHECK2:       cond.false370:
+// CHECK2-NEXT:    [[TMP105:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB371:%.*]] = sub nsw i64 [[TMP105]], 1
+// CHECK2-NEXT:    [[DIV372:%.*]] = sdiv i64 [[SUB371]], 1
+// CHECK2-NEXT:    [[ADD373:%.*]] = add nsw i64 [[DIV372]], 1
+// CHECK2-NEXT:    br label [[COND_END374]]
+// CHECK2:       cond.end374:
+// CHECK2-NEXT:    [[COND375:%.*]] = phi i64 [ 0, [[COND_TRUE369]] ], [ [[ADD373]], [[COND_FALSE370]] ]
+// CHECK2-NEXT:    [[MUL376:%.*]] = mul nsw i64 1, [[COND375]]
+// CHECK2-NEXT:    [[TMP106:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP377:%.*]] = icmp eq i64 [[TMP106]], 0
+// CHECK2-NEXT:    br i1 [[CMP377]], label [[COND_TRUE378:%.*]], label [[COND_FALSE379:%.*]]
+// CHECK2:       cond.true378:
+// CHECK2-NEXT:    br label [[COND_END383:%.*]]
+// CHECK2:       cond.false379:
+// CHECK2-NEXT:    [[TMP107:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB380:%.*]] = sub nsw i64 [[TMP107]], 1
+// CHECK2-NEXT:    [[DIV381:%.*]] = sdiv i64 [[SUB380]], 1
+// CHECK2-NEXT:    [[ADD382:%.*]] = add nsw i64 [[DIV381]], 1
+// CHECK2-NEXT:    br label [[COND_END383]]
+// CHECK2:       cond.end383:
+// CHECK2-NEXT:    [[COND384:%.*]] = phi i64 [ 0, [[COND_TRUE378]] ], [ [[ADD382]], [[COND_FALSE379]] ]
+// CHECK2-NEXT:    [[MUL385:%.*]] = mul nsw i64 [[MUL376]], [[COND384]]
+// CHECK2-NEXT:    [[MUL386:%.*]] = mul nsw i64 [[MUL385]], 128
+// CHECK2-NEXT:    [[DIV387:%.*]] = sdiv i64 [[TMP103]], [[MUL386]]
+// CHECK2-NEXT:    [[TMP108:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP388:%.*]] = icmp eq i64 [[TMP108]], 0
+// CHECK2-NEXT:    br i1 [[CMP388]], label [[COND_TRUE389:%.*]], label [[COND_FALSE390:%.*]]
+// CHECK2:       cond.true389:
+// CHECK2-NEXT:    br label [[COND_END394:%.*]]
+// CHECK2:       cond.false390:
+// CHECK2-NEXT:    [[TMP109:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB391:%.*]] = sub nsw i64 [[TMP109]], 1
+// CHECK2-NEXT:    [[DIV392:%.*]] = sdiv i64 [[SUB391]], 1
+// CHECK2-NEXT:    [[ADD393:%.*]] = add nsw i64 [[DIV392]], 1
+// CHECK2-NEXT:    br label [[COND_END394]]
+// CHECK2:       cond.end394:
+// CHECK2-NEXT:    [[COND395:%.*]] = phi i64 [ 0, [[COND_TRUE389]] ], [ [[ADD393]], [[COND_FALSE390]] ]
+// CHECK2-NEXT:    [[MUL396:%.*]] = mul nsw i64 1, [[COND395]]
+// CHECK2-NEXT:    [[TMP110:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP397:%.*]] = icmp eq i64 [[TMP110]], 0
+// CHECK2-NEXT:    br i1 [[CMP397]], label [[COND_TRUE398:%.*]], label [[COND_FALSE399:%.*]]
+// CHECK2:       cond.true398:
+// CHECK2-NEXT:    br label [[COND_END403:%.*]]
+// CHECK2:       cond.false399:
+// CHECK2-NEXT:    [[TMP111:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB400:%.*]] = sub nsw i64 [[TMP111]], 1
+// CHECK2-NEXT:    [[DIV401:%.*]] = sdiv i64 [[SUB400]], 1
+// CHECK2-NEXT:    [[ADD402:%.*]] = add nsw i64 [[DIV401]], 1
+// CHECK2-NEXT:    br label [[COND_END403]]
+// CHECK2:       cond.end403:
+// CHECK2-NEXT:    [[COND404:%.*]] = phi i64 [ 0, [[COND_TRUE398]] ], [ [[ADD402]], [[COND_FALSE399]] ]
+// CHECK2-NEXT:    [[MUL405:%.*]] = mul nsw i64 [[MUL396]], [[COND404]]
+// CHECK2-NEXT:    [[MUL406:%.*]] = mul nsw i64 [[MUL405]], 128
+// CHECK2-NEXT:    [[MUL407:%.*]] = mul nsw i64 [[DIV387]], [[MUL406]]
+// CHECK2-NEXT:    [[SUB408:%.*]] = sub nsw i64 [[TMP102]], [[MUL407]]
+// CHECK2-NEXT:    [[TMP112:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP113:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP114:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP409:%.*]] = icmp eq i64 [[TMP114]], 0
+// CHECK2-NEXT:    br i1 [[CMP409]], label [[COND_TRUE410:%.*]], label [[COND_FALSE411:%.*]]
+// CHECK2:       cond.true410:
+// CHECK2-NEXT:    br label [[COND_END415:%.*]]
+// CHECK2:       cond.false411:
+// CHECK2-NEXT:    [[TMP115:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB412:%.*]] = sub nsw i64 [[TMP115]], 1
+// CHECK2-NEXT:    [[DIV413:%.*]] = sdiv i64 [[SUB412]], 1
+// CHECK2-NEXT:    [[ADD414:%.*]] = add nsw i64 [[DIV413]], 1
+// CHECK2-NEXT:    br label [[COND_END415]]
+// CHECK2:       cond.end415:
+// CHECK2-NEXT:    [[COND416:%.*]] = phi i64 [ 0, [[COND_TRUE410]] ], [ [[ADD414]], [[COND_FALSE411]] ]
+// CHECK2-NEXT:    [[MUL417:%.*]] = mul nsw i64 1, [[COND416]]
+// CHECK2-NEXT:    [[TMP116:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP418:%.*]] = icmp eq i64 [[TMP116]], 0
+// CHECK2-NEXT:    br i1 [[CMP418]], label [[COND_TRUE419:%.*]], label [[COND_FALSE420:%.*]]
+// CHECK2:       cond.true419:
+// CHECK2-NEXT:    br label [[COND_END424:%.*]]
+// CHECK2:       cond.false420:
+// CHECK2-NEXT:    [[TMP117:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB421:%.*]] = sub nsw i64 [[TMP117]], 1
+// CHECK2-NEXT:    [[DIV422:%.*]] = sdiv i64 [[SUB421]], 1
+// CHECK2-NEXT:    [[ADD423:%.*]] = add nsw i64 [[DIV422]], 1
+// CHECK2-NEXT:    br label [[COND_END424]]
+// CHECK2:       cond.end424:
+// CHECK2-NEXT:    [[COND425:%.*]] = phi i64 [ 0, [[COND_TRUE419]] ], [ [[ADD423]], [[COND_FALSE420]] ]
+// CHECK2-NEXT:    [[MUL426:%.*]] = mul nsw i64 [[MUL417]], [[COND425]]
+// CHECK2-NEXT:    [[MUL427:%.*]] = mul nsw i64 [[MUL426]], 128
+// CHECK2-NEXT:    [[DIV428:%.*]] = sdiv i64 [[TMP113]], [[MUL427]]
+// CHECK2-NEXT:    [[TMP118:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[CMP429:%.*]] = icmp eq i64 [[TMP118]], 0
+// CHECK2-NEXT:    br i1 [[CMP429]], label [[COND_TRUE430:%.*]], label [[COND_FALSE431:%.*]]
+// CHECK2:       cond.true430:
+// CHECK2-NEXT:    br label [[COND_END435:%.*]]
+// CHECK2:       cond.false431:
+// CHECK2-NEXT:    [[TMP119:%.*]] = load i64, ptr [[DOTDIFF40]], align 8
+// CHECK2-NEXT:    [[SUB432:%.*]] = sub nsw i64 [[TMP119]], 1
+// CHECK2-NEXT:    [[DIV433:%.*]] = sdiv i64 [[SUB432]], 1
+// CHECK2-NEXT:    [[ADD434:%.*]] = add nsw i64 [[DIV433]], 1
+// CHECK2-NEXT:    br label [[COND_END435]]
+// CHECK2:       cond.end435:
+// CHECK2-NEXT:    [[COND436:%.*]] = phi i64 [ 0, [[COND_TRUE430]] ], [ [[ADD434]], [[COND_FALSE431]] ]
+// CHECK2-NEXT:    [[MUL437:%.*]] = mul nsw i64 1, [[COND436]]
+// CHECK2-NEXT:    [[TMP120:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP438:%.*]] = icmp eq i64 [[TMP120]], 0
+// CHECK2-NEXT:    br i1 [[CMP438]], label [[COND_TRUE439:%.*]], label [[COND_FALSE440:%.*]]
+// CHECK2:       cond.true439:
+// CHECK2-NEXT:    br label [[COND_END444:%.*]]
+// CHECK2:       cond.false440:
+// CHECK2-NEXT:    [[TMP121:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB441:%.*]] = sub nsw i64 [[TMP121]], 1
+// CHECK2-NEXT:    [[DIV442:%.*]] = sdiv i64 [[SUB441]], 1
+// CHECK2-NEXT:    [[ADD443:%.*]] = add nsw i64 [[DIV442]], 1
+// CHECK2-NEXT:    br label [[COND_END444]]
+// CHECK2:       cond.end444:
+// CHECK2-NEXT:    [[COND445:%.*]] = phi i64 [ 0, [[COND_TRUE439]] ], [ [[ADD443]], [[COND_FALSE440]] ]
+// CHECK2-NEXT:    [[MUL446:%.*]] = mul nsw i64 [[MUL437]], [[COND445]]
+// CHECK2-NEXT:    [[MUL447:%.*]] = mul nsw i64 [[MUL446]], 128
+// CHECK2-NEXT:    [[MUL448:%.*]] = mul nsw i64 [[DIV428]], [[MUL447]]
+// CHECK2-NEXT:    [[SUB449:%.*]] = sub nsw i64 [[TMP112]], [[MUL448]]
+// CHECK2-NEXT:    [[TMP122:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP450:%.*]] = icmp eq i64 [[TMP122]], 0
+// CHECK2-NEXT:    br i1 [[CMP450]], label [[COND_TRUE451:%.*]], label [[COND_FALSE452:%.*]]
+// CHECK2:       cond.true451:
+// CHECK2-NEXT:    br label [[COND_END456:%.*]]
+// CHECK2:       cond.false452:
+// CHECK2-NEXT:    [[TMP123:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB453:%.*]] = sub nsw i64 [[TMP123]], 1
+// CHECK2-NEXT:    [[DIV454:%.*]] = sdiv i64 [[SUB453]], 1
+// CHECK2-NEXT:    [[ADD455:%.*]] = add nsw i64 [[DIV454]], 1
+// CHECK2-NEXT:    br label [[COND_END456]]
+// CHECK2:       cond.end456:
+// CHECK2-NEXT:    [[COND457:%.*]] = phi i64 [ 0, [[COND_TRUE451]] ], [ [[ADD455]], [[COND_FALSE452]] ]
+// CHECK2-NEXT:    [[MUL458:%.*]] = mul nsw i64 1, [[COND457]]
+// CHECK2-NEXT:    [[MUL459:%.*]] = mul nsw i64 [[MUL458]], 128
+// CHECK2-NEXT:    [[DIV460:%.*]] = sdiv i64 [[SUB449]], [[MUL459]]
+// CHECK2-NEXT:    [[TMP124:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[CMP461:%.*]] = icmp eq i64 [[TMP124]], 0
+// CHECK2-NEXT:    br i1 [[CMP461]], label [[COND_TRUE462:%.*]], label [[COND_FALSE463:%.*]]
+// CHECK2:       cond.true462:
+// CHECK2-NEXT:    br label [[COND_END467:%.*]]
+// CHECK2:       cond.false463:
+// CHECK2-NEXT:    [[TMP125:%.*]] = load i64, ptr [[DOTDIFF44]], align 8
+// CHECK2-NEXT:    [[SUB464:%.*]] = sub nsw i64 [[TMP125]], 1
+// CHECK2-NEXT:    [[DIV465:%.*]] = sdiv i64 [[SUB464]], 1
+// CHECK2-NEXT:    [[ADD466:%.*]] = add nsw i64 [[DIV465]], 1
+// CHECK2-NEXT:    br label [[COND_END467]]
+// CHECK2:       cond.end467:
+// CHECK2-NEXT:    [[COND468:%.*]] = phi i64 [ 0, [[COND_TRUE462]] ], [ [[ADD466]], [[COND_FALSE463]] ]
+// CHECK2-NEXT:    [[MUL469:%.*]] = mul nsw i64 1, [[COND468]]
+// CHECK2-NEXT:    [[MUL470:%.*]] = mul nsw i64 [[MUL469]], 128
+// CHECK2-NEXT:    [[MUL471:%.*]] = mul nsw i64 [[DIV460]], [[MUL470]]
+// CHECK2-NEXT:    [[SUB472:%.*]] = sub nsw i64 [[SUB408]], [[MUL471]]
+// CHECK2-NEXT:    [[DIV473:%.*]] = sdiv i64 [[SUB472]], 128
+// CHECK2-NEXT:    [[MUL474:%.*]] = mul nsw i64 [[DIV473]], 128
+// CHECK2-NEXT:    [[SUB475:%.*]] = sub nsw i64 [[SUB367]], [[MUL474]]
+// CHECK2-NEXT:    [[MUL476:%.*]] = mul nsw i64 [[SUB475]], 1
+// CHECK2-NEXT:    [[ADD477:%.*]] = add nsw i64 0, [[MUL476]]
+// CHECK2-NEXT:    [[CONV478:%.*]] = trunc i64 [[ADD477]] to i32
+// CHECK2-NEXT:    store i32 [[CONV478]], ptr [[J72]], align 4
+// CHECK2-NEXT:    [[TMP126:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_12]], align 8
+// CHECK2-NEXT:    [[TMP127:%.*]] = load i64, ptr [[DOTPERMUTED_0_IV___BEGIN470]], align 8
+// CHECK2-NEXT:    [[MUL479:%.*]] = mul nsw i64 [[TMP127]], 1
+// CHECK2-NEXT:    [[ADD_PTR480:%.*]] = getelementptr inbounds double, ptr [[TMP126]], i64 [[MUL479]]
+// CHECK2-NEXT:    store ptr [[ADD_PTR480]], ptr [[__BEGIN4]], align 8
+// CHECK2-NEXT:    [[TMP128:%.*]] = load ptr, ptr [[__BEGIN4]], align 8
+// CHECK2-NEXT:    store ptr [[TMP128]], ptr [[BB]], align 8
+// CHECK2-NEXT:    [[TMP129:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
+// CHECK2-NEXT:    [[TMP130:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN371]], align 8
+// CHECK2-NEXT:    [[MUL481:%.*]] = mul nsw i64 [[TMP130]], 1
+// CHECK2-NEXT:    [[ADD_PTR482:%.*]] = getelementptr inbounds double, ptr [[TMP129]], i64 [[MUL481]]
+// CHECK2-NEXT:    store ptr [[ADD_PTR482]], ptr [[__BEGIN3]], align 8
+// CHECK2-NEXT:    [[TMP131:%.*]] = load ptr, ptr [[__BEGIN3]], align 8
+// CHECK2-NEXT:    [[TMP132:%.*]] = load double, ptr [[TMP131]], align 8
+// CHECK2-NEXT:    store double [[TMP132]], ptr [[AA]], align 8
+// CHECK2-NEXT:    [[TMP133:%.*]] = load i32, ptr [[I69]], align 4
+// CHECK2-NEXT:    [[TMP134:%.*]] = load double, ptr [[C]], align 8
+// CHECK2-NEXT:    [[TMP135:%.*]] = load double, ptr [[AA]], align 8
+// CHECK2-NEXT:    [[TMP136:%.*]] = load double, ptr [[D]], align 8
+// CHECK2-NEXT:    [[TMP137:%.*]] = load ptr, ptr [[BB]], align 8, !nonnull [[META4]], !align [[META5]]
+// CHECK2-NEXT:    [[TMP138:%.*]] = load double, ptr [[TMP137]], align 8
+// CHECK2-NEXT:    [[TMP139:%.*]] = load i32, ptr [[J72]], align 4
+// CHECK2-NEXT:    call void (...) @body(i32 noundef [[TMP133]], double noundef [[TMP134]], double noundef [[TMP135]], double noundef [[TMP136]], double noundef [[TMP138]], i32 noundef [[TMP139]])
 // CHECK2-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // CHECK2:       omp.body.continue:
 // CHECK2-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // CHECK2:       omp.inner.for.inc:
-// CHECK2-NEXT:    [[TMP95:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[ADD234:%.*]] = add nsw i64 [[TMP95]], 1
-// CHECK2-NEXT:    store i64 [[ADD234]], ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP140:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[ADD483:%.*]] = add nsw i64 [[TMP140]], 1
+// CHECK2-NEXT:    store i64 [[ADD483]], ptr [[DOTOMP_IV]], align 8
 // CHECK2-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // CHECK2:       omp.inner.for.end:
 // CHECK2-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
@@ -2961,12 +4499,14 @@ extern "C" void foo10() {
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTNEW_STEP:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_2:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[J:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_5:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_6:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTNEW_STEP7:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_8:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTDIFF8:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_10:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTPERMUTED_0_IV_J:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTPERMUTED_1_IV_I:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    store i32 [[START1]], ptr [[START1_ADDR]], align 4
@@ -2986,91 +4526,113 @@ extern "C" void foo10() {
 // CHECK2-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // CHECK2-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // CHECK2-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], [[TMP5]]
-// CHECK2-NEXT:    [[SUB3:%.*]] = sub i32 [[SUB]], 1
-// CHECK2-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
-// CHECK2-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB3]], [[TMP6]]
+// CHECK2-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// CHECK2-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// CHECK2-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP6]], 0
+// CHECK2-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK2:       cond.true:
+// CHECK2-NEXT:    br label [[COND_END:%.*]]
+// CHECK2:       cond.false:
+// CHECK2-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// CHECK2-NEXT:    [[SUB3:%.*]] = sub i32 [[TMP7]], 1
+// CHECK2-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
+// CHECK2-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB3]], [[TMP8]]
 // CHECK2-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
-// CHECK2-NEXT:    [[SUB4:%.*]] = sub i32 [[ADD]], 1
+// CHECK2-NEXT:    br label [[COND_END]]
+// CHECK2:       cond.end:
+// CHECK2-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// CHECK2-NEXT:    [[SUB4:%.*]] = sub i32 [[COND]], 1
 // CHECK2-NEXT:    store i32 [[SUB4]], ptr [[DOTCAPTURE_EXPR_2]], align 4
-// CHECK2-NEXT:    [[TMP8:%.*]] = load i32, ptr [[START2_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP8]], ptr [[J]], align 4
 // CHECK2-NEXT:    [[TMP9:%.*]] = load i32, ptr [[START2_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP9]], ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[TMP10:%.*]] = load i32, ptr [[END2_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP10]], ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP11:%.*]] = load i32, ptr [[STEP2_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP11]], ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB9:%.*]] = sub i32 [[TMP12]], [[TMP13]]
-// CHECK2-NEXT:    [[SUB10:%.*]] = sub i32 [[SUB9]], 1
-// CHECK2-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV12:%.*]] = udiv i32 [[SUB10]], [[TMP14]]
-// CHECK2-NEXT:    [[ADD11:%.*]] = add i32 [[DIV12]], 1
-// CHECK2-NEXT:    [[SUB13:%.*]] = sub i32 [[ADD11]], 1
-// CHECK2-NEXT:    store i32 [[SUB13]], ptr [[DOTCAPTURE_EXPR_8]], align 4
+// CHECK2-NEXT:    store i32 [[TMP9]], ptr [[J]], align 4
+// CHECK2-NEXT:    [[TMP10:%.*]] = load i32, ptr [[START2_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP10]], ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK2-NEXT:    [[TMP11:%.*]] = load i32, ptr [[END2_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP11]], ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK2-NEXT:    [[TMP12:%.*]] = load i32, ptr [[STEP2_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP12]], ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK2-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK2-NEXT:    [[SUB9:%.*]] = sub i32 [[TMP13]], [[TMP14]]
+// CHECK2-NEXT:    store i32 [[SUB9]], ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP11:%.*]] = icmp eq i32 [[TMP15]], 0
+// CHECK2-NEXT:    br i1 [[CMP11]], label [[COND_TRUE12:%.*]], label [[COND_FALSE13:%.*]]
+// CHECK2:       cond.true12:
+// CHECK2-NEXT:    br label [[COND_END17:%.*]]
+// CHECK2:       cond.false13:
+// CHECK2-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB14:%.*]] = sub i32 [[TMP16]], 1
+// CHECK2-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV15:%.*]] = udiv i32 [[SUB14]], [[TMP17]]
+// CHECK2-NEXT:    [[ADD16:%.*]] = add i32 [[DIV15]], 1
+// CHECK2-NEXT:    br label [[COND_END17]]
+// CHECK2:       cond.end17:
+// CHECK2-NEXT:    [[COND18:%.*]] = phi i32 [ 0, [[COND_TRUE12]] ], [ [[ADD16]], [[COND_FALSE13]] ]
+// CHECK2-NEXT:    [[SUB19:%.*]] = sub i32 [[COND18]], 1
+// CHECK2-NEXT:    store i32 [[SUB19]], ptr [[DOTCAPTURE_EXPR_10]], align 4
 // CHECK2-NEXT:    store i32 0, ptr [[DOTPERMUTED_0_IV_J]], align 4
 // CHECK2-NEXT:    br label [[FOR_COND:%.*]]
 // CHECK2:       for.cond:
-// CHECK2-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_J]], align 4
-// CHECK2-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
-// CHECK2-NEXT:    [[ADD14:%.*]] = add i32 [[TMP17]], 1
-// CHECK2-NEXT:    [[CMP:%.*]] = icmp ne i32 [[ADD14]], 0
-// CHECK2-NEXT:    br i1 [[CMP]], label [[LAND_LHS_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK2-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_J]], align 4
+// CHECK2-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
+// CHECK2-NEXT:    [[ADD20:%.*]] = add i32 [[TMP19]], 1
+// CHECK2-NEXT:    [[CMP21:%.*]] = icmp ne i32 [[ADD20]], 0
+// CHECK2-NEXT:    br i1 [[CMP21]], label [[LAND_LHS_TRUE:%.*]], label [[COND_FALSE26:%.*]]
 // CHECK2:       land.lhs.true:
-// CHECK2-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK2-NEXT:    [[ADD15:%.*]] = add i32 [[TMP18]], 1
-// CHECK2-NEXT:    [[CMP16:%.*]] = icmp ne i32 [[ADD15]], 0
-// CHECK2-NEXT:    br i1 [[CMP16]], label [[COND_TRUE:%.*]], label [[COND_FALSE]]
-// CHECK2:       cond.true:
-// CHECK2-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK2-NEXT:    [[ADD17:%.*]] = add i32 [[TMP19]], 1
-// CHECK2-NEXT:    br label [[COND_END:%.*]]
-// CHECK2:       cond.false:
-// CHECK2-NEXT:    br label [[COND_END]]
-// CHECK2:       cond.end:
-// CHECK2-NEXT:    [[COND:%.*]] = phi i32 [ [[ADD17]], [[COND_TRUE]] ], [ 0, [[COND_FALSE]] ]
-// CHECK2-NEXT:    [[CMP18:%.*]] = icmp ult i32 [[TMP16]], [[COND]]
-// CHECK2-NEXT:    br i1 [[CMP18]], label [[FOR_BODY:%.*]], label [[FOR_END28:%.*]]
+// CHECK2-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK2-NEXT:    [[ADD22:%.*]] = add i32 [[TMP20]], 1
+// CHECK2-NEXT:    [[CMP23:%.*]] = icmp ne i32 [[ADD22]], 0
+// CHECK2-NEXT:    br i1 [[CMP23]], label [[COND_TRUE24:%.*]], label [[COND_FALSE26]]
+// CHECK2:       cond.true24:
+// CHECK2-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK2-NEXT:    [[ADD25:%.*]] = add i32 [[TMP21]], 1
+// CHECK2-NEXT:    br label [[COND_END27:%.*]]
+// CHECK2:       cond.false26:
+// CHECK2-NEXT:    br label [[COND_END27]]
+// CHECK2:       cond.end27:
+// CHECK2-NEXT:    [[COND28:%.*]] = phi i32 [ [[ADD25]], [[COND_TRUE24]] ], [ 0, [[COND_FALSE26]] ]
+// CHECK2-NEXT:    [[CMP29:%.*]] = icmp ult i32 [[TMP18]], [[COND28]]
+// CHECK2-NEXT:    br i1 [[CMP29]], label [[FOR_BODY:%.*]], label [[FOR_END39:%.*]]
 // CHECK2:       for.body:
-// CHECK2-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_J]], align 4
-// CHECK2-NEXT:    [[TMP22:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[MUL:%.*]] = mul i32 [[TMP21]], [[TMP22]]
-// CHECK2-NEXT:    [[ADD19:%.*]] = add i32 [[TMP20]], [[MUL]]
-// CHECK2-NEXT:    store i32 [[ADD19]], ptr [[J]], align 4
+// CHECK2-NEXT:    [[TMP22:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK2-NEXT:    [[TMP23:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_J]], align 4
+// CHECK2-NEXT:    [[TMP24:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[MUL:%.*]] = mul i32 [[TMP23]], [[TMP24]]
+// CHECK2-NEXT:    [[ADD30:%.*]] = add i32 [[TMP22]], [[MUL]]
+// CHECK2-NEXT:    store i32 [[ADD30]], ptr [[J]], align 4
 // CHECK2-NEXT:    store i32 0, ptr [[DOTPERMUTED_1_IV_I]], align 4
-// CHECK2-NEXT:    br label [[FOR_COND20:%.*]]
-// CHECK2:       for.cond20:
-// CHECK2-NEXT:    [[TMP23:%.*]] = load i32, ptr [[DOTPERMUTED_1_IV_I]], align 4
-// CHECK2-NEXT:    [[TMP24:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
-// CHECK2-NEXT:    [[ADD21:%.*]] = add i32 [[TMP24]], 1
-// CHECK2-NEXT:    [[CMP22:%.*]] = icmp ult i32 [[TMP23]], [[ADD21]]
-// CHECK2-NEXT:    br i1 [[CMP22]], label [[FOR_BODY23:%.*]], label [[FOR_END:%.*]]
-// CHECK2:       for.body23:
-// CHECK2-NEXT:    [[TMP25:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK2-NEXT:    [[TMP26:%.*]] = load i32, ptr [[DOTPERMUTED_1_IV_I]], align 4
-// CHECK2-NEXT:    [[TMP27:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
-// CHECK2-NEXT:    [[MUL24:%.*]] = mul i32 [[TMP26]], [[TMP27]]
-// CHECK2-NEXT:    [[ADD25:%.*]] = add i32 [[TMP25]], [[MUL24]]
-// CHECK2-NEXT:    store i32 [[ADD25]], ptr [[I]], align 4
-// CHECK2-NEXT:    [[TMP28:%.*]] = load i32, ptr [[I]], align 4
-// CHECK2-NEXT:    [[TMP29:%.*]] = load i32, ptr [[J]], align 4
-// CHECK2-NEXT:    call void (...) @body(i32 noundef [[TMP28]], i32 noundef [[TMP29]])
+// CHECK2-NEXT:    br label [[FOR_COND31:%.*]]
+// CHECK2:       for.cond31:
+// CHECK2-NEXT:    [[TMP25:%.*]] = load i32, ptr [[DOTPERMUTED_1_IV_I]], align 4
+// CHECK2-NEXT:    [[TMP26:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_2]], align 4
+// CHECK2-NEXT:    [[ADD32:%.*]] = add i32 [[TMP26]], 1
+// CHECK2-NEXT:    [[CMP33:%.*]] = icmp ult i32 [[TMP25]], [[ADD32]]
+// CHECK2-NEXT:    br i1 [[CMP33]], label [[FOR_BODY34:%.*]], label [[FOR_END:%.*]]
+// CHECK2:       for.body34:
+// CHECK2-NEXT:    [[TMP27:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK2-NEXT:    [[TMP28:%.*]] = load i32, ptr [[DOTPERMUTED_1_IV_I]], align 4
+// CHECK2-NEXT:    [[TMP29:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
+// CHECK2-NEXT:    [[MUL35:%.*]] = mul i32 [[TMP28]], [[TMP29]]
+// CHECK2-NEXT:    [[ADD36:%.*]] = add i32 [[TMP27]], [[MUL35]]
+// CHECK2-NEXT:    store i32 [[ADD36]], ptr [[I]], align 4
+// CHECK2-NEXT:    [[TMP30:%.*]] = load i32, ptr [[I]], align 4
+// CHECK2-NEXT:    [[TMP31:%.*]] = load i32, ptr [[J]], align 4
+// CHECK2-NEXT:    call void (...) @body(i32 noundef [[TMP30]], i32 noundef [[TMP31]])
 // CHECK2-NEXT:    br label [[FOR_INC:%.*]]
 // CHECK2:       for.inc:
-// CHECK2-NEXT:    [[TMP30:%.*]] = load i32, ptr [[DOTPERMUTED_1_IV_I]], align 4
-// CHECK2-NEXT:    [[INC:%.*]] = add i32 [[TMP30]], 1
+// CHECK2-NEXT:    [[TMP32:%.*]] = load i32, ptr [[DOTPERMUTED_1_IV_I]], align 4
+// CHECK2-NEXT:    [[INC:%.*]] = add i32 [[TMP32]], 1
 // CHECK2-NEXT:    store i32 [[INC]], ptr [[DOTPERMUTED_1_IV_I]], align 4
-// CHECK2-NEXT:    br label [[FOR_COND20]], !llvm.loop [[LOOP6:![0-9]+]]
+// CHECK2-NEXT:    br label [[FOR_COND31]], !llvm.loop [[LOOP6:![0-9]+]]
 // CHECK2:       for.end:
-// CHECK2-NEXT:    br label [[FOR_INC26:%.*]]
-// CHECK2:       for.inc26:
-// CHECK2-NEXT:    [[TMP31:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_J]], align 4
-// CHECK2-NEXT:    [[INC27:%.*]] = add i32 [[TMP31]], 1
-// CHECK2-NEXT:    store i32 [[INC27]], ptr [[DOTPERMUTED_0_IV_J]], align 4
+// CHECK2-NEXT:    br label [[FOR_INC37:%.*]]
+// CHECK2:       for.inc37:
+// CHECK2-NEXT:    [[TMP33:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_J]], align 4
+// CHECK2-NEXT:    [[INC38:%.*]] = add i32 [[TMP33]], 1
+// CHECK2-NEXT:    store i32 [[INC38]], ptr [[DOTPERMUTED_0_IV_J]], align 4
 // CHECK2-NEXT:    br label [[FOR_COND]], !llvm.loop [[LOOP7:![0-9]+]]
-// CHECK2:       for.end28:
+// CHECK2:       for.end39:
 // CHECK2-NEXT:    ret void
 //
 //
@@ -3590,6 +5152,7 @@ extern "C" void foo10() {
 // CHECK2-NEXT:    [[__BEGIN2:%.*]] = alloca ptr, align 8
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca ptr, align 8
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_3:%.*]] = alloca ptr, align 8
+// CHECK2-NEXT:    [[DOTDIFF:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_4:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[I:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTPERMUTED_0_IV_I:%.*]] = alloca i32, align 4
@@ -3615,68 +5178,79 @@ extern "C" void foo10() {
 // CHECK2-NEXT:    [[SUB_PTR_RHS_CAST:%.*]] = ptrtoaddr ptr [[TMP5]] to i64
 // CHECK2-NEXT:    [[SUB_PTR_SUB:%.*]] = sub i64 [[SUB_PTR_LHS_CAST]], [[SUB_PTR_RHS_CAST]]
 // CHECK2-NEXT:    [[SUB_PTR_DIV:%.*]] = sdiv exact i64 [[SUB_PTR_SUB]], 8
-// CHECK2-NEXT:    [[SUB:%.*]] = sub nsw i64 [[SUB_PTR_DIV]], 1
-// CHECK2-NEXT:    [[ADD:%.*]] = add nsw i64 [[SUB]], 1
-// CHECK2-NEXT:    [[DIV:%.*]] = sdiv i64 [[ADD]], 1
-// CHECK2-NEXT:    [[SUB5:%.*]] = sub nsw i64 [[DIV]], 1
+// CHECK2-NEXT:    store i64 [[SUB_PTR_DIV]], ptr [[DOTDIFF]], align 8
+// CHECK2-NEXT:    [[TMP6:%.*]] = load i64, ptr [[DOTDIFF]], align 8
+// CHECK2-NEXT:    [[CMP:%.*]] = icmp eq i64 [[TMP6]], 0
+// CHECK2-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK2:       cond.true:
+// CHECK2-NEXT:    br label [[COND_END:%.*]]
+// CHECK2:       cond.false:
+// CHECK2-NEXT:    [[TMP7:%.*]] = load i64, ptr [[DOTDIFF]], align 8
+// CHECK2-NEXT:    [[SUB:%.*]] = sub nsw i64 [[TMP7]], 1
+// CHECK2-NEXT:    [[DIV:%.*]] = sdiv i64 [[SUB]], 1
+// CHECK2-NEXT:    [[ADD:%.*]] = add nsw i64 [[DIV]], 1
+// CHECK2-NEXT:    br label [[COND_END]]
+// CHECK2:       cond.end:
+// CHECK2-NEXT:    [[COND:%.*]] = phi i64 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// CHECK2-NEXT:    [[SUB5:%.*]] = sub nsw i64 [[COND]], 1
 // CHECK2-NEXT:    store i64 [[SUB5]], ptr [[DOTCAPTURE_EXPR_4]], align 8
 // CHECK2-NEXT:    store i32 0, ptr [[I]], align 4
 // CHECK2-NEXT:    store i32 0, ptr [[DOTPERMUTED_0_IV_I]], align 4
 // CHECK2-NEXT:    br label [[FOR_COND:%.*]]
 // CHECK2:       for.cond:
-// CHECK2-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_I]], align 4
-// CHECK2-NEXT:    [[TMP7:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_4]], align 8
-// CHECK2-NEXT:    [[ADD6:%.*]] = add nsw i64 [[TMP7]], 1
-// CHECK2-NEXT:    [[CMP:%.*]] = icmp ne i64 [[ADD6]], 0
-// CHECK2-NEXT:    br i1 [[CMP]], label [[LAND_RHS:%.*]], label [[LAND_END:%.*]]
+// CHECK2-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_I]], align 4
+// CHECK2-NEXT:    [[TMP9:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_4]], align 8
+// CHECK2-NEXT:    [[ADD6:%.*]] = add nsw i64 [[TMP9]], 1
+// CHECK2-NEXT:    [[CMP7:%.*]] = icmp ne i64 [[ADD6]], 0
+// CHECK2-NEXT:    br i1 [[CMP7]], label [[LAND_RHS:%.*]], label [[LAND_END:%.*]]
 // CHECK2:       land.rhs:
 // CHECK2-NEXT:    br label [[LAND_END]]
 // CHECK2:       land.end:
-// CHECK2-NEXT:    [[TMP8:%.*]] = phi i1 [ false, [[FOR_COND]] ], [ true, [[LAND_RHS]] ]
-// CHECK2-NEXT:    [[TMP9:%.*]] = zext i1 [[TMP8]] to i64
-// CHECK2-NEXT:    [[COND:%.*]] = select i1 [[TMP8]], i32 21, i32 0
-// CHECK2-NEXT:    [[CMP7:%.*]] = icmp slt i32 [[TMP6]], [[COND]]
-// CHECK2-NEXT:    br i1 [[CMP7]], label [[FOR_BODY:%.*]], label [[FOR_END17:%.*]]
+// CHECK2-NEXT:    [[TMP10:%.*]] = phi i1 [ false, [[FOR_COND]] ], [ true, [[LAND_RHS]] ]
+// CHECK2-NEXT:    [[TMP11:%.*]] = zext i1 [[TMP10]] to i64
+// CHECK2-NEXT:    [[COND8:%.*]] = select i1 [[TMP10]], i32 21, i32 0
+// CHECK2-NEXT:    [[CMP9:%.*]] = icmp slt i32 [[TMP8]], [[COND8]]
+// CHECK2-NEXT:    br i1 [[CMP9]], label [[FOR_BODY:%.*]], label [[FOR_END19:%.*]]
 // CHECK2:       for.body:
-// CHECK2-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_I]], align 4
-// CHECK2-NEXT:    [[MUL:%.*]] = mul nsw i32 [[TMP10]], 2
-// CHECK2-NEXT:    [[ADD8:%.*]] = add nsw i32 0, [[MUL]]
-// CHECK2-NEXT:    store i32 [[ADD8]], ptr [[I]], align 4
+// CHECK2-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_I]], align 4
+// CHECK2-NEXT:    [[MUL:%.*]] = mul nsw i32 [[TMP12]], 2
+// CHECK2-NEXT:    [[ADD10:%.*]] = add nsw i32 0, [[MUL]]
+// CHECK2-NEXT:    store i32 [[ADD10]], ptr [[I]], align 4
 // CHECK2-NEXT:    store i64 0, ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
-// CHECK2-NEXT:    br label [[FOR_COND9:%.*]]
-// CHECK2:       for.cond9:
-// CHECK2-NEXT:    [[TMP11:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
-// CHECK2-NEXT:    [[TMP12:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_4]], align 8
-// CHECK2-NEXT:    [[ADD10:%.*]] = add nsw i64 [[TMP12]], 1
-// CHECK2-NEXT:    [[CMP11:%.*]] = icmp slt i64 [[TMP11]], [[ADD10]]
-// CHECK2-NEXT:    br i1 [[CMP11]], label [[FOR_BODY12:%.*]], label [[FOR_END:%.*]]
-// CHECK2:       for.body12:
-// CHECK2-NEXT:    [[TMP13:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
-// CHECK2-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
-// CHECK2-NEXT:    [[MUL13:%.*]] = mul nsw i64 [[TMP14]], 1
-// CHECK2-NEXT:    [[ADD_PTR14:%.*]] = getelementptr inbounds double, ptr [[TMP13]], i64 [[MUL13]]
-// CHECK2-NEXT:    store ptr [[ADD_PTR14]], ptr [[__BEGIN2]], align 8
-// CHECK2-NEXT:    [[TMP15:%.*]] = load ptr, ptr [[__BEGIN2]], align 8
-// CHECK2-NEXT:    store ptr [[TMP15]], ptr [[V]], align 8
-// CHECK2-NEXT:    [[TMP16:%.*]] = load double, ptr [[C]], align 8
-// CHECK2-NEXT:    [[TMP17:%.*]] = load ptr, ptr [[V]], align 8, !nonnull [[META4]], !align [[META5]]
-// CHECK2-NEXT:    [[TMP18:%.*]] = load double, ptr [[TMP17]], align 8
-// CHECK2-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I]], align 4
-// CHECK2-NEXT:    call void (...) @body(double noundef [[TMP16]], double noundef [[TMP18]], i32 noundef [[TMP19]])
+// CHECK2-NEXT:    br label [[FOR_COND11:%.*]]
+// CHECK2:       for.cond11:
+// CHECK2-NEXT:    [[TMP13:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
+// CHECK2-NEXT:    [[TMP14:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_4]], align 8
+// CHECK2-NEXT:    [[ADD12:%.*]] = add nsw i64 [[TMP14]], 1
+// CHECK2-NEXT:    [[CMP13:%.*]] = icmp slt i64 [[TMP13]], [[ADD12]]
+// CHECK2-NEXT:    br i1 [[CMP13]], label [[FOR_BODY14:%.*]], label [[FOR_END:%.*]]
+// CHECK2:       for.body14:
+// CHECK2-NEXT:    [[TMP15:%.*]] = load ptr, ptr [[DOTCAPTURE_EXPR_]], align 8
+// CHECK2-NEXT:    [[TMP16:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
+// CHECK2-NEXT:    [[MUL15:%.*]] = mul nsw i64 [[TMP16]], 1
+// CHECK2-NEXT:    [[ADD_PTR16:%.*]] = getelementptr inbounds double, ptr [[TMP15]], i64 [[MUL15]]
+// CHECK2-NEXT:    store ptr [[ADD_PTR16]], ptr [[__BEGIN2]], align 8
+// CHECK2-NEXT:    [[TMP17:%.*]] = load ptr, ptr [[__BEGIN2]], align 8
+// CHECK2-NEXT:    store ptr [[TMP17]], ptr [[V]], align 8
+// CHECK2-NEXT:    [[TMP18:%.*]] = load double, ptr [[C]], align 8
+// CHECK2-NEXT:    [[TMP19:%.*]] = load ptr, ptr [[V]], align 8, !nonnull [[META4]], !align [[META5]]
+// CHECK2-NEXT:    [[TMP20:%.*]] = load double, ptr [[TMP19]], align 8
+// CHECK2-NEXT:    [[TMP21:%.*]] = load i32, ptr [[I]], align 4
+// CHECK2-NEXT:    call void (...) @body(double noundef [[TMP18]], double noundef [[TMP20]], i32 noundef [[TMP21]])
 // CHECK2-NEXT:    br label [[FOR_INC:%.*]]
 // CHECK2:       for.inc:
-// CHECK2-NEXT:    [[TMP20:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
-// CHECK2-NEXT:    [[INC:%.*]] = add nsw i64 [[TMP20]], 1
+// CHECK2-NEXT:    [[TMP22:%.*]] = load i64, ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
+// CHECK2-NEXT:    [[INC:%.*]] = add nsw i64 [[TMP22]], 1
 // CHECK2-NEXT:    store i64 [[INC]], ptr [[DOTPERMUTED_1_IV___BEGIN2]], align 8
-// CHECK2-NEXT:    br label [[FOR_COND9]], !llvm.loop [[LOOP14:![0-9]+]]
+// CHECK2-NEXT:    br label [[FOR_COND11]], !llvm.loop [[LOOP14:![0-9]+]]
 // CHECK2:       for.end:
-// CHECK2-NEXT:    br label [[FOR_INC15:%.*]]
-// CHECK2:       for.inc15:
-// CHECK2-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_I]], align 4
-// CHECK2-NEXT:    [[INC16:%.*]] = add nsw i32 [[TMP21]], 1
-// CHECK2-NEXT:    store i32 [[INC16]], ptr [[DOTPERMUTED_0_IV_I]], align 4
+// CHECK2-NEXT:    br label [[FOR_INC17:%.*]]
+// CHECK2:       for.inc17:
+// CHECK2-NEXT:    [[TMP23:%.*]] = load i32, ptr [[DOTPERMUTED_0_IV_I]], align 4
+// CHECK2-NEXT:    [[INC18:%.*]] = add nsw i32 [[TMP23]], 1
+// CHECK2-NEXT:    store i32 [[INC18]], ptr [[DOTPERMUTED_0_IV_I]], align 4
 // CHECK2-NEXT:    br label [[FOR_COND]], !llvm.loop [[LOOP15:![0-9]+]]
-// CHECK2:       for.end17:
+// CHECK2:       for.end19:
 // CHECK2-NEXT:    ret void
 //
 //
@@ -3702,31 +5276,35 @@ extern "C" void foo10() {
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_4:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTNEW_STEP:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_5:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_6:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTNEW_STEP7:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTDIFF8:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[K:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_8:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_9:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTNEW_STEP10:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_10:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_11:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_14:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_16:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_17:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_19:%.*]] = alloca i64, align 8
+// CHECK2-NEXT:    [[DOTNEW_STEP12:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTDIFF13:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_15:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_18:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTDIFF20:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_22:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_23:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_25:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[I:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[J:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTFLOOR_0_IV_K:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTTILE_0_IV_K:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[_TMP35:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[_TMP55:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTOMP_LB:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[DOTOMP_UB:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[I39:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[J40:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTFLOOR_0_IV_K41:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTTILE_0_IV_K42:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[I60:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[J61:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTFLOOR_0_IV_K62:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTTILE_0_IV_K63:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[TMP0:%.*]] = call i32 @__kmpc_global_thread_num(ptr @[[GLOB2]])
 // CHECK2-NEXT:    store i32 [[START]], ptr [[START_ADDR]], align 4
 // CHECK2-NEXT:    store i32 [[END]], ptr [[END_ADDR]], align 4
@@ -3737,510 +5315,835 @@ extern "C" void foo10() {
 // CHECK2-NEXT:    store i32 [[TMP2]], ptr [[DOTCAPTURE_EXPR_4]], align 4
 // CHECK2-NEXT:    [[TMP3:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
 // CHECK2-NEXT:    store i32 [[TMP3]], ptr [[DOTNEW_STEP]], align 4
-// CHECK2-NEXT:    [[TMP4:%.*]] = load i32, ptr [[START_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP4]], ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[TMP5:%.*]] = load i32, ptr [[END_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP5]], ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP6:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP6]], ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[TMP7:%.*]] = load i32, ptr [[START_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP7]], ptr [[K]], align 4
-// CHECK2-NEXT:    [[TMP8:%.*]] = load i32, ptr [[START_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP8]], ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK2-NEXT:    [[TMP9:%.*]] = load i32, ptr [[END_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP9]], ptr [[DOTCAPTURE_EXPR_9]], align 4
-// CHECK2-NEXT:    [[TMP10:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP10]], ptr [[DOTNEW_STEP10]], align 4
-// CHECK2-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_9]], align 4
-// CHECK2-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK2-NEXT:    [[SUB:%.*]] = sub i32 [[TMP11]], [[TMP12]]
-// CHECK2-NEXT:    [[SUB12:%.*]] = sub i32 [[SUB]], 1
-// CHECK2-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTNEW_STEP10]], align 4
-// CHECK2-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB12]], [[TMP13]]
-// CHECK2-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
-// CHECK2-NEXT:    [[SUB13:%.*]] = sub i32 [[ADD]], 1
-// CHECK2-NEXT:    store i32 [[SUB13]], ptr [[DOTCAPTURE_EXPR_11]], align 4
+// CHECK2-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
+// CHECK2-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK2-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], [[TMP5]]
+// CHECK2-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// CHECK2-NEXT:    [[TMP6:%.*]] = load i32, ptr [[START_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP6]], ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK2-NEXT:    [[TMP7:%.*]] = load i32, ptr [[END_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP7]], ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK2-NEXT:    [[TMP8:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP8]], ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK2-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK2-NEXT:    [[SUB9:%.*]] = sub i32 [[TMP9]], [[TMP10]]
+// CHECK2-NEXT:    store i32 [[SUB9]], ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[TMP11:%.*]] = load i32, ptr [[START_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP11]], ptr [[K]], align 4
+// CHECK2-NEXT:    [[TMP12:%.*]] = load i32, ptr [[START_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP12]], ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK2-NEXT:    [[TMP13:%.*]] = load i32, ptr [[END_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP13]], ptr [[DOTCAPTURE_EXPR_11]], align 4
+// CHECK2-NEXT:    [[TMP14:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP14]], ptr [[DOTNEW_STEP12]], align 4
 // CHECK2-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_11]], align 4
-// CHECK2-NEXT:    [[ADD15:%.*]] = add i32 [[TMP15]], 1
-// CHECK2-NEXT:    store i32 [[ADD15]], ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[TMP16:%.*]] = load i32, ptr [[_TMP2]], align 4
-// CHECK2-NEXT:    store i32 [[TMP16]], ptr [[DOTCAPTURE_EXPR_16]], align 4
-// CHECK2-NEXT:    [[TMP17:%.*]] = load i32, ptr [[_TMP2]], align 4
-// CHECK2-NEXT:    [[ADD18:%.*]] = add i32 [[TMP17]], 32
-// CHECK2-NEXT:    store i32 [[ADD18]], ptr [[DOTCAPTURE_EXPR_17]], align 4
-// CHECK2-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
-// CHECK2-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK2-NEXT:    [[SUB20:%.*]] = sub i32 [[TMP18]], [[TMP19]]
-// CHECK2-NEXT:    [[SUB21:%.*]] = sub i32 [[SUB20]], 1
-// CHECK2-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
-// CHECK2-NEXT:    [[DIV23:%.*]] = udiv i32 [[SUB21]], [[TMP20]]
-// CHECK2-NEXT:    [[ADD22:%.*]] = add i32 [[DIV23]], 1
-// CHECK2-NEXT:    [[CONV:%.*]] = zext i32 [[ADD22]] to i64
-// CHECK2-NEXT:    [[TMP22:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP23:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB24:%.*]] = sub i32 [[TMP22]], [[TMP23]]
-// CHECK2-NEXT:    [[SUB25:%.*]] = sub i32 [[SUB24]], 1
-// CHECK2-NEXT:    [[TMP24:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV27:%.*]] = udiv i32 [[SUB25]], [[TMP24]]
-// CHECK2-NEXT:    [[ADD26:%.*]] = add i32 [[DIV27]], 1
-// CHECK2-NEXT:    [[CONV28:%.*]] = zext i32 [[ADD26]] to i64
-// CHECK2-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV]], [[CONV28]]
-// CHECK2-NEXT:    [[TMP26:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB29:%.*]] = sub i32 [[TMP26]], 0
-// CHECK2-NEXT:    [[SUB29_SPAN:%.*]] = sub i32 [[SUB29]], 1
-// CHECK2-NEXT:    [[DIV30:%.*]] = udiv i32 [[SUB29_SPAN]], 32
-// CHECK2-NEXT:    [[DIV30_COUNT:%.*]] = add i32 [[DIV30]], 1
-// CHECK2-NEXT:    [[CONV31:%.*]] = zext i32 [[DIV30_COUNT]] to i64
-// CHECK2-NEXT:    [[MUL32:%.*]] = mul nsw i64 [[MUL]], [[CONV31]]
-// CHECK2-NEXT:    [[MUL33:%.*]] = mul nsw i64 [[MUL32]], 32
-// CHECK2-NEXT:    [[SUB34:%.*]] = sub nsw i64 [[MUL33]], 1
-// CHECK2-NEXT:    store i64 [[SUB34]], ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK2-NEXT:    [[TMP27:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK2-NEXT:    store i32 [[TMP27]], ptr [[I]], align 4
-// CHECK2-NEXT:    [[TMP28:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    store i32 [[TMP28]], ptr [[J]], align 4
+// CHECK2-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK2-NEXT:    [[SUB14:%.*]] = sub i32 [[TMP15]], [[TMP16]]
+// CHECK2-NEXT:    store i32 [[SUB14]], ptr [[DOTDIFF13]], align 4
+// CHECK2-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTDIFF13]], align 4
+// CHECK2-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP17]], 0
+// CHECK2-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK2:       cond.true:
+// CHECK2-NEXT:    br label [[COND_END:%.*]]
+// CHECK2:       cond.false:
+// CHECK2-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTDIFF13]], align 4
+// CHECK2-NEXT:    [[SUB16:%.*]] = sub i32 [[TMP18]], 1
+// CHECK2-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTNEW_STEP12]], align 4
+// CHECK2-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB16]], [[TMP19]]
+// CHECK2-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
+// CHECK2-NEXT:    br label [[COND_END]]
+// CHECK2:       cond.end:
+// CHECK2-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// CHECK2-NEXT:    [[SUB17:%.*]] = sub i32 [[COND]], 1
+// CHECK2-NEXT:    store i32 [[SUB17]], ptr [[DOTCAPTURE_EXPR_15]], align 4
+// CHECK2-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_15]], align 4
+// CHECK2-NEXT:    [[ADD19:%.*]] = add i32 [[TMP20]], 1
+// CHECK2-NEXT:    store i32 [[ADD19]], ptr [[DOTCAPTURE_EXPR_18]], align 4
+// CHECK2-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_18]], align 4
+// CHECK2-NEXT:    [[SUB21:%.*]] = sub i32 [[TMP21]], 0
+// CHECK2-NEXT:    store i32 [[SUB21]], ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[TMP22:%.*]] = load i32, ptr [[_TMP2]], align 4
+// CHECK2-NEXT:    store i32 [[TMP22]], ptr [[DOTCAPTURE_EXPR_22]], align 4
+// CHECK2-NEXT:    [[TMP23:%.*]] = load i32, ptr [[_TMP2]], align 4
+// CHECK2-NEXT:    [[ADD24:%.*]] = add i32 [[TMP23]], 32
+// CHECK2-NEXT:    store i32 [[ADD24]], ptr [[DOTCAPTURE_EXPR_23]], align 4
+// CHECK2-NEXT:    [[TMP24:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// CHECK2-NEXT:    [[CMP26:%.*]] = icmp eq i32 [[TMP24]], 0
+// CHECK2-NEXT:    br i1 [[CMP26]], label [[COND_TRUE27:%.*]], label [[COND_FALSE28:%.*]]
+// CHECK2:       cond.true27:
+// CHECK2-NEXT:    br label [[COND_END32:%.*]]
+// CHECK2:       cond.false28:
+// CHECK2-NEXT:    [[TMP25:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// CHECK2-NEXT:    [[SUB29:%.*]] = sub i32 [[TMP25]], 1
+// CHECK2-NEXT:    [[TMP26:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
+// CHECK2-NEXT:    [[DIV30:%.*]] = udiv i32 [[SUB29]], [[TMP26]]
+// CHECK2-NEXT:    [[ADD31:%.*]] = add i32 [[DIV30]], 1
+// CHECK2-NEXT:    br label [[COND_END32]]
+// CHECK2:       cond.end32:
+// CHECK2-NEXT:    [[COND33:%.*]] = phi i32 [ 0, [[COND_TRUE27]] ], [ [[ADD31]], [[COND_FALSE28]] ]
+// CHECK2-NEXT:    [[CONV:%.*]] = zext i32 [[COND33]] to i64
+// CHECK2-NEXT:    [[TMP27:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP34:%.*]] = icmp eq i32 [[TMP27]], 0
+// CHECK2-NEXT:    br i1 [[CMP34]], label [[COND_TRUE35:%.*]], label [[COND_FALSE36:%.*]]
+// CHECK2:       cond.true35:
+// CHECK2-NEXT:    br label [[COND_END40:%.*]]
+// CHECK2:       cond.false36:
+// CHECK2-NEXT:    [[TMP28:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB37:%.*]] = sub i32 [[TMP28]], 1
+// CHECK2-NEXT:    [[TMP29:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV38:%.*]] = udiv i32 [[SUB37]], [[TMP29]]
+// CHECK2-NEXT:    [[ADD39:%.*]] = add i32 [[DIV38]], 1
+// CHECK2-NEXT:    br label [[COND_END40]]
+// CHECK2:       cond.end40:
+// CHECK2-NEXT:    [[COND41:%.*]] = phi i32 [ 0, [[COND_TRUE35]] ], [ [[ADD39]], [[COND_FALSE36]] ]
+// CHECK2-NEXT:    [[CONV42:%.*]] = zext i32 [[COND41]] to i64
+// CHECK2-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV]], [[CONV42]]
+// CHECK2-NEXT:    [[TMP30:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP43:%.*]] = icmp eq i32 [[TMP30]], 0
+// CHECK2-NEXT:    br i1 [[CMP43]], label [[COND_TRUE44:%.*]], label [[COND_FALSE45:%.*]]
+// CHECK2:       cond.true44:
+// CHECK2-NEXT:    br label [[COND_END49:%.*]]
+// CHECK2:       cond.false45:
+// CHECK2-NEXT:    [[TMP31:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB46:%.*]] = sub i32 [[TMP31]], 1
+// CHECK2-NEXT:    [[DIV47:%.*]] = udiv i32 [[SUB46]], 32
+// CHECK2-NEXT:    [[ADD48:%.*]] = add i32 [[DIV47]], 1
+// CHECK2-NEXT:    br label [[COND_END49]]
+// CHECK2:       cond.end49:
+// CHECK2-NEXT:    [[COND50:%.*]] = phi i32 [ 0, [[COND_TRUE44]] ], [ [[ADD48]], [[COND_FALSE45]] ]
+// CHECK2-NEXT:    [[CONV51:%.*]] = zext i32 [[COND50]] to i64
+// CHECK2-NEXT:    [[MUL52:%.*]] = mul nsw i64 [[MUL]], [[CONV51]]
+// CHECK2-NEXT:    [[MUL53:%.*]] = mul nsw i64 [[MUL52]], 32
+// CHECK2-NEXT:    [[SUB54:%.*]] = sub nsw i64 [[MUL53]], 1
+// CHECK2-NEXT:    store i64 [[SUB54]], ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK2-NEXT:    [[TMP32:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK2-NEXT:    store i32 [[TMP32]], ptr [[I]], align 4
+// CHECK2-NEXT:    [[TMP33:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK2-NEXT:    store i32 [[TMP33]], ptr [[J]], align 4
 // CHECK2-NEXT:    store i32 0, ptr [[DOTFLOOR_0_IV_K]], align 4
-// CHECK2-NEXT:    [[TMP29:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K]], align 4
-// CHECK2-NEXT:    store i32 [[TMP29]], ptr [[DOTTILE_0_IV_K]], align 4
-// CHECK2-NEXT:    store i32 0, ptr [[_TMP35]], align 4
-// CHECK2-NEXT:    [[TMP30:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK2-NEXT:    [[TMP31:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
-// CHECK2-NEXT:    [[CMP:%.*]] = icmp slt i32 [[TMP30]], [[TMP31]]
-// CHECK2-NEXT:    br i1 [[CMP]], label [[LAND_LHS_TRUE:%.*]], label [[OMP_PRECOND_END:%.*]]
+// CHECK2-NEXT:    [[TMP34:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K]], align 4
+// CHECK2-NEXT:    store i32 [[TMP34]], ptr [[DOTTILE_0_IV_K]], align 4
+// CHECK2-NEXT:    store i32 0, ptr [[_TMP55]], align 4
+// CHECK2-NEXT:    [[TMP35:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK2-NEXT:    [[TMP36:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
+// CHECK2-NEXT:    [[CMP56:%.*]] = icmp slt i32 [[TMP35]], [[TMP36]]
+// CHECK2-NEXT:    br i1 [[CMP56]], label [[LAND_LHS_TRUE:%.*]], label [[OMP_PRECOND_END:%.*]]
 // CHECK2:       land.lhs.true:
-// CHECK2-NEXT:    [[TMP32:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[TMP33:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[CMP36:%.*]] = icmp slt i32 [[TMP32]], [[TMP33]]
-// CHECK2-NEXT:    br i1 [[CMP36]], label [[LAND_LHS_TRUE37:%.*]], label [[OMP_PRECOND_END]]
-// CHECK2:       land.lhs.true39:
-// CHECK2-NEXT:    [[TMP34:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[CMP38:%.*]] = icmp ult i32 0, [[TMP34]]
-// CHECK2-NEXT:    br i1 [[CMP38]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END]]
+// CHECK2-NEXT:    [[TMP37:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK2-NEXT:    [[TMP38:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK2-NEXT:    [[CMP57:%.*]] = icmp slt i32 [[TMP37]], [[TMP38]]
+// CHECK2-NEXT:    br i1 [[CMP57]], label [[LAND_LHS_TRUE58:%.*]], label [[OMP_PRECOND_END]]
+// CHECK2:       land.lhs.true58:
+// CHECK2-NEXT:    [[TMP39:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_18]], align 4
+// CHECK2-NEXT:    [[CMP59:%.*]] = icmp ult i32 0, [[TMP39]]
+// CHECK2-NEXT:    br i1 [[CMP59]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END]]
 // CHECK2:       omp.precond.then:
 // CHECK2-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
-// CHECK2-NEXT:    [[TMP35:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK2-NEXT:    store i64 [[TMP35]], ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[TMP40:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK2-NEXT:    store i64 [[TMP40]], ptr [[DOTOMP_UB]], align 8
 // CHECK2-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
 // CHECK2-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
 // CHECK2-NEXT:    call void @__kmpc_for_static_init_8(ptr @[[GLOB1]], i32 [[TMP0]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 1)
-// CHECK2-NEXT:    [[TMP36:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    [[TMP37:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK2-NEXT:    [[CMP43:%.*]] = icmp sgt i64 [[TMP36]], [[TMP37]]
-// CHECK2-NEXT:    br i1 [[CMP43]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
-// CHECK2:       cond.true:
-// CHECK2-NEXT:    [[TMP38:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK2-NEXT:    br label [[COND_END:%.*]]
-// CHECK2:       cond.false:
-// CHECK2-NEXT:    [[TMP39:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    br label [[COND_END]]
-// CHECK2:       cond.end:
-// CHECK2-NEXT:    [[COND:%.*]] = phi i64 [ [[TMP38]], [[COND_TRUE]] ], [ [[TMP39]], [[COND_FALSE]] ]
-// CHECK2-NEXT:    store i64 [[COND]], ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    [[TMP40:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// CHECK2-NEXT:    store i64 [[TMP40]], ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP41:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[TMP42:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK2-NEXT:    [[CMP64:%.*]] = icmp sgt i64 [[TMP41]], [[TMP42]]
+// CHECK2-NEXT:    br i1 [[CMP64]], label [[COND_TRUE65:%.*]], label [[COND_FALSE66:%.*]]
+// CHECK2:       cond.true65:
+// CHECK2-NEXT:    [[TMP43:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK2-NEXT:    br label [[COND_END67:%.*]]
+// CHECK2:       cond.false66:
+// CHECK2-NEXT:    [[TMP44:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    br label [[COND_END67]]
+// CHECK2:       cond.end67:
+// CHECK2-NEXT:    [[COND68:%.*]] = phi i64 [ [[TMP43]], [[COND_TRUE65]] ], [ [[TMP44]], [[COND_FALSE66]] ]
+// CHECK2-NEXT:    store i64 [[COND68]], ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[TMP45:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
+// CHECK2-NEXT:    store i64 [[TMP45]], ptr [[DOTOMP_IV]], align 8
 // CHECK2-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // CHECK2:       omp.inner.for.cond:
-// CHECK2-NEXT:    [[TMP41:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP42:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    [[CMP44:%.*]] = icmp sle i64 [[TMP41]], [[TMP42]]
-// CHECK2-NEXT:    br i1 [[CMP44]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// CHECK2-NEXT:    [[TMP46:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP47:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[CMP69:%.*]] = icmp sle i64 [[TMP46]], [[TMP47]]
+// CHECK2-NEXT:    br i1 [[CMP69]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
 // CHECK2:       omp.inner.for.body:
-// CHECK2-NEXT:    [[TMP43:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK2-NEXT:    [[CONV45:%.*]] = sext i32 [[TMP43]] to i64
-// CHECK2-NEXT:    [[TMP44:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP45:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP46:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB46:%.*]] = sub i32 [[TMP45]], [[TMP46]]
-// CHECK2-NEXT:    [[SUB47:%.*]] = sub i32 [[SUB46]], 1
-// CHECK2-NEXT:    [[TMP47:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV49:%.*]] = udiv i32 [[SUB47]], [[TMP47]]
-// CHECK2-NEXT:    [[ADD48:%.*]] = add i32 [[DIV49]], 1
-// CHECK2-NEXT:    [[MUL50:%.*]] = mul i32 1, [[ADD48]]
-// CHECK2-NEXT:    [[TMP49:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB51:%.*]] = sub i32 [[TMP49]], 0
-// CHECK2-NEXT:    [[SUB51_SPAN:%.*]] = sub i32 [[SUB51]], 1
-// CHECK2-NEXT:    [[DIV52:%.*]] = udiv i32 [[SUB51_SPAN]], 32
-// CHECK2-NEXT:    [[DIV52_COUNT:%.*]] = add i32 [[DIV52]], 1
-// CHECK2-NEXT:    [[MUL53:%.*]] = mul i32 [[MUL50]], [[DIV52_COUNT]]
-// CHECK2-NEXT:    [[MUL54:%.*]] = mul i32 [[MUL53]], 32
-// CHECK2-NEXT:    [[CONV55:%.*]] = zext i32 [[MUL54]] to i64
-// CHECK2-NEXT:    [[DIV56:%.*]] = sdiv i64 [[TMP44]], [[CONV55]]
-// CHECK2-NEXT:    [[TMP50:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
-// CHECK2-NEXT:    [[CONV57:%.*]] = sext i32 [[TMP50]] to i64
-// CHECK2-NEXT:    [[MUL58:%.*]] = mul nsw i64 [[DIV56]], [[CONV57]]
-// CHECK2-NEXT:    [[ADD59:%.*]] = add nsw i64 [[CONV45]], [[MUL58]]
-// CHECK2-NEXT:    [[CONV60:%.*]] = trunc i64 [[ADD59]] to i32
-// CHECK2-NEXT:    store i32 [[CONV60]], ptr [[I39]], align 4
-// CHECK2-NEXT:    [[TMP51:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[CONV61:%.*]] = sext i32 [[TMP51]] to i64
-// CHECK2-NEXT:    [[TMP52:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP53:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP54:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP55:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB62:%.*]] = sub i32 [[TMP54]], [[TMP55]]
-// CHECK2-NEXT:    [[SUB63:%.*]] = sub i32 [[SUB62]], 1
-// CHECK2-NEXT:    [[TMP56:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV65:%.*]] = udiv i32 [[SUB63]], [[TMP56]]
-// CHECK2-NEXT:    [[ADD64:%.*]] = add i32 [[DIV65]], 1
-// CHECK2-NEXT:    [[MUL66:%.*]] = mul i32 1, [[ADD64]]
-// CHECK2-NEXT:    [[TMP58:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB67:%.*]] = sub i32 [[TMP58]], 0
-// CHECK2-NEXT:    [[SUB67_SPAN:%.*]] = sub i32 [[SUB67]], 1
-// CHECK2-NEXT:    [[DIV68:%.*]] = udiv i32 [[SUB67_SPAN]], 32
-// CHECK2-NEXT:    [[DIV68_COUNT:%.*]] = add i32 [[DIV68]], 1
-// CHECK2-NEXT:    [[MUL69:%.*]] = mul i32 [[MUL66]], [[DIV68_COUNT]]
-// CHECK2-NEXT:    [[MUL70:%.*]] = mul i32 [[MUL69]], 32
-// CHECK2-NEXT:    [[CONV71:%.*]] = zext i32 [[MUL70]] to i64
-// CHECK2-NEXT:    [[DIV72:%.*]] = sdiv i64 [[TMP53]], [[CONV71]]
-// CHECK2-NEXT:    [[TMP59:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP60:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB73:%.*]] = sub i32 [[TMP59]], [[TMP60]]
-// CHECK2-NEXT:    [[SUB74:%.*]] = sub i32 [[SUB73]], 1
+// CHECK2-NEXT:    [[TMP48:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK2-NEXT:    [[CONV70:%.*]] = sext i32 [[TMP48]] to i64
+// CHECK2-NEXT:    [[TMP49:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP50:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP71:%.*]] = icmp eq i32 [[TMP50]], 0
+// CHECK2-NEXT:    br i1 [[CMP71]], label [[COND_TRUE72:%.*]], label [[COND_FALSE73:%.*]]
+// CHECK2:       cond.true72:
+// CHECK2-NEXT:    br label [[COND_END77:%.*]]
+// CHECK2:       cond.false73:
+// CHECK2-NEXT:    [[TMP51:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB74:%.*]] = sub i32 [[TMP51]], 1
+// CHECK2-NEXT:    [[TMP52:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV75:%.*]] = udiv i32 [[SUB74]], [[TMP52]]
+// CHECK2-NEXT:    [[ADD76:%.*]] = add i32 [[DIV75]], 1
+// CHECK2-NEXT:    br label [[COND_END77]]
+// CHECK2:       cond.end77:
+// CHECK2-NEXT:    [[COND78:%.*]] = phi i32 [ 0, [[COND_TRUE72]] ], [ [[ADD76]], [[COND_FALSE73]] ]
+// CHECK2-NEXT:    [[MUL79:%.*]] = mul i32 1, [[COND78]]
+// CHECK2-NEXT:    [[TMP53:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP80:%.*]] = icmp eq i32 [[TMP53]], 0
+// CHECK2-NEXT:    br i1 [[CMP80]], label [[COND_TRUE81:%.*]], label [[COND_FALSE82:%.*]]
+// CHECK2:       cond.true81:
+// CHECK2-NEXT:    br label [[COND_END86:%.*]]
+// CHECK2:       cond.false82:
+// CHECK2-NEXT:    [[TMP54:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB83:%.*]] = sub i32 [[TMP54]], 1
+// CHECK2-NEXT:    [[DIV84:%.*]] = udiv i32 [[SUB83]], 32
+// CHECK2-NEXT:    [[ADD85:%.*]] = add i32 [[DIV84]], 1
+// CHECK2-NEXT:    br label [[COND_END86]]
+// CHECK2:       cond.end86:
+// CHECK2-NEXT:    [[COND87:%.*]] = phi i32 [ 0, [[COND_TRUE81]] ], [ [[ADD85]], [[COND_FALSE82]] ]
+// CHECK2-NEXT:    [[MUL88:%.*]] = mul i32 [[MUL79]], [[COND87]]
+// CHECK2-NEXT:    [[MUL89:%.*]] = mul i32 [[MUL88]], 32
+// CHECK2-NEXT:    [[CONV90:%.*]] = zext i32 [[MUL89]] to i64
+// CHECK2-NEXT:    [[DIV91:%.*]] = sdiv i64 [[TMP49]], [[CONV90]]
+// CHECK2-NEXT:    [[TMP55:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
+// CHECK2-NEXT:    [[CONV92:%.*]] = sext i32 [[TMP55]] to i64
+// CHECK2-NEXT:    [[MUL93:%.*]] = mul nsw i64 [[DIV91]], [[CONV92]]
+// CHECK2-NEXT:    [[ADD94:%.*]] = add nsw i64 [[CONV70]], [[MUL93]]
+// CHECK2-NEXT:    [[CONV95:%.*]] = trunc i64 [[ADD94]] to i32
+// CHECK2-NEXT:    store i32 [[CONV95]], ptr [[I60]], align 4
+// CHECK2-NEXT:    [[TMP56:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK2-NEXT:    [[CONV96:%.*]] = sext i32 [[TMP56]] to i64
+// CHECK2-NEXT:    [[TMP57:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP58:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP59:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP97:%.*]] = icmp eq i32 [[TMP59]], 0
+// CHECK2-NEXT:    br i1 [[CMP97]], label [[COND_TRUE98:%.*]], label [[COND_FALSE99:%.*]]
+// CHECK2:       cond.true98:
+// CHECK2-NEXT:    br label [[COND_END103:%.*]]
+// CHECK2:       cond.false99:
+// CHECK2-NEXT:    [[TMP60:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB100:%.*]] = sub i32 [[TMP60]], 1
 // CHECK2-NEXT:    [[TMP61:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV76:%.*]] = udiv i32 [[SUB74]], [[TMP61]]
-// CHECK2-NEXT:    [[ADD75:%.*]] = add i32 [[DIV76]], 1
-// CHECK2-NEXT:    [[MUL77:%.*]] = mul i32 1, [[ADD75]]
-// CHECK2-NEXT:    [[TMP63:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB78:%.*]] = sub i32 [[TMP63]], 0
-// CHECK2-NEXT:    [[SUB78_SPAN:%.*]] = sub i32 [[SUB78]], 1
-// CHECK2-NEXT:    [[DIV79:%.*]] = udiv i32 [[SUB78_SPAN]], 32
-// CHECK2-NEXT:    [[DIV79_COUNT:%.*]] = add i32 [[DIV79]], 1
-// CHECK2-NEXT:    [[MUL80:%.*]] = mul i32 [[MUL77]], [[DIV79_COUNT]]
-// CHECK2-NEXT:    [[MUL81:%.*]] = mul i32 [[MUL80]], 32
-// CHECK2-NEXT:    [[CONV82:%.*]] = zext i32 [[MUL81]] to i64
-// CHECK2-NEXT:    [[MUL83:%.*]] = mul nsw i64 [[DIV72]], [[CONV82]]
-// CHECK2-NEXT:    [[SUB84:%.*]] = sub nsw i64 [[TMP52]], [[MUL83]]
-// CHECK2-NEXT:    [[TMP64:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB85:%.*]] = sub i32 [[TMP64]], 0
-// CHECK2-NEXT:    [[SUB85_SPAN:%.*]] = sub i32 [[SUB85]], 1
-// CHECK2-NEXT:    [[DIV86:%.*]] = udiv i32 [[SUB85_SPAN]], 32
-// CHECK2-NEXT:    [[DIV86_COUNT:%.*]] = add i32 [[DIV86]], 1
-// CHECK2-NEXT:    [[MUL87:%.*]] = mul i32 1, [[DIV86_COUNT]]
-// CHECK2-NEXT:    [[MUL88:%.*]] = mul i32 [[MUL87]], 32
-// CHECK2-NEXT:    [[CONV89:%.*]] = zext i32 [[MUL88]] to i64
-// CHECK2-NEXT:    [[DIV90:%.*]] = sdiv i64 [[SUB84]], [[CONV89]]
-// CHECK2-NEXT:    [[TMP65:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[CONV91:%.*]] = sext i32 [[TMP65]] to i64
-// CHECK2-NEXT:    [[MUL92:%.*]] = mul nsw i64 [[DIV90]], [[CONV91]]
-// CHECK2-NEXT:    [[ADD93:%.*]] = add nsw i64 [[CONV61]], [[MUL92]]
-// CHECK2-NEXT:    [[CONV94:%.*]] = trunc i64 [[ADD93]] to i32
-// CHECK2-NEXT:    store i32 [[CONV94]], ptr [[J40]], align 4
-// CHECK2-NEXT:    [[TMP66:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP67:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP68:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP69:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB95:%.*]] = sub i32 [[TMP68]], [[TMP69]]
-// CHECK2-NEXT:    [[SUB96:%.*]] = sub i32 [[SUB95]], 1
-// CHECK2-NEXT:    [[TMP70:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV98:%.*]] = udiv i32 [[SUB96]], [[TMP70]]
-// CHECK2-NEXT:    [[ADD97:%.*]] = add i32 [[DIV98]], 1
-// CHECK2-NEXT:    [[MUL99:%.*]] = mul i32 1, [[ADD97]]
-// CHECK2-NEXT:    [[TMP72:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB100:%.*]] = sub i32 [[TMP72]], 0
-// CHECK2-NEXT:    [[SUB100_SPAN:%.*]] = sub i32 [[SUB100]], 1
-// CHECK2-NEXT:    [[DIV101:%.*]] = udiv i32 [[SUB100_SPAN]], 32
-// CHECK2-NEXT:    [[DIV101_COUNT:%.*]] = add i32 [[DIV101]], 1
-// CHECK2-NEXT:    [[MUL102:%.*]] = mul i32 [[MUL99]], [[DIV101_COUNT]]
-// CHECK2-NEXT:    [[MUL103:%.*]] = mul i32 [[MUL102]], 32
-// CHECK2-NEXT:    [[CONV104:%.*]] = zext i32 [[MUL103]] to i64
-// CHECK2-NEXT:    [[DIV105:%.*]] = sdiv i64 [[TMP67]], [[CONV104]]
-// CHECK2-NEXT:    [[TMP73:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP74:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB106:%.*]] = sub i32 [[TMP73]], [[TMP74]]
-// CHECK2-NEXT:    [[SUB107:%.*]] = sub i32 [[SUB106]], 1
-// CHECK2-NEXT:    [[TMP75:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV109:%.*]] = udiv i32 [[SUB107]], [[TMP75]]
-// CHECK2-NEXT:    [[ADD108:%.*]] = add i32 [[DIV109]], 1
-// CHECK2-NEXT:    [[MUL110:%.*]] = mul i32 1, [[ADD108]]
-// CHECK2-NEXT:    [[TMP77:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB111:%.*]] = sub i32 [[TMP77]], 0
-// CHECK2-NEXT:    [[SUB111_SPAN:%.*]] = sub i32 [[SUB111]], 1
-// CHECK2-NEXT:    [[DIV112:%.*]] = udiv i32 [[SUB111_SPAN]], 32
-// CHECK2-NEXT:    [[DIV112_COUNT:%.*]] = add i32 [[DIV112]], 1
-// CHECK2-NEXT:    [[MUL113:%.*]] = mul i32 [[MUL110]], [[DIV112_COUNT]]
-// CHECK2-NEXT:    [[MUL114:%.*]] = mul i32 [[MUL113]], 32
-// CHECK2-NEXT:    [[CONV115:%.*]] = zext i32 [[MUL114]] to i64
-// CHECK2-NEXT:    [[MUL116:%.*]] = mul nsw i64 [[DIV105]], [[CONV115]]
-// CHECK2-NEXT:    [[SUB117:%.*]] = sub nsw i64 [[TMP66]], [[MUL116]]
-// CHECK2-NEXT:    [[TMP78:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP79:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP80:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP81:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB118:%.*]] = sub i32 [[TMP80]], [[TMP81]]
-// CHECK2-NEXT:    [[SUB119:%.*]] = sub i32 [[SUB118]], 1
-// CHECK2-NEXT:    [[TMP82:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV121:%.*]] = udiv i32 [[SUB119]], [[TMP82]]
-// CHECK2-NEXT:    [[ADD120:%.*]] = add i32 [[DIV121]], 1
-// CHECK2-NEXT:    [[MUL122:%.*]] = mul i32 1, [[ADD120]]
-// CHECK2-NEXT:    [[TMP84:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB123:%.*]] = sub i32 [[TMP84]], 0
-// CHECK2-NEXT:    [[SUB123_SPAN:%.*]] = sub i32 [[SUB123]], 1
-// CHECK2-NEXT:    [[DIV124:%.*]] = udiv i32 [[SUB123_SPAN]], 32
-// CHECK2-NEXT:    [[DIV124_COUNT:%.*]] = add i32 [[DIV124]], 1
-// CHECK2-NEXT:    [[MUL125:%.*]] = mul i32 [[MUL122]], [[DIV124_COUNT]]
-// CHECK2-NEXT:    [[MUL126:%.*]] = mul i32 [[MUL125]], 32
-// CHECK2-NEXT:    [[CONV127:%.*]] = zext i32 [[MUL126]] to i64
-// CHECK2-NEXT:    [[DIV128:%.*]] = sdiv i64 [[TMP79]], [[CONV127]]
-// CHECK2-NEXT:    [[TMP85:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP86:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB129:%.*]] = sub i32 [[TMP85]], [[TMP86]]
-// CHECK2-NEXT:    [[SUB130:%.*]] = sub i32 [[SUB129]], 1
-// CHECK2-NEXT:    [[TMP87:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV132:%.*]] = udiv i32 [[SUB130]], [[TMP87]]
-// CHECK2-NEXT:    [[ADD131:%.*]] = add i32 [[DIV132]], 1
-// CHECK2-NEXT:    [[MUL133:%.*]] = mul i32 1, [[ADD131]]
-// CHECK2-NEXT:    [[TMP89:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB134:%.*]] = sub i32 [[TMP89]], 0
-// CHECK2-NEXT:    [[SUB134_SPAN:%.*]] = sub i32 [[SUB134]], 1
-// CHECK2-NEXT:    [[DIV135:%.*]] = udiv i32 [[SUB134_SPAN]], 32
-// CHECK2-NEXT:    [[DIV135_COUNT:%.*]] = add i32 [[DIV135]], 1
-// CHECK2-NEXT:    [[MUL136:%.*]] = mul i32 [[MUL133]], [[DIV135_COUNT]]
-// CHECK2-NEXT:    [[MUL137:%.*]] = mul i32 [[MUL136]], 32
-// CHECK2-NEXT:    [[CONV138:%.*]] = zext i32 [[MUL137]] to i64
-// CHECK2-NEXT:    [[MUL139:%.*]] = mul nsw i64 [[DIV128]], [[CONV138]]
-// CHECK2-NEXT:    [[SUB140:%.*]] = sub nsw i64 [[TMP78]], [[MUL139]]
-// CHECK2-NEXT:    [[TMP90:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB141:%.*]] = sub i32 [[TMP90]], 0
-// CHECK2-NEXT:    [[SUB141_SPAN:%.*]] = sub i32 [[SUB141]], 1
-// CHECK2-NEXT:    [[DIV142:%.*]] = udiv i32 [[SUB141_SPAN]], 32
-// CHECK2-NEXT:    [[DIV142_COUNT:%.*]] = add i32 [[DIV142]], 1
-// CHECK2-NEXT:    [[MUL143:%.*]] = mul i32 1, [[DIV142_COUNT]]
-// CHECK2-NEXT:    [[MUL144:%.*]] = mul i32 [[MUL143]], 32
-// CHECK2-NEXT:    [[CONV145:%.*]] = zext i32 [[MUL144]] to i64
-// CHECK2-NEXT:    [[DIV146:%.*]] = sdiv i64 [[SUB140]], [[CONV145]]
-// CHECK2-NEXT:    [[TMP91:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB147:%.*]] = sub i32 [[TMP91]], 0
-// CHECK2-NEXT:    [[SUB147_SPAN:%.*]] = sub i32 [[SUB147]], 1
-// CHECK2-NEXT:    [[DIV148:%.*]] = udiv i32 [[SUB147_SPAN]], 32
-// CHECK2-NEXT:    [[DIV148_COUNT:%.*]] = add i32 [[DIV148]], 1
-// CHECK2-NEXT:    [[MUL149:%.*]] = mul i32 1, [[DIV148_COUNT]]
-// CHECK2-NEXT:    [[MUL150:%.*]] = mul i32 [[MUL149]], 32
-// CHECK2-NEXT:    [[CONV151:%.*]] = zext i32 [[MUL150]] to i64
-// CHECK2-NEXT:    [[MUL152:%.*]] = mul nsw i64 [[DIV146]], [[CONV151]]
-// CHECK2-NEXT:    [[SUB153:%.*]] = sub nsw i64 [[SUB117]], [[MUL152]]
-// CHECK2-NEXT:    [[DIV154:%.*]] = sdiv i64 [[SUB153]], 32
-// CHECK2-NEXT:    [[MUL155:%.*]] = mul nsw i64 [[DIV154]], 32
-// CHECK2-NEXT:    [[ADD156:%.*]] = add nsw i64 0, [[MUL155]]
-// CHECK2-NEXT:    [[CONV157:%.*]] = trunc i64 [[ADD156]] to i32
-// CHECK2-NEXT:    store i32 [[CONV157]], ptr [[DOTFLOOR_0_IV_K41]], align 4
-// CHECK2-NEXT:    [[TMP92:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K41]], align 4
-// CHECK2-NEXT:    [[CONV158:%.*]] = zext i32 [[TMP92]] to i64
-// CHECK2-NEXT:    [[TMP93:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP94:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP95:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP96:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB159:%.*]] = sub i32 [[TMP95]], [[TMP96]]
-// CHECK2-NEXT:    [[SUB160:%.*]] = sub i32 [[SUB159]], 1
-// CHECK2-NEXT:    [[TMP97:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV162:%.*]] = udiv i32 [[SUB160]], [[TMP97]]
-// CHECK2-NEXT:    [[ADD161:%.*]] = add i32 [[DIV162]], 1
-// CHECK2-NEXT:    [[MUL163:%.*]] = mul i32 1, [[ADD161]]
-// CHECK2-NEXT:    [[TMP99:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB164:%.*]] = sub i32 [[TMP99]], 0
-// CHECK2-NEXT:    [[SUB164_SPAN:%.*]] = sub i32 [[SUB164]], 1
-// CHECK2-NEXT:    [[DIV165:%.*]] = udiv i32 [[SUB164_SPAN]], 32
-// CHECK2-NEXT:    [[DIV165_COUNT:%.*]] = add i32 [[DIV165]], 1
-// CHECK2-NEXT:    [[MUL166:%.*]] = mul i32 [[MUL163]], [[DIV165_COUNT]]
-// CHECK2-NEXT:    [[MUL167:%.*]] = mul i32 [[MUL166]], 32
-// CHECK2-NEXT:    [[CONV168:%.*]] = zext i32 [[MUL167]] to i64
-// CHECK2-NEXT:    [[DIV169:%.*]] = sdiv i64 [[TMP94]], [[CONV168]]
-// CHECK2-NEXT:    [[TMP100:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP101:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB170:%.*]] = sub i32 [[TMP100]], [[TMP101]]
-// CHECK2-NEXT:    [[SUB171:%.*]] = sub i32 [[SUB170]], 1
-// CHECK2-NEXT:    [[TMP102:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV173:%.*]] = udiv i32 [[SUB171]], [[TMP102]]
-// CHECK2-NEXT:    [[ADD172:%.*]] = add i32 [[DIV173]], 1
-// CHECK2-NEXT:    [[MUL174:%.*]] = mul i32 1, [[ADD172]]
-// CHECK2-NEXT:    [[TMP104:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB175:%.*]] = sub i32 [[TMP104]], 0
-// CHECK2-NEXT:    [[SUB175_SPAN:%.*]] = sub i32 [[SUB175]], 1
-// CHECK2-NEXT:    [[DIV176:%.*]] = udiv i32 [[SUB175_SPAN]], 32
-// CHECK2-NEXT:    [[DIV176_COUNT:%.*]] = add i32 [[DIV176]], 1
-// CHECK2-NEXT:    [[MUL177:%.*]] = mul i32 [[MUL174]], [[DIV176_COUNT]]
-// CHECK2-NEXT:    [[MUL178:%.*]] = mul i32 [[MUL177]], 32
-// CHECK2-NEXT:    [[CONV179:%.*]] = zext i32 [[MUL178]] to i64
-// CHECK2-NEXT:    [[MUL180:%.*]] = mul nsw i64 [[DIV169]], [[CONV179]]
-// CHECK2-NEXT:    [[SUB181:%.*]] = sub nsw i64 [[TMP93]], [[MUL180]]
-// CHECK2-NEXT:    [[TMP105:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP106:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP107:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP108:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB182:%.*]] = sub i32 [[TMP107]], [[TMP108]]
-// CHECK2-NEXT:    [[SUB183:%.*]] = sub i32 [[SUB182]], 1
-// CHECK2-NEXT:    [[TMP109:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV185:%.*]] = udiv i32 [[SUB183]], [[TMP109]]
-// CHECK2-NEXT:    [[ADD184:%.*]] = add i32 [[DIV185]], 1
-// CHECK2-NEXT:    [[MUL186:%.*]] = mul i32 1, [[ADD184]]
-// CHECK2-NEXT:    [[TMP111:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB187:%.*]] = sub i32 [[TMP111]], 0
-// CHECK2-NEXT:    [[SUB187_SPAN:%.*]] = sub i32 [[SUB187]], 1
-// CHECK2-NEXT:    [[DIV188:%.*]] = udiv i32 [[SUB187_SPAN]], 32
-// CHECK2-NEXT:    [[DIV188_COUNT:%.*]] = add i32 [[DIV188]], 1
-// CHECK2-NEXT:    [[MUL189:%.*]] = mul i32 [[MUL186]], [[DIV188_COUNT]]
-// CHECK2-NEXT:    [[MUL190:%.*]] = mul i32 [[MUL189]], 32
-// CHECK2-NEXT:    [[CONV191:%.*]] = zext i32 [[MUL190]] to i64
-// CHECK2-NEXT:    [[DIV192:%.*]] = sdiv i64 [[TMP106]], [[CONV191]]
-// CHECK2-NEXT:    [[TMP112:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP113:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB193:%.*]] = sub i32 [[TMP112]], [[TMP113]]
-// CHECK2-NEXT:    [[SUB194:%.*]] = sub i32 [[SUB193]], 1
-// CHECK2-NEXT:    [[TMP114:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV196:%.*]] = udiv i32 [[SUB194]], [[TMP114]]
-// CHECK2-NEXT:    [[ADD195:%.*]] = add i32 [[DIV196]], 1
-// CHECK2-NEXT:    [[MUL197:%.*]] = mul i32 1, [[ADD195]]
-// CHECK2-NEXT:    [[TMP116:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB198:%.*]] = sub i32 [[TMP116]], 0
-// CHECK2-NEXT:    [[SUB198_SPAN:%.*]] = sub i32 [[SUB198]], 1
-// CHECK2-NEXT:    [[DIV199:%.*]] = udiv i32 [[SUB198_SPAN]], 32
-// CHECK2-NEXT:    [[DIV199_COUNT:%.*]] = add i32 [[DIV199]], 1
-// CHECK2-NEXT:    [[MUL200:%.*]] = mul i32 [[MUL197]], [[DIV199_COUNT]]
-// CHECK2-NEXT:    [[MUL201:%.*]] = mul i32 [[MUL200]], 32
-// CHECK2-NEXT:    [[CONV202:%.*]] = zext i32 [[MUL201]] to i64
-// CHECK2-NEXT:    [[MUL203:%.*]] = mul nsw i64 [[DIV192]], [[CONV202]]
-// CHECK2-NEXT:    [[SUB204:%.*]] = sub nsw i64 [[TMP105]], [[MUL203]]
-// CHECK2-NEXT:    [[TMP117:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB205:%.*]] = sub i32 [[TMP117]], 0
-// CHECK2-NEXT:    [[SUB205_SPAN:%.*]] = sub i32 [[SUB205]], 1
-// CHECK2-NEXT:    [[DIV206:%.*]] = udiv i32 [[SUB205_SPAN]], 32
-// CHECK2-NEXT:    [[DIV206_COUNT:%.*]] = add i32 [[DIV206]], 1
-// CHECK2-NEXT:    [[MUL207:%.*]] = mul i32 1, [[DIV206_COUNT]]
-// CHECK2-NEXT:    [[MUL208:%.*]] = mul i32 [[MUL207]], 32
-// CHECK2-NEXT:    [[CONV209:%.*]] = zext i32 [[MUL208]] to i64
-// CHECK2-NEXT:    [[DIV210:%.*]] = sdiv i64 [[SUB204]], [[CONV209]]
-// CHECK2-NEXT:    [[TMP118:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB211:%.*]] = sub i32 [[TMP118]], 0
-// CHECK2-NEXT:    [[SUB211_SPAN:%.*]] = sub i32 [[SUB211]], 1
-// CHECK2-NEXT:    [[DIV212:%.*]] = udiv i32 [[SUB211_SPAN]], 32
-// CHECK2-NEXT:    [[DIV212_COUNT:%.*]] = add i32 [[DIV212]], 1
-// CHECK2-NEXT:    [[MUL213:%.*]] = mul i32 1, [[DIV212_COUNT]]
-// CHECK2-NEXT:    [[MUL214:%.*]] = mul i32 [[MUL213]], 32
-// CHECK2-NEXT:    [[CONV215:%.*]] = zext i32 [[MUL214]] to i64
-// CHECK2-NEXT:    [[MUL216:%.*]] = mul nsw i64 [[DIV210]], [[CONV215]]
-// CHECK2-NEXT:    [[SUB217:%.*]] = sub nsw i64 [[SUB181]], [[MUL216]]
-// CHECK2-NEXT:    [[TMP119:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP120:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP121:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP122:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB218:%.*]] = sub i32 [[TMP121]], [[TMP122]]
-// CHECK2-NEXT:    [[SUB219:%.*]] = sub i32 [[SUB218]], 1
-// CHECK2-NEXT:    [[TMP123:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV221:%.*]] = udiv i32 [[SUB219]], [[TMP123]]
-// CHECK2-NEXT:    [[ADD220:%.*]] = add i32 [[DIV221]], 1
-// CHECK2-NEXT:    [[MUL222:%.*]] = mul i32 1, [[ADD220]]
-// CHECK2-NEXT:    [[TMP125:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB223:%.*]] = sub i32 [[TMP125]], 0
-// CHECK2-NEXT:    [[SUB223_SPAN:%.*]] = sub i32 [[SUB223]], 1
-// CHECK2-NEXT:    [[DIV224:%.*]] = udiv i32 [[SUB223_SPAN]], 32
-// CHECK2-NEXT:    [[DIV224_COUNT:%.*]] = add i32 [[DIV224]], 1
-// CHECK2-NEXT:    [[MUL225:%.*]] = mul i32 [[MUL222]], [[DIV224_COUNT]]
-// CHECK2-NEXT:    [[MUL226:%.*]] = mul i32 [[MUL225]], 32
-// CHECK2-NEXT:    [[CONV227:%.*]] = zext i32 [[MUL226]] to i64
-// CHECK2-NEXT:    [[DIV228:%.*]] = sdiv i64 [[TMP120]], [[CONV227]]
-// CHECK2-NEXT:    [[TMP126:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP127:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB229:%.*]] = sub i32 [[TMP126]], [[TMP127]]
-// CHECK2-NEXT:    [[SUB230:%.*]] = sub i32 [[SUB229]], 1
-// CHECK2-NEXT:    [[TMP128:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV232:%.*]] = udiv i32 [[SUB230]], [[TMP128]]
-// CHECK2-NEXT:    [[ADD231:%.*]] = add i32 [[DIV232]], 1
-// CHECK2-NEXT:    [[MUL233:%.*]] = mul i32 1, [[ADD231]]
-// CHECK2-NEXT:    [[TMP130:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB234:%.*]] = sub i32 [[TMP130]], 0
-// CHECK2-NEXT:    [[SUB234_SPAN:%.*]] = sub i32 [[SUB234]], 1
-// CHECK2-NEXT:    [[DIV235:%.*]] = udiv i32 [[SUB234_SPAN]], 32
-// CHECK2-NEXT:    [[DIV235_COUNT:%.*]] = add i32 [[DIV235]], 1
-// CHECK2-NEXT:    [[MUL236:%.*]] = mul i32 [[MUL233]], [[DIV235_COUNT]]
-// CHECK2-NEXT:    [[MUL237:%.*]] = mul i32 [[MUL236]], 32
-// CHECK2-NEXT:    [[CONV238:%.*]] = zext i32 [[MUL237]] to i64
-// CHECK2-NEXT:    [[MUL239:%.*]] = mul nsw i64 [[DIV228]], [[CONV238]]
-// CHECK2-NEXT:    [[SUB240:%.*]] = sub nsw i64 [[TMP119]], [[MUL239]]
-// CHECK2-NEXT:    [[TMP131:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP132:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP133:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP134:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB241:%.*]] = sub i32 [[TMP133]], [[TMP134]]
-// CHECK2-NEXT:    [[SUB242:%.*]] = sub i32 [[SUB241]], 1
-// CHECK2-NEXT:    [[TMP135:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV244:%.*]] = udiv i32 [[SUB242]], [[TMP135]]
-// CHECK2-NEXT:    [[ADD243:%.*]] = add i32 [[DIV244]], 1
-// CHECK2-NEXT:    [[MUL245:%.*]] = mul i32 1, [[ADD243]]
-// CHECK2-NEXT:    [[TMP137:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB246:%.*]] = sub i32 [[TMP137]], 0
-// CHECK2-NEXT:    [[SUB246_SPAN:%.*]] = sub i32 [[SUB246]], 1
-// CHECK2-NEXT:    [[DIV247:%.*]] = udiv i32 [[SUB246_SPAN]], 32
-// CHECK2-NEXT:    [[DIV247_COUNT:%.*]] = add i32 [[DIV247]], 1
-// CHECK2-NEXT:    [[MUL248:%.*]] = mul i32 [[MUL245]], [[DIV247_COUNT]]
-// CHECK2-NEXT:    [[MUL249:%.*]] = mul i32 [[MUL248]], 32
-// CHECK2-NEXT:    [[CONV250:%.*]] = zext i32 [[MUL249]] to i64
-// CHECK2-NEXT:    [[DIV251:%.*]] = sdiv i64 [[TMP132]], [[CONV250]]
-// CHECK2-NEXT:    [[TMP138:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP139:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB252:%.*]] = sub i32 [[TMP138]], [[TMP139]]
-// CHECK2-NEXT:    [[SUB253:%.*]] = sub i32 [[SUB252]], 1
-// CHECK2-NEXT:    [[TMP140:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV255:%.*]] = udiv i32 [[SUB253]], [[TMP140]]
-// CHECK2-NEXT:    [[ADD254:%.*]] = add i32 [[DIV255]], 1
-// CHECK2-NEXT:    [[MUL256:%.*]] = mul i32 1, [[ADD254]]
-// CHECK2-NEXT:    [[TMP142:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB257:%.*]] = sub i32 [[TMP142]], 0
-// CHECK2-NEXT:    [[SUB257_SPAN:%.*]] = sub i32 [[SUB257]], 1
-// CHECK2-NEXT:    [[DIV258:%.*]] = udiv i32 [[SUB257_SPAN]], 32
-// CHECK2-NEXT:    [[DIV258_COUNT:%.*]] = add i32 [[DIV258]], 1
-// CHECK2-NEXT:    [[MUL259:%.*]] = mul i32 [[MUL256]], [[DIV258_COUNT]]
-// CHECK2-NEXT:    [[MUL260:%.*]] = mul i32 [[MUL259]], 32
-// CHECK2-NEXT:    [[CONV261:%.*]] = zext i32 [[MUL260]] to i64
-// CHECK2-NEXT:    [[MUL262:%.*]] = mul nsw i64 [[DIV251]], [[CONV261]]
-// CHECK2-NEXT:    [[SUB263:%.*]] = sub nsw i64 [[TMP131]], [[MUL262]]
-// CHECK2-NEXT:    [[TMP143:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB264:%.*]] = sub i32 [[TMP143]], 0
-// CHECK2-NEXT:    [[SUB264_SPAN:%.*]] = sub i32 [[SUB264]], 1
-// CHECK2-NEXT:    [[DIV265:%.*]] = udiv i32 [[SUB264_SPAN]], 32
-// CHECK2-NEXT:    [[DIV265_COUNT:%.*]] = add i32 [[DIV265]], 1
-// CHECK2-NEXT:    [[MUL266:%.*]] = mul i32 1, [[DIV265_COUNT]]
-// CHECK2-NEXT:    [[MUL267:%.*]] = mul i32 [[MUL266]], 32
-// CHECK2-NEXT:    [[CONV268:%.*]] = zext i32 [[MUL267]] to i64
-// CHECK2-NEXT:    [[DIV269:%.*]] = sdiv i64 [[SUB263]], [[CONV268]]
-// CHECK2-NEXT:    [[TMP144:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB270:%.*]] = sub i32 [[TMP144]], 0
-// CHECK2-NEXT:    [[SUB270_SPAN:%.*]] = sub i32 [[SUB270]], 1
-// CHECK2-NEXT:    [[DIV271:%.*]] = udiv i32 [[SUB270_SPAN]], 32
-// CHECK2-NEXT:    [[DIV271_COUNT:%.*]] = add i32 [[DIV271]], 1
-// CHECK2-NEXT:    [[MUL272:%.*]] = mul i32 1, [[DIV271_COUNT]]
-// CHECK2-NEXT:    [[MUL273:%.*]] = mul i32 [[MUL272]], 32
-// CHECK2-NEXT:    [[CONV274:%.*]] = zext i32 [[MUL273]] to i64
-// CHECK2-NEXT:    [[MUL275:%.*]] = mul nsw i64 [[DIV269]], [[CONV274]]
-// CHECK2-NEXT:    [[SUB276:%.*]] = sub nsw i64 [[SUB240]], [[MUL275]]
-// CHECK2-NEXT:    [[DIV277:%.*]] = sdiv i64 [[SUB276]], 32
-// CHECK2-NEXT:    [[MUL278:%.*]] = mul nsw i64 [[DIV277]], 32
-// CHECK2-NEXT:    [[SUB279:%.*]] = sub nsw i64 [[SUB217]], [[MUL278]]
-// CHECK2-NEXT:    [[MUL280:%.*]] = mul nsw i64 [[SUB279]], 1
-// CHECK2-NEXT:    [[ADD281:%.*]] = add nsw i64 [[CONV158]], [[MUL280]]
-// CHECK2-NEXT:    [[CONV282:%.*]] = trunc i64 [[ADD281]] to i32
-// CHECK2-NEXT:    store i32 [[CONV282]], ptr [[DOTTILE_0_IV_K42]], align 4
-// CHECK2-NEXT:    [[TMP145:%.*]] = load i32, ptr [[DOTTILE_0_IV_K42]], align 4
-// CHECK2-NEXT:    [[TMP146:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_11]], align 4
-// CHECK2-NEXT:    [[ADD283:%.*]] = add i32 [[TMP146]], 1
-// CHECK2-NEXT:    [[CMP284:%.*]] = icmp ult i32 [[TMP145]], [[ADD283]]
-// CHECK2-NEXT:    br i1 [[CMP284]], label [[OMP_BODY_NEXT:%.*]], label [[OMP_BODY_CONTINUE:%.*]]
+// CHECK2-NEXT:    [[DIV101:%.*]] = udiv i32 [[SUB100]], [[TMP61]]
+// CHECK2-NEXT:    [[ADD102:%.*]] = add i32 [[DIV101]], 1
+// CHECK2-NEXT:    br label [[COND_END103]]
+// CHECK2:       cond.end103:
+// CHECK2-NEXT:    [[COND104:%.*]] = phi i32 [ 0, [[COND_TRUE98]] ], [ [[ADD102]], [[COND_FALSE99]] ]
+// CHECK2-NEXT:    [[MUL105:%.*]] = mul i32 1, [[COND104]]
+// CHECK2-NEXT:    [[TMP62:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP106:%.*]] = icmp eq i32 [[TMP62]], 0
+// CHECK2-NEXT:    br i1 [[CMP106]], label [[COND_TRUE107:%.*]], label [[COND_FALSE108:%.*]]
+// CHECK2:       cond.true107:
+// CHECK2-NEXT:    br label [[COND_END112:%.*]]
+// CHECK2:       cond.false108:
+// CHECK2-NEXT:    [[TMP63:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB109:%.*]] = sub i32 [[TMP63]], 1
+// CHECK2-NEXT:    [[DIV110:%.*]] = udiv i32 [[SUB109]], 32
+// CHECK2-NEXT:    [[ADD111:%.*]] = add i32 [[DIV110]], 1
+// CHECK2-NEXT:    br label [[COND_END112]]
+// CHECK2:       cond.end112:
+// CHECK2-NEXT:    [[COND113:%.*]] = phi i32 [ 0, [[COND_TRUE107]] ], [ [[ADD111]], [[COND_FALSE108]] ]
+// CHECK2-NEXT:    [[MUL114:%.*]] = mul i32 [[MUL105]], [[COND113]]
+// CHECK2-NEXT:    [[MUL115:%.*]] = mul i32 [[MUL114]], 32
+// CHECK2-NEXT:    [[CONV116:%.*]] = zext i32 [[MUL115]] to i64
+// CHECK2-NEXT:    [[DIV117:%.*]] = sdiv i64 [[TMP58]], [[CONV116]]
+// CHECK2-NEXT:    [[TMP64:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP118:%.*]] = icmp eq i32 [[TMP64]], 0
+// CHECK2-NEXT:    br i1 [[CMP118]], label [[COND_TRUE119:%.*]], label [[COND_FALSE120:%.*]]
+// CHECK2:       cond.true119:
+// CHECK2-NEXT:    br label [[COND_END124:%.*]]
+// CHECK2:       cond.false120:
+// CHECK2-NEXT:    [[TMP65:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB121:%.*]] = sub i32 [[TMP65]], 1
+// CHECK2-NEXT:    [[TMP66:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV122:%.*]] = udiv i32 [[SUB121]], [[TMP66]]
+// CHECK2-NEXT:    [[ADD123:%.*]] = add i32 [[DIV122]], 1
+// CHECK2-NEXT:    br label [[COND_END124]]
+// CHECK2:       cond.end124:
+// CHECK2-NEXT:    [[COND125:%.*]] = phi i32 [ 0, [[COND_TRUE119]] ], [ [[ADD123]], [[COND_FALSE120]] ]
+// CHECK2-NEXT:    [[MUL126:%.*]] = mul i32 1, [[COND125]]
+// CHECK2-NEXT:    [[TMP67:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP127:%.*]] = icmp eq i32 [[TMP67]], 0
+// CHECK2-NEXT:    br i1 [[CMP127]], label [[COND_TRUE128:%.*]], label [[COND_FALSE129:%.*]]
+// CHECK2:       cond.true128:
+// CHECK2-NEXT:    br label [[COND_END133:%.*]]
+// CHECK2:       cond.false129:
+// CHECK2-NEXT:    [[TMP68:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB130:%.*]] = sub i32 [[TMP68]], 1
+// CHECK2-NEXT:    [[DIV131:%.*]] = udiv i32 [[SUB130]], 32
+// CHECK2-NEXT:    [[ADD132:%.*]] = add i32 [[DIV131]], 1
+// CHECK2-NEXT:    br label [[COND_END133]]
+// CHECK2:       cond.end133:
+// CHECK2-NEXT:    [[COND134:%.*]] = phi i32 [ 0, [[COND_TRUE128]] ], [ [[ADD132]], [[COND_FALSE129]] ]
+// CHECK2-NEXT:    [[MUL135:%.*]] = mul i32 [[MUL126]], [[COND134]]
+// CHECK2-NEXT:    [[MUL136:%.*]] = mul i32 [[MUL135]], 32
+// CHECK2-NEXT:    [[CONV137:%.*]] = zext i32 [[MUL136]] to i64
+// CHECK2-NEXT:    [[MUL138:%.*]] = mul nsw i64 [[DIV117]], [[CONV137]]
+// CHECK2-NEXT:    [[SUB139:%.*]] = sub nsw i64 [[TMP57]], [[MUL138]]
+// CHECK2-NEXT:    [[TMP69:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP140:%.*]] = icmp eq i32 [[TMP69]], 0
+// CHECK2-NEXT:    br i1 [[CMP140]], label [[COND_TRUE141:%.*]], label [[COND_FALSE142:%.*]]
+// CHECK2:       cond.true141:
+// CHECK2-NEXT:    br label [[COND_END146:%.*]]
+// CHECK2:       cond.false142:
+// CHECK2-NEXT:    [[TMP70:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB143:%.*]] = sub i32 [[TMP70]], 1
+// CHECK2-NEXT:    [[DIV144:%.*]] = udiv i32 [[SUB143]], 32
+// CHECK2-NEXT:    [[ADD145:%.*]] = add i32 [[DIV144]], 1
+// CHECK2-NEXT:    br label [[COND_END146]]
+// CHECK2:       cond.end146:
+// CHECK2-NEXT:    [[COND147:%.*]] = phi i32 [ 0, [[COND_TRUE141]] ], [ [[ADD145]], [[COND_FALSE142]] ]
+// CHECK2-NEXT:    [[MUL148:%.*]] = mul i32 1, [[COND147]]
+// CHECK2-NEXT:    [[MUL149:%.*]] = mul i32 [[MUL148]], 32
+// CHECK2-NEXT:    [[CONV150:%.*]] = zext i32 [[MUL149]] to i64
+// CHECK2-NEXT:    [[DIV151:%.*]] = sdiv i64 [[SUB139]], [[CONV150]]
+// CHECK2-NEXT:    [[TMP71:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[CONV152:%.*]] = sext i32 [[TMP71]] to i64
+// CHECK2-NEXT:    [[MUL153:%.*]] = mul nsw i64 [[DIV151]], [[CONV152]]
+// CHECK2-NEXT:    [[ADD154:%.*]] = add nsw i64 [[CONV96]], [[MUL153]]
+// CHECK2-NEXT:    [[CONV155:%.*]] = trunc i64 [[ADD154]] to i32
+// CHECK2-NEXT:    store i32 [[CONV155]], ptr [[J61]], align 4
+// CHECK2-NEXT:    [[TMP72:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP73:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP74:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP156:%.*]] = icmp eq i32 [[TMP74]], 0
+// CHECK2-NEXT:    br i1 [[CMP156]], label [[COND_TRUE157:%.*]], label [[COND_FALSE158:%.*]]
+// CHECK2:       cond.true157:
+// CHECK2-NEXT:    br label [[COND_END162:%.*]]
+// CHECK2:       cond.false158:
+// CHECK2-NEXT:    [[TMP75:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB159:%.*]] = sub i32 [[TMP75]], 1
+// CHECK2-NEXT:    [[TMP76:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV160:%.*]] = udiv i32 [[SUB159]], [[TMP76]]
+// CHECK2-NEXT:    [[ADD161:%.*]] = add i32 [[DIV160]], 1
+// CHECK2-NEXT:    br label [[COND_END162]]
+// CHECK2:       cond.end162:
+// CHECK2-NEXT:    [[COND163:%.*]] = phi i32 [ 0, [[COND_TRUE157]] ], [ [[ADD161]], [[COND_FALSE158]] ]
+// CHECK2-NEXT:    [[MUL164:%.*]] = mul i32 1, [[COND163]]
+// CHECK2-NEXT:    [[TMP77:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP165:%.*]] = icmp eq i32 [[TMP77]], 0
+// CHECK2-NEXT:    br i1 [[CMP165]], label [[COND_TRUE166:%.*]], label [[COND_FALSE167:%.*]]
+// CHECK2:       cond.true166:
+// CHECK2-NEXT:    br label [[COND_END171:%.*]]
+// CHECK2:       cond.false167:
+// CHECK2-NEXT:    [[TMP78:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB168:%.*]] = sub i32 [[TMP78]], 1
+// CHECK2-NEXT:    [[DIV169:%.*]] = udiv i32 [[SUB168]], 32
+// CHECK2-NEXT:    [[ADD170:%.*]] = add i32 [[DIV169]], 1
+// CHECK2-NEXT:    br label [[COND_END171]]
+// CHECK2:       cond.end171:
+// CHECK2-NEXT:    [[COND172:%.*]] = phi i32 [ 0, [[COND_TRUE166]] ], [ [[ADD170]], [[COND_FALSE167]] ]
+// CHECK2-NEXT:    [[MUL173:%.*]] = mul i32 [[MUL164]], [[COND172]]
+// CHECK2-NEXT:    [[MUL174:%.*]] = mul i32 [[MUL173]], 32
+// CHECK2-NEXT:    [[CONV175:%.*]] = zext i32 [[MUL174]] to i64
+// CHECK2-NEXT:    [[DIV176:%.*]] = sdiv i64 [[TMP73]], [[CONV175]]
+// CHECK2-NEXT:    [[TMP79:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP177:%.*]] = icmp eq i32 [[TMP79]], 0
+// CHECK2-NEXT:    br i1 [[CMP177]], label [[COND_TRUE178:%.*]], label [[COND_FALSE179:%.*]]
+// CHECK2:       cond.true178:
+// CHECK2-NEXT:    br label [[COND_END183:%.*]]
+// CHECK2:       cond.false179:
+// CHECK2-NEXT:    [[TMP80:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB180:%.*]] = sub i32 [[TMP80]], 1
+// CHECK2-NEXT:    [[TMP81:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV181:%.*]] = udiv i32 [[SUB180]], [[TMP81]]
+// CHECK2-NEXT:    [[ADD182:%.*]] = add i32 [[DIV181]], 1
+// CHECK2-NEXT:    br label [[COND_END183]]
+// CHECK2:       cond.end183:
+// CHECK2-NEXT:    [[COND184:%.*]] = phi i32 [ 0, [[COND_TRUE178]] ], [ [[ADD182]], [[COND_FALSE179]] ]
+// CHECK2-NEXT:    [[MUL185:%.*]] = mul i32 1, [[COND184]]
+// CHECK2-NEXT:    [[TMP82:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP186:%.*]] = icmp eq i32 [[TMP82]], 0
+// CHECK2-NEXT:    br i1 [[CMP186]], label [[COND_TRUE187:%.*]], label [[COND_FALSE188:%.*]]
+// CHECK2:       cond.true187:
+// CHECK2-NEXT:    br label [[COND_END192:%.*]]
+// CHECK2:       cond.false188:
+// CHECK2-NEXT:    [[TMP83:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB189:%.*]] = sub i32 [[TMP83]], 1
+// CHECK2-NEXT:    [[DIV190:%.*]] = udiv i32 [[SUB189]], 32
+// CHECK2-NEXT:    [[ADD191:%.*]] = add i32 [[DIV190]], 1
+// CHECK2-NEXT:    br label [[COND_END192]]
+// CHECK2:       cond.end192:
+// CHECK2-NEXT:    [[COND193:%.*]] = phi i32 [ 0, [[COND_TRUE187]] ], [ [[ADD191]], [[COND_FALSE188]] ]
+// CHECK2-NEXT:    [[MUL194:%.*]] = mul i32 [[MUL185]], [[COND193]]
+// CHECK2-NEXT:    [[MUL195:%.*]] = mul i32 [[MUL194]], 32
+// CHECK2-NEXT:    [[CONV196:%.*]] = zext i32 [[MUL195]] to i64
+// CHECK2-NEXT:    [[MUL197:%.*]] = mul nsw i64 [[DIV176]], [[CONV196]]
+// CHECK2-NEXT:    [[SUB198:%.*]] = sub nsw i64 [[TMP72]], [[MUL197]]
+// CHECK2-NEXT:    [[TMP84:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP85:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP86:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP199:%.*]] = icmp eq i32 [[TMP86]], 0
+// CHECK2-NEXT:    br i1 [[CMP199]], label [[COND_TRUE200:%.*]], label [[COND_FALSE201:%.*]]
+// CHECK2:       cond.true200:
+// CHECK2-NEXT:    br label [[COND_END205:%.*]]
+// CHECK2:       cond.false201:
+// CHECK2-NEXT:    [[TMP87:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB202:%.*]] = sub i32 [[TMP87]], 1
+// CHECK2-NEXT:    [[TMP88:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV203:%.*]] = udiv i32 [[SUB202]], [[TMP88]]
+// CHECK2-NEXT:    [[ADD204:%.*]] = add i32 [[DIV203]], 1
+// CHECK2-NEXT:    br label [[COND_END205]]
+// CHECK2:       cond.end205:
+// CHECK2-NEXT:    [[COND206:%.*]] = phi i32 [ 0, [[COND_TRUE200]] ], [ [[ADD204]], [[COND_FALSE201]] ]
+// CHECK2-NEXT:    [[MUL207:%.*]] = mul i32 1, [[COND206]]
+// CHECK2-NEXT:    [[TMP89:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP208:%.*]] = icmp eq i32 [[TMP89]], 0
+// CHECK2-NEXT:    br i1 [[CMP208]], label [[COND_TRUE209:%.*]], label [[COND_FALSE210:%.*]]
+// CHECK2:       cond.true209:
+// CHECK2-NEXT:    br label [[COND_END214:%.*]]
+// CHECK2:       cond.false210:
+// CHECK2-NEXT:    [[TMP90:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB211:%.*]] = sub i32 [[TMP90]], 1
+// CHECK2-NEXT:    [[DIV212:%.*]] = udiv i32 [[SUB211]], 32
+// CHECK2-NEXT:    [[ADD213:%.*]] = add i32 [[DIV212]], 1
+// CHECK2-NEXT:    br label [[COND_END214]]
+// CHECK2:       cond.end214:
+// CHECK2-NEXT:    [[COND215:%.*]] = phi i32 [ 0, [[COND_TRUE209]] ], [ [[ADD213]], [[COND_FALSE210]] ]
+// CHECK2-NEXT:    [[MUL216:%.*]] = mul i32 [[MUL207]], [[COND215]]
+// CHECK2-NEXT:    [[MUL217:%.*]] = mul i32 [[MUL216]], 32
+// CHECK2-NEXT:    [[CONV218:%.*]] = zext i32 [[MUL217]] to i64
+// CHECK2-NEXT:    [[DIV219:%.*]] = sdiv i64 [[TMP85]], [[CONV218]]
+// CHECK2-NEXT:    [[TMP91:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP220:%.*]] = icmp eq i32 [[TMP91]], 0
+// CHECK2-NEXT:    br i1 [[CMP220]], label [[COND_TRUE221:%.*]], label [[COND_FALSE222:%.*]]
+// CHECK2:       cond.true221:
+// CHECK2-NEXT:    br label [[COND_END226:%.*]]
+// CHECK2:       cond.false222:
+// CHECK2-NEXT:    [[TMP92:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB223:%.*]] = sub i32 [[TMP92]], 1
+// CHECK2-NEXT:    [[TMP93:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV224:%.*]] = udiv i32 [[SUB223]], [[TMP93]]
+// CHECK2-NEXT:    [[ADD225:%.*]] = add i32 [[DIV224]], 1
+// CHECK2-NEXT:    br label [[COND_END226]]
+// CHECK2:       cond.end226:
+// CHECK2-NEXT:    [[COND227:%.*]] = phi i32 [ 0, [[COND_TRUE221]] ], [ [[ADD225]], [[COND_FALSE222]] ]
+// CHECK2-NEXT:    [[MUL228:%.*]] = mul i32 1, [[COND227]]
+// CHECK2-NEXT:    [[TMP94:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP229:%.*]] = icmp eq i32 [[TMP94]], 0
+// CHECK2-NEXT:    br i1 [[CMP229]], label [[COND_TRUE230:%.*]], label [[COND_FALSE231:%.*]]
+// CHECK2:       cond.true230:
+// CHECK2-NEXT:    br label [[COND_END235:%.*]]
+// CHECK2:       cond.false231:
+// CHECK2-NEXT:    [[TMP95:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB232:%.*]] = sub i32 [[TMP95]], 1
+// CHECK2-NEXT:    [[DIV233:%.*]] = udiv i32 [[SUB232]], 32
+// CHECK2-NEXT:    [[ADD234:%.*]] = add i32 [[DIV233]], 1
+// CHECK2-NEXT:    br label [[COND_END235]]
+// CHECK2:       cond.end235:
+// CHECK2-NEXT:    [[COND236:%.*]] = phi i32 [ 0, [[COND_TRUE230]] ], [ [[ADD234]], [[COND_FALSE231]] ]
+// CHECK2-NEXT:    [[MUL237:%.*]] = mul i32 [[MUL228]], [[COND236]]
+// CHECK2-NEXT:    [[MUL238:%.*]] = mul i32 [[MUL237]], 32
+// CHECK2-NEXT:    [[CONV239:%.*]] = zext i32 [[MUL238]] to i64
+// CHECK2-NEXT:    [[MUL240:%.*]] = mul nsw i64 [[DIV219]], [[CONV239]]
+// CHECK2-NEXT:    [[SUB241:%.*]] = sub nsw i64 [[TMP84]], [[MUL240]]
+// CHECK2-NEXT:    [[TMP96:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP242:%.*]] = icmp eq i32 [[TMP96]], 0
+// CHECK2-NEXT:    br i1 [[CMP242]], label [[COND_TRUE243:%.*]], label [[COND_FALSE244:%.*]]
+// CHECK2:       cond.true243:
+// CHECK2-NEXT:    br label [[COND_END248:%.*]]
+// CHECK2:       cond.false244:
+// CHECK2-NEXT:    [[TMP97:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB245:%.*]] = sub i32 [[TMP97]], 1
+// CHECK2-NEXT:    [[DIV246:%.*]] = udiv i32 [[SUB245]], 32
+// CHECK2-NEXT:    [[ADD247:%.*]] = add i32 [[DIV246]], 1
+// CHECK2-NEXT:    br label [[COND_END248]]
+// CHECK2:       cond.end248:
+// CHECK2-NEXT:    [[COND249:%.*]] = phi i32 [ 0, [[COND_TRUE243]] ], [ [[ADD247]], [[COND_FALSE244]] ]
+// CHECK2-NEXT:    [[MUL250:%.*]] = mul i32 1, [[COND249]]
+// CHECK2-NEXT:    [[MUL251:%.*]] = mul i32 [[MUL250]], 32
+// CHECK2-NEXT:    [[CONV252:%.*]] = zext i32 [[MUL251]] to i64
+// CHECK2-NEXT:    [[DIV253:%.*]] = sdiv i64 [[SUB241]], [[CONV252]]
+// CHECK2-NEXT:    [[TMP98:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP254:%.*]] = icmp eq i32 [[TMP98]], 0
+// CHECK2-NEXT:    br i1 [[CMP254]], label [[COND_TRUE255:%.*]], label [[COND_FALSE256:%.*]]
+// CHECK2:       cond.true255:
+// CHECK2-NEXT:    br label [[COND_END260:%.*]]
+// CHECK2:       cond.false256:
+// CHECK2-NEXT:    [[TMP99:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB257:%.*]] = sub i32 [[TMP99]], 1
+// CHECK2-NEXT:    [[DIV258:%.*]] = udiv i32 [[SUB257]], 32
+// CHECK2-NEXT:    [[ADD259:%.*]] = add i32 [[DIV258]], 1
+// CHECK2-NEXT:    br label [[COND_END260]]
+// CHECK2:       cond.end260:
+// CHECK2-NEXT:    [[COND261:%.*]] = phi i32 [ 0, [[COND_TRUE255]] ], [ [[ADD259]], [[COND_FALSE256]] ]
+// CHECK2-NEXT:    [[MUL262:%.*]] = mul i32 1, [[COND261]]
+// CHECK2-NEXT:    [[MUL263:%.*]] = mul i32 [[MUL262]], 32
+// CHECK2-NEXT:    [[CONV264:%.*]] = zext i32 [[MUL263]] to i64
+// CHECK2-NEXT:    [[MUL265:%.*]] = mul nsw i64 [[DIV253]], [[CONV264]]
+// CHECK2-NEXT:    [[SUB266:%.*]] = sub nsw i64 [[SUB198]], [[MUL265]]
+// CHECK2-NEXT:    [[DIV267:%.*]] = sdiv i64 [[SUB266]], 32
+// CHECK2-NEXT:    [[MUL268:%.*]] = mul nsw i64 [[DIV267]], 32
+// CHECK2-NEXT:    [[ADD269:%.*]] = add nsw i64 0, [[MUL268]]
+// CHECK2-NEXT:    [[CONV270:%.*]] = trunc i64 [[ADD269]] to i32
+// CHECK2-NEXT:    store i32 [[CONV270]], ptr [[DOTFLOOR_0_IV_K62]], align 4
+// CHECK2-NEXT:    [[TMP100:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K62]], align 4
+// CHECK2-NEXT:    [[CONV271:%.*]] = zext i32 [[TMP100]] to i64
+// CHECK2-NEXT:    [[TMP101:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP102:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP103:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP272:%.*]] = icmp eq i32 [[TMP103]], 0
+// CHECK2-NEXT:    br i1 [[CMP272]], label [[COND_TRUE273:%.*]], label [[COND_FALSE274:%.*]]
+// CHECK2:       cond.true273:
+// CHECK2-NEXT:    br label [[COND_END278:%.*]]
+// CHECK2:       cond.false274:
+// CHECK2-NEXT:    [[TMP104:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB275:%.*]] = sub i32 [[TMP104]], 1
+// CHECK2-NEXT:    [[TMP105:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV276:%.*]] = udiv i32 [[SUB275]], [[TMP105]]
+// CHECK2-NEXT:    [[ADD277:%.*]] = add i32 [[DIV276]], 1
+// CHECK2-NEXT:    br label [[COND_END278]]
+// CHECK2:       cond.end278:
+// CHECK2-NEXT:    [[COND279:%.*]] = phi i32 [ 0, [[COND_TRUE273]] ], [ [[ADD277]], [[COND_FALSE274]] ]
+// CHECK2-NEXT:    [[MUL280:%.*]] = mul i32 1, [[COND279]]
+// CHECK2-NEXT:    [[TMP106:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP281:%.*]] = icmp eq i32 [[TMP106]], 0
+// CHECK2-NEXT:    br i1 [[CMP281]], label [[COND_TRUE282:%.*]], label [[COND_FALSE283:%.*]]
+// CHECK2:       cond.true282:
+// CHECK2-NEXT:    br label [[COND_END287:%.*]]
+// CHECK2:       cond.false283:
+// CHECK2-NEXT:    [[TMP107:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB284:%.*]] = sub i32 [[TMP107]], 1
+// CHECK2-NEXT:    [[DIV285:%.*]] = udiv i32 [[SUB284]], 32
+// CHECK2-NEXT:    [[ADD286:%.*]] = add i32 [[DIV285]], 1
+// CHECK2-NEXT:    br label [[COND_END287]]
+// CHECK2:       cond.end287:
+// CHECK2-NEXT:    [[COND288:%.*]] = phi i32 [ 0, [[COND_TRUE282]] ], [ [[ADD286]], [[COND_FALSE283]] ]
+// CHECK2-NEXT:    [[MUL289:%.*]] = mul i32 [[MUL280]], [[COND288]]
+// CHECK2-NEXT:    [[MUL290:%.*]] = mul i32 [[MUL289]], 32
+// CHECK2-NEXT:    [[CONV291:%.*]] = zext i32 [[MUL290]] to i64
+// CHECK2-NEXT:    [[DIV292:%.*]] = sdiv i64 [[TMP102]], [[CONV291]]
+// CHECK2-NEXT:    [[TMP108:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP293:%.*]] = icmp eq i32 [[TMP108]], 0
+// CHECK2-NEXT:    br i1 [[CMP293]], label [[COND_TRUE294:%.*]], label [[COND_FALSE295:%.*]]
+// CHECK2:       cond.true294:
+// CHECK2-NEXT:    br label [[COND_END299:%.*]]
+// CHECK2:       cond.false295:
+// CHECK2-NEXT:    [[TMP109:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB296:%.*]] = sub i32 [[TMP109]], 1
+// CHECK2-NEXT:    [[TMP110:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV297:%.*]] = udiv i32 [[SUB296]], [[TMP110]]
+// CHECK2-NEXT:    [[ADD298:%.*]] = add i32 [[DIV297]], 1
+// CHECK2-NEXT:    br label [[COND_END299]]
+// CHECK2:       cond.end299:
+// CHECK2-NEXT:    [[COND300:%.*]] = phi i32 [ 0, [[COND_TRUE294]] ], [ [[ADD298]], [[COND_FALSE295]] ]
+// CHECK2-NEXT:    [[MUL301:%.*]] = mul i32 1, [[COND300]]
+// CHECK2-NEXT:    [[TMP111:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP302:%.*]] = icmp eq i32 [[TMP111]], 0
+// CHECK2-NEXT:    br i1 [[CMP302]], label [[COND_TRUE303:%.*]], label [[COND_FALSE304:%.*]]
+// CHECK2:       cond.true303:
+// CHECK2-NEXT:    br label [[COND_END308:%.*]]
+// CHECK2:       cond.false304:
+// CHECK2-NEXT:    [[TMP112:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB305:%.*]] = sub i32 [[TMP112]], 1
+// CHECK2-NEXT:    [[DIV306:%.*]] = udiv i32 [[SUB305]], 32
+// CHECK2-NEXT:    [[ADD307:%.*]] = add i32 [[DIV306]], 1
+// CHECK2-NEXT:    br label [[COND_END308]]
+// CHECK2:       cond.end308:
+// CHECK2-NEXT:    [[COND309:%.*]] = phi i32 [ 0, [[COND_TRUE303]] ], [ [[ADD307]], [[COND_FALSE304]] ]
+// CHECK2-NEXT:    [[MUL310:%.*]] = mul i32 [[MUL301]], [[COND309]]
+// CHECK2-NEXT:    [[MUL311:%.*]] = mul i32 [[MUL310]], 32
+// CHECK2-NEXT:    [[CONV312:%.*]] = zext i32 [[MUL311]] to i64
+// CHECK2-NEXT:    [[MUL313:%.*]] = mul nsw i64 [[DIV292]], [[CONV312]]
+// CHECK2-NEXT:    [[SUB314:%.*]] = sub nsw i64 [[TMP101]], [[MUL313]]
+// CHECK2-NEXT:    [[TMP113:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP114:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP115:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP315:%.*]] = icmp eq i32 [[TMP115]], 0
+// CHECK2-NEXT:    br i1 [[CMP315]], label [[COND_TRUE316:%.*]], label [[COND_FALSE317:%.*]]
+// CHECK2:       cond.true316:
+// CHECK2-NEXT:    br label [[COND_END321:%.*]]
+// CHECK2:       cond.false317:
+// CHECK2-NEXT:    [[TMP116:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB318:%.*]] = sub i32 [[TMP116]], 1
+// CHECK2-NEXT:    [[TMP117:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV319:%.*]] = udiv i32 [[SUB318]], [[TMP117]]
+// CHECK2-NEXT:    [[ADD320:%.*]] = add i32 [[DIV319]], 1
+// CHECK2-NEXT:    br label [[COND_END321]]
+// CHECK2:       cond.end321:
+// CHECK2-NEXT:    [[COND322:%.*]] = phi i32 [ 0, [[COND_TRUE316]] ], [ [[ADD320]], [[COND_FALSE317]] ]
+// CHECK2-NEXT:    [[MUL323:%.*]] = mul i32 1, [[COND322]]
+// CHECK2-NEXT:    [[TMP118:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP324:%.*]] = icmp eq i32 [[TMP118]], 0
+// CHECK2-NEXT:    br i1 [[CMP324]], label [[COND_TRUE325:%.*]], label [[COND_FALSE326:%.*]]
+// CHECK2:       cond.true325:
+// CHECK2-NEXT:    br label [[COND_END330:%.*]]
+// CHECK2:       cond.false326:
+// CHECK2-NEXT:    [[TMP119:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB327:%.*]] = sub i32 [[TMP119]], 1
+// CHECK2-NEXT:    [[DIV328:%.*]] = udiv i32 [[SUB327]], 32
+// CHECK2-NEXT:    [[ADD329:%.*]] = add i32 [[DIV328]], 1
+// CHECK2-NEXT:    br label [[COND_END330]]
+// CHECK2:       cond.end330:
+// CHECK2-NEXT:    [[COND331:%.*]] = phi i32 [ 0, [[COND_TRUE325]] ], [ [[ADD329]], [[COND_FALSE326]] ]
+// CHECK2-NEXT:    [[MUL332:%.*]] = mul i32 [[MUL323]], [[COND331]]
+// CHECK2-NEXT:    [[MUL333:%.*]] = mul i32 [[MUL332]], 32
+// CHECK2-NEXT:    [[CONV334:%.*]] = zext i32 [[MUL333]] to i64
+// CHECK2-NEXT:    [[DIV335:%.*]] = sdiv i64 [[TMP114]], [[CONV334]]
+// CHECK2-NEXT:    [[TMP120:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP336:%.*]] = icmp eq i32 [[TMP120]], 0
+// CHECK2-NEXT:    br i1 [[CMP336]], label [[COND_TRUE337:%.*]], label [[COND_FALSE338:%.*]]
+// CHECK2:       cond.true337:
+// CHECK2-NEXT:    br label [[COND_END342:%.*]]
+// CHECK2:       cond.false338:
+// CHECK2-NEXT:    [[TMP121:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB339:%.*]] = sub i32 [[TMP121]], 1
+// CHECK2-NEXT:    [[TMP122:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV340:%.*]] = udiv i32 [[SUB339]], [[TMP122]]
+// CHECK2-NEXT:    [[ADD341:%.*]] = add i32 [[DIV340]], 1
+// CHECK2-NEXT:    br label [[COND_END342]]
+// CHECK2:       cond.end342:
+// CHECK2-NEXT:    [[COND343:%.*]] = phi i32 [ 0, [[COND_TRUE337]] ], [ [[ADD341]], [[COND_FALSE338]] ]
+// CHECK2-NEXT:    [[MUL344:%.*]] = mul i32 1, [[COND343]]
+// CHECK2-NEXT:    [[TMP123:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP345:%.*]] = icmp eq i32 [[TMP123]], 0
+// CHECK2-NEXT:    br i1 [[CMP345]], label [[COND_TRUE346:%.*]], label [[COND_FALSE347:%.*]]
+// CHECK2:       cond.true346:
+// CHECK2-NEXT:    br label [[COND_END351:%.*]]
+// CHECK2:       cond.false347:
+// CHECK2-NEXT:    [[TMP124:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB348:%.*]] = sub i32 [[TMP124]], 1
+// CHECK2-NEXT:    [[DIV349:%.*]] = udiv i32 [[SUB348]], 32
+// CHECK2-NEXT:    [[ADD350:%.*]] = add i32 [[DIV349]], 1
+// CHECK2-NEXT:    br label [[COND_END351]]
+// CHECK2:       cond.end351:
+// CHECK2-NEXT:    [[COND352:%.*]] = phi i32 [ 0, [[COND_TRUE346]] ], [ [[ADD350]], [[COND_FALSE347]] ]
+// CHECK2-NEXT:    [[MUL353:%.*]] = mul i32 [[MUL344]], [[COND352]]
+// CHECK2-NEXT:    [[MUL354:%.*]] = mul i32 [[MUL353]], 32
+// CHECK2-NEXT:    [[CONV355:%.*]] = zext i32 [[MUL354]] to i64
+// CHECK2-NEXT:    [[MUL356:%.*]] = mul nsw i64 [[DIV335]], [[CONV355]]
+// CHECK2-NEXT:    [[SUB357:%.*]] = sub nsw i64 [[TMP113]], [[MUL356]]
+// CHECK2-NEXT:    [[TMP125:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP358:%.*]] = icmp eq i32 [[TMP125]], 0
+// CHECK2-NEXT:    br i1 [[CMP358]], label [[COND_TRUE359:%.*]], label [[COND_FALSE360:%.*]]
+// CHECK2:       cond.true359:
+// CHECK2-NEXT:    br label [[COND_END364:%.*]]
+// CHECK2:       cond.false360:
+// CHECK2-NEXT:    [[TMP126:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB361:%.*]] = sub i32 [[TMP126]], 1
+// CHECK2-NEXT:    [[DIV362:%.*]] = udiv i32 [[SUB361]], 32
+// CHECK2-NEXT:    [[ADD363:%.*]] = add i32 [[DIV362]], 1
+// CHECK2-NEXT:    br label [[COND_END364]]
+// CHECK2:       cond.end364:
+// CHECK2-NEXT:    [[COND365:%.*]] = phi i32 [ 0, [[COND_TRUE359]] ], [ [[ADD363]], [[COND_FALSE360]] ]
+// CHECK2-NEXT:    [[MUL366:%.*]] = mul i32 1, [[COND365]]
+// CHECK2-NEXT:    [[MUL367:%.*]] = mul i32 [[MUL366]], 32
+// CHECK2-NEXT:    [[CONV368:%.*]] = zext i32 [[MUL367]] to i64
+// CHECK2-NEXT:    [[DIV369:%.*]] = sdiv i64 [[SUB357]], [[CONV368]]
+// CHECK2-NEXT:    [[TMP127:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP370:%.*]] = icmp eq i32 [[TMP127]], 0
+// CHECK2-NEXT:    br i1 [[CMP370]], label [[COND_TRUE371:%.*]], label [[COND_FALSE372:%.*]]
+// CHECK2:       cond.true371:
+// CHECK2-NEXT:    br label [[COND_END376:%.*]]
+// CHECK2:       cond.false372:
+// CHECK2-NEXT:    [[TMP128:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB373:%.*]] = sub i32 [[TMP128]], 1
+// CHECK2-NEXT:    [[DIV374:%.*]] = udiv i32 [[SUB373]], 32
+// CHECK2-NEXT:    [[ADD375:%.*]] = add i32 [[DIV374]], 1
+// CHECK2-NEXT:    br label [[COND_END376]]
+// CHECK2:       cond.end376:
+// CHECK2-NEXT:    [[COND377:%.*]] = phi i32 [ 0, [[COND_TRUE371]] ], [ [[ADD375]], [[COND_FALSE372]] ]
+// CHECK2-NEXT:    [[MUL378:%.*]] = mul i32 1, [[COND377]]
+// CHECK2-NEXT:    [[MUL379:%.*]] = mul i32 [[MUL378]], 32
+// CHECK2-NEXT:    [[CONV380:%.*]] = zext i32 [[MUL379]] to i64
+// CHECK2-NEXT:    [[MUL381:%.*]] = mul nsw i64 [[DIV369]], [[CONV380]]
+// CHECK2-NEXT:    [[SUB382:%.*]] = sub nsw i64 [[SUB314]], [[MUL381]]
+// CHECK2-NEXT:    [[TMP129:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP130:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP131:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP383:%.*]] = icmp eq i32 [[TMP131]], 0
+// CHECK2-NEXT:    br i1 [[CMP383]], label [[COND_TRUE384:%.*]], label [[COND_FALSE385:%.*]]
+// CHECK2:       cond.true384:
+// CHECK2-NEXT:    br label [[COND_END389:%.*]]
+// CHECK2:       cond.false385:
+// CHECK2-NEXT:    [[TMP132:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB386:%.*]] = sub i32 [[TMP132]], 1
+// CHECK2-NEXT:    [[TMP133:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV387:%.*]] = udiv i32 [[SUB386]], [[TMP133]]
+// CHECK2-NEXT:    [[ADD388:%.*]] = add i32 [[DIV387]], 1
+// CHECK2-NEXT:    br label [[COND_END389]]
+// CHECK2:       cond.end389:
+// CHECK2-NEXT:    [[COND390:%.*]] = phi i32 [ 0, [[COND_TRUE384]] ], [ [[ADD388]], [[COND_FALSE385]] ]
+// CHECK2-NEXT:    [[MUL391:%.*]] = mul i32 1, [[COND390]]
+// CHECK2-NEXT:    [[TMP134:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP392:%.*]] = icmp eq i32 [[TMP134]], 0
+// CHECK2-NEXT:    br i1 [[CMP392]], label [[COND_TRUE393:%.*]], label [[COND_FALSE394:%.*]]
+// CHECK2:       cond.true393:
+// CHECK2-NEXT:    br label [[COND_END398:%.*]]
+// CHECK2:       cond.false394:
+// CHECK2-NEXT:    [[TMP135:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB395:%.*]] = sub i32 [[TMP135]], 1
+// CHECK2-NEXT:    [[DIV396:%.*]] = udiv i32 [[SUB395]], 32
+// CHECK2-NEXT:    [[ADD397:%.*]] = add i32 [[DIV396]], 1
+// CHECK2-NEXT:    br label [[COND_END398]]
+// CHECK2:       cond.end398:
+// CHECK2-NEXT:    [[COND399:%.*]] = phi i32 [ 0, [[COND_TRUE393]] ], [ [[ADD397]], [[COND_FALSE394]] ]
+// CHECK2-NEXT:    [[MUL400:%.*]] = mul i32 [[MUL391]], [[COND399]]
+// CHECK2-NEXT:    [[MUL401:%.*]] = mul i32 [[MUL400]], 32
+// CHECK2-NEXT:    [[CONV402:%.*]] = zext i32 [[MUL401]] to i64
+// CHECK2-NEXT:    [[DIV403:%.*]] = sdiv i64 [[TMP130]], [[CONV402]]
+// CHECK2-NEXT:    [[TMP136:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP404:%.*]] = icmp eq i32 [[TMP136]], 0
+// CHECK2-NEXT:    br i1 [[CMP404]], label [[COND_TRUE405:%.*]], label [[COND_FALSE406:%.*]]
+// CHECK2:       cond.true405:
+// CHECK2-NEXT:    br label [[COND_END410:%.*]]
+// CHECK2:       cond.false406:
+// CHECK2-NEXT:    [[TMP137:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB407:%.*]] = sub i32 [[TMP137]], 1
+// CHECK2-NEXT:    [[TMP138:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV408:%.*]] = udiv i32 [[SUB407]], [[TMP138]]
+// CHECK2-NEXT:    [[ADD409:%.*]] = add i32 [[DIV408]], 1
+// CHECK2-NEXT:    br label [[COND_END410]]
+// CHECK2:       cond.end410:
+// CHECK2-NEXT:    [[COND411:%.*]] = phi i32 [ 0, [[COND_TRUE405]] ], [ [[ADD409]], [[COND_FALSE406]] ]
+// CHECK2-NEXT:    [[MUL412:%.*]] = mul i32 1, [[COND411]]
+// CHECK2-NEXT:    [[TMP139:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP413:%.*]] = icmp eq i32 [[TMP139]], 0
+// CHECK2-NEXT:    br i1 [[CMP413]], label [[COND_TRUE414:%.*]], label [[COND_FALSE415:%.*]]
+// CHECK2:       cond.true414:
+// CHECK2-NEXT:    br label [[COND_END419:%.*]]
+// CHECK2:       cond.false415:
+// CHECK2-NEXT:    [[TMP140:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB416:%.*]] = sub i32 [[TMP140]], 1
+// CHECK2-NEXT:    [[DIV417:%.*]] = udiv i32 [[SUB416]], 32
+// CHECK2-NEXT:    [[ADD418:%.*]] = add i32 [[DIV417]], 1
+// CHECK2-NEXT:    br label [[COND_END419]]
+// CHECK2:       cond.end419:
+// CHECK2-NEXT:    [[COND420:%.*]] = phi i32 [ 0, [[COND_TRUE414]] ], [ [[ADD418]], [[COND_FALSE415]] ]
+// CHECK2-NEXT:    [[MUL421:%.*]] = mul i32 [[MUL412]], [[COND420]]
+// CHECK2-NEXT:    [[MUL422:%.*]] = mul i32 [[MUL421]], 32
+// CHECK2-NEXT:    [[CONV423:%.*]] = zext i32 [[MUL422]] to i64
+// CHECK2-NEXT:    [[MUL424:%.*]] = mul nsw i64 [[DIV403]], [[CONV423]]
+// CHECK2-NEXT:    [[SUB425:%.*]] = sub nsw i64 [[TMP129]], [[MUL424]]
+// CHECK2-NEXT:    [[TMP141:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP142:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP143:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP426:%.*]] = icmp eq i32 [[TMP143]], 0
+// CHECK2-NEXT:    br i1 [[CMP426]], label [[COND_TRUE427:%.*]], label [[COND_FALSE428:%.*]]
+// CHECK2:       cond.true427:
+// CHECK2-NEXT:    br label [[COND_END432:%.*]]
+// CHECK2:       cond.false428:
+// CHECK2-NEXT:    [[TMP144:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB429:%.*]] = sub i32 [[TMP144]], 1
+// CHECK2-NEXT:    [[TMP145:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV430:%.*]] = udiv i32 [[SUB429]], [[TMP145]]
+// CHECK2-NEXT:    [[ADD431:%.*]] = add i32 [[DIV430]], 1
+// CHECK2-NEXT:    br label [[COND_END432]]
+// CHECK2:       cond.end432:
+// CHECK2-NEXT:    [[COND433:%.*]] = phi i32 [ 0, [[COND_TRUE427]] ], [ [[ADD431]], [[COND_FALSE428]] ]
+// CHECK2-NEXT:    [[MUL434:%.*]] = mul i32 1, [[COND433]]
+// CHECK2-NEXT:    [[TMP146:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP435:%.*]] = icmp eq i32 [[TMP146]], 0
+// CHECK2-NEXT:    br i1 [[CMP435]], label [[COND_TRUE436:%.*]], label [[COND_FALSE437:%.*]]
+// CHECK2:       cond.true436:
+// CHECK2-NEXT:    br label [[COND_END441:%.*]]
+// CHECK2:       cond.false437:
+// CHECK2-NEXT:    [[TMP147:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB438:%.*]] = sub i32 [[TMP147]], 1
+// CHECK2-NEXT:    [[DIV439:%.*]] = udiv i32 [[SUB438]], 32
+// CHECK2-NEXT:    [[ADD440:%.*]] = add i32 [[DIV439]], 1
+// CHECK2-NEXT:    br label [[COND_END441]]
+// CHECK2:       cond.end441:
+// CHECK2-NEXT:    [[COND442:%.*]] = phi i32 [ 0, [[COND_TRUE436]] ], [ [[ADD440]], [[COND_FALSE437]] ]
+// CHECK2-NEXT:    [[MUL443:%.*]] = mul i32 [[MUL434]], [[COND442]]
+// CHECK2-NEXT:    [[MUL444:%.*]] = mul i32 [[MUL443]], 32
+// CHECK2-NEXT:    [[CONV445:%.*]] = zext i32 [[MUL444]] to i64
+// CHECK2-NEXT:    [[DIV446:%.*]] = sdiv i64 [[TMP142]], [[CONV445]]
+// CHECK2-NEXT:    [[TMP148:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP447:%.*]] = icmp eq i32 [[TMP148]], 0
+// CHECK2-NEXT:    br i1 [[CMP447]], label [[COND_TRUE448:%.*]], label [[COND_FALSE449:%.*]]
+// CHECK2:       cond.true448:
+// CHECK2-NEXT:    br label [[COND_END453:%.*]]
+// CHECK2:       cond.false449:
+// CHECK2-NEXT:    [[TMP149:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB450:%.*]] = sub i32 [[TMP149]], 1
+// CHECK2-NEXT:    [[TMP150:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV451:%.*]] = udiv i32 [[SUB450]], [[TMP150]]
+// CHECK2-NEXT:    [[ADD452:%.*]] = add i32 [[DIV451]], 1
+// CHECK2-NEXT:    br label [[COND_END453]]
+// CHECK2:       cond.end453:
+// CHECK2-NEXT:    [[COND454:%.*]] = phi i32 [ 0, [[COND_TRUE448]] ], [ [[ADD452]], [[COND_FALSE449]] ]
+// CHECK2-NEXT:    [[MUL455:%.*]] = mul i32 1, [[COND454]]
+// CHECK2-NEXT:    [[TMP151:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP456:%.*]] = icmp eq i32 [[TMP151]], 0
+// CHECK2-NEXT:    br i1 [[CMP456]], label [[COND_TRUE457:%.*]], label [[COND_FALSE458:%.*]]
+// CHECK2:       cond.true457:
+// CHECK2-NEXT:    br label [[COND_END462:%.*]]
+// CHECK2:       cond.false458:
+// CHECK2-NEXT:    [[TMP152:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB459:%.*]] = sub i32 [[TMP152]], 1
+// CHECK2-NEXT:    [[DIV460:%.*]] = udiv i32 [[SUB459]], 32
+// CHECK2-NEXT:    [[ADD461:%.*]] = add i32 [[DIV460]], 1
+// CHECK2-NEXT:    br label [[COND_END462]]
+// CHECK2:       cond.end462:
+// CHECK2-NEXT:    [[COND463:%.*]] = phi i32 [ 0, [[COND_TRUE457]] ], [ [[ADD461]], [[COND_FALSE458]] ]
+// CHECK2-NEXT:    [[MUL464:%.*]] = mul i32 [[MUL455]], [[COND463]]
+// CHECK2-NEXT:    [[MUL465:%.*]] = mul i32 [[MUL464]], 32
+// CHECK2-NEXT:    [[CONV466:%.*]] = zext i32 [[MUL465]] to i64
+// CHECK2-NEXT:    [[MUL467:%.*]] = mul nsw i64 [[DIV446]], [[CONV466]]
+// CHECK2-NEXT:    [[SUB468:%.*]] = sub nsw i64 [[TMP141]], [[MUL467]]
+// CHECK2-NEXT:    [[TMP153:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP469:%.*]] = icmp eq i32 [[TMP153]], 0
+// CHECK2-NEXT:    br i1 [[CMP469]], label [[COND_TRUE470:%.*]], label [[COND_FALSE471:%.*]]
+// CHECK2:       cond.true470:
+// CHECK2-NEXT:    br label [[COND_END475:%.*]]
+// CHECK2:       cond.false471:
+// CHECK2-NEXT:    [[TMP154:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB472:%.*]] = sub i32 [[TMP154]], 1
+// CHECK2-NEXT:    [[DIV473:%.*]] = udiv i32 [[SUB472]], 32
+// CHECK2-NEXT:    [[ADD474:%.*]] = add i32 [[DIV473]], 1
+// CHECK2-NEXT:    br label [[COND_END475]]
+// CHECK2:       cond.end475:
+// CHECK2-NEXT:    [[COND476:%.*]] = phi i32 [ 0, [[COND_TRUE470]] ], [ [[ADD474]], [[COND_FALSE471]] ]
+// CHECK2-NEXT:    [[MUL477:%.*]] = mul i32 1, [[COND476]]
+// CHECK2-NEXT:    [[MUL478:%.*]] = mul i32 [[MUL477]], 32
+// CHECK2-NEXT:    [[CONV479:%.*]] = zext i32 [[MUL478]] to i64
+// CHECK2-NEXT:    [[DIV480:%.*]] = sdiv i64 [[SUB468]], [[CONV479]]
+// CHECK2-NEXT:    [[TMP155:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP481:%.*]] = icmp eq i32 [[TMP155]], 0
+// CHECK2-NEXT:    br i1 [[CMP481]], label [[COND_TRUE482:%.*]], label [[COND_FALSE483:%.*]]
+// CHECK2:       cond.true482:
+// CHECK2-NEXT:    br label [[COND_END487:%.*]]
+// CHECK2:       cond.false483:
+// CHECK2-NEXT:    [[TMP156:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB484:%.*]] = sub i32 [[TMP156]], 1
+// CHECK2-NEXT:    [[DIV485:%.*]] = udiv i32 [[SUB484]], 32
+// CHECK2-NEXT:    [[ADD486:%.*]] = add i32 [[DIV485]], 1
+// CHECK2-NEXT:    br label [[COND_END487]]
+// CHECK2:       cond.end487:
+// CHECK2-NEXT:    [[COND488:%.*]] = phi i32 [ 0, [[COND_TRUE482]] ], [ [[ADD486]], [[COND_FALSE483]] ]
+// CHECK2-NEXT:    [[MUL489:%.*]] = mul i32 1, [[COND488]]
+// CHECK2-NEXT:    [[MUL490:%.*]] = mul i32 [[MUL489]], 32
+// CHECK2-NEXT:    [[CONV491:%.*]] = zext i32 [[MUL490]] to i64
+// CHECK2-NEXT:    [[MUL492:%.*]] = mul nsw i64 [[DIV480]], [[CONV491]]
+// CHECK2-NEXT:    [[SUB493:%.*]] = sub nsw i64 [[SUB425]], [[MUL492]]
+// CHECK2-NEXT:    [[DIV494:%.*]] = sdiv i64 [[SUB493]], 32
+// CHECK2-NEXT:    [[MUL495:%.*]] = mul nsw i64 [[DIV494]], 32
+// CHECK2-NEXT:    [[SUB496:%.*]] = sub nsw i64 [[SUB382]], [[MUL495]]
+// CHECK2-NEXT:    [[MUL497:%.*]] = mul nsw i64 [[SUB496]], 1
+// CHECK2-NEXT:    [[ADD498:%.*]] = add nsw i64 [[CONV271]], [[MUL497]]
+// CHECK2-NEXT:    [[CONV499:%.*]] = trunc i64 [[ADD498]] to i32
+// CHECK2-NEXT:    store i32 [[CONV499]], ptr [[DOTTILE_0_IV_K63]], align 4
+// CHECK2-NEXT:    [[TMP157:%.*]] = load i32, ptr [[DOTTILE_0_IV_K63]], align 4
+// CHECK2-NEXT:    [[TMP158:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_15]], align 4
+// CHECK2-NEXT:    [[ADD500:%.*]] = add i32 [[TMP158]], 1
+// CHECK2-NEXT:    [[CMP501:%.*]] = icmp ult i32 [[TMP157]], [[ADD500]]
+// CHECK2-NEXT:    br i1 [[CMP501]], label [[OMP_BODY_NEXT:%.*]], label [[OMP_BODY_CONTINUE:%.*]]
 // CHECK2:       omp.body.next:
-// CHECK2-NEXT:    [[TMP147:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK2-NEXT:    [[TMP148:%.*]] = load i32, ptr [[DOTTILE_0_IV_K42]], align 4
-// CHECK2-NEXT:    [[TMP149:%.*]] = load i32, ptr [[DOTNEW_STEP10]], align 4
-// CHECK2-NEXT:    [[MUL285:%.*]] = mul i32 [[TMP148]], [[TMP149]]
-// CHECK2-NEXT:    [[ADD286:%.*]] = add i32 [[TMP147]], [[MUL285]]
-// CHECK2-NEXT:    store i32 [[ADD286]], ptr [[K]], align 4
-// CHECK2-NEXT:    [[TMP150:%.*]] = load i32, ptr [[I39]], align 4
-// CHECK2-NEXT:    [[TMP151:%.*]] = load i32, ptr [[J40]], align 4
-// CHECK2-NEXT:    [[TMP152:%.*]] = load i32, ptr [[K]], align 4
-// CHECK2-NEXT:    call void (...) @body(i32 noundef [[TMP150]], i32 noundef [[TMP151]], i32 noundef [[TMP152]])
+// CHECK2-NEXT:    [[TMP159:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK2-NEXT:    [[TMP160:%.*]] = load i32, ptr [[DOTTILE_0_IV_K63]], align 4
+// CHECK2-NEXT:    [[TMP161:%.*]] = load i32, ptr [[DOTNEW_STEP12]], align 4
+// CHECK2-NEXT:    [[MUL502:%.*]] = mul i32 [[TMP160]], [[TMP161]]
+// CHECK2-NEXT:    [[ADD503:%.*]] = add i32 [[TMP159]], [[MUL502]]
+// CHECK2-NEXT:    store i32 [[ADD503]], ptr [[K]], align 4
+// CHECK2-NEXT:    [[TMP162:%.*]] = load i32, ptr [[I60]], align 4
+// CHECK2-NEXT:    [[TMP163:%.*]] = load i32, ptr [[J61]], align 4
+// CHECK2-NEXT:    [[TMP164:%.*]] = load i32, ptr [[K]], align 4
+// CHECK2-NEXT:    call void (...) @body(i32 noundef [[TMP162]], i32 noundef [[TMP163]], i32 noundef [[TMP164]])
 // CHECK2-NEXT:    br label [[OMP_BODY_CONTINUE]]
 // CHECK2:       omp.body.continue:
 // CHECK2-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // CHECK2:       omp.inner.for.inc:
-// CHECK2-NEXT:    [[TMP153:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[ADD287:%.*]] = add nsw i64 [[TMP153]], 1
-// CHECK2-NEXT:    store i64 [[ADD287]], ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP165:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[ADD504:%.*]] = add nsw i64 [[TMP165]], 1
+// CHECK2-NEXT:    store i64 [[ADD504]], ptr [[DOTOMP_IV]], align 8
 // CHECK2-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // CHECK2:       omp.inner.for.end:
 // CHECK2-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
@@ -4266,31 +6169,35 @@ extern "C" void foo10() {
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_4:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTNEW_STEP:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_5:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_6:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTNEW_STEP7:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTDIFF8:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[K:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_8:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_9:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTNEW_STEP10:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_10:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTCAPTURE_EXPR_11:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_14:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_16:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_17:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_19:%.*]] = alloca i64, align 8
+// CHECK2-NEXT:    [[DOTNEW_STEP12:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTDIFF13:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_15:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_18:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTDIFF20:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_22:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_23:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTCAPTURE_EXPR_25:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[I:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[J:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTFLOOR_0_IV_K:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTTILE_0_IV_K:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[_TMP35:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[_TMP55:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[DOTOMP_LB:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[DOTOMP_UB:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i64, align 8
 // CHECK2-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[I39:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[J40:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTFLOOR_0_IV_K41:%.*]] = alloca i32, align 4
-// CHECK2-NEXT:    [[DOTTILE_0_IV_K42:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[I60:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[J61:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTFLOOR_0_IV_K62:%.*]] = alloca i32, align 4
+// CHECK2-NEXT:    [[DOTTILE_0_IV_K63:%.*]] = alloca i32, align 4
 // CHECK2-NEXT:    [[TMP0:%.*]] = call i32 @__kmpc_global_thread_num(ptr @[[GLOB2]])
 // CHECK2-NEXT:    store i32 [[START]], ptr [[START_ADDR]], align 4
 // CHECK2-NEXT:    store i32 [[END]], ptr [[END_ADDR]], align 4
@@ -4301,510 +6208,835 @@ extern "C" void foo10() {
 // CHECK2-NEXT:    store i32 [[TMP2]], ptr [[DOTCAPTURE_EXPR_4]], align 4
 // CHECK2-NEXT:    [[TMP3:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
 // CHECK2-NEXT:    store i32 [[TMP3]], ptr [[DOTNEW_STEP]], align 4
-// CHECK2-NEXT:    [[TMP4:%.*]] = load i32, ptr [[START_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP4]], ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[TMP5:%.*]] = load i32, ptr [[END_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP5]], ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP6:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP6]], ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[TMP7:%.*]] = load i32, ptr [[START_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP7]], ptr [[K]], align 4
-// CHECK2-NEXT:    [[TMP8:%.*]] = load i32, ptr [[START_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP8]], ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK2-NEXT:    [[TMP9:%.*]] = load i32, ptr [[END_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP9]], ptr [[DOTCAPTURE_EXPR_9]], align 4
-// CHECK2-NEXT:    [[TMP10:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
-// CHECK2-NEXT:    store i32 [[TMP10]], ptr [[DOTNEW_STEP10]], align 4
-// CHECK2-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_9]], align 4
-// CHECK2-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK2-NEXT:    [[SUB:%.*]] = sub i32 [[TMP11]], [[TMP12]]
-// CHECK2-NEXT:    [[SUB12:%.*]] = sub i32 [[SUB]], 1
-// CHECK2-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTNEW_STEP10]], align 4
-// CHECK2-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB12]], [[TMP13]]
-// CHECK2-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
-// CHECK2-NEXT:    [[SUB13:%.*]] = sub i32 [[ADD]], 1
-// CHECK2-NEXT:    store i32 [[SUB13]], ptr [[DOTCAPTURE_EXPR_11]], align 4
+// CHECK2-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
+// CHECK2-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK2-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], [[TMP5]]
+// CHECK2-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// CHECK2-NEXT:    [[TMP6:%.*]] = load i32, ptr [[START_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP6]], ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK2-NEXT:    [[TMP7:%.*]] = load i32, ptr [[END_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP7]], ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK2-NEXT:    [[TMP8:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP8]], ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK2-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK2-NEXT:    [[SUB9:%.*]] = sub i32 [[TMP9]], [[TMP10]]
+// CHECK2-NEXT:    store i32 [[SUB9]], ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[TMP11:%.*]] = load i32, ptr [[START_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP11]], ptr [[K]], align 4
+// CHECK2-NEXT:    [[TMP12:%.*]] = load i32, ptr [[START_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP12]], ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK2-NEXT:    [[TMP13:%.*]] = load i32, ptr [[END_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP13]], ptr [[DOTCAPTURE_EXPR_11]], align 4
+// CHECK2-NEXT:    [[TMP14:%.*]] = load i32, ptr [[STEP_ADDR]], align 4
+// CHECK2-NEXT:    store i32 [[TMP14]], ptr [[DOTNEW_STEP12]], align 4
 // CHECK2-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_11]], align 4
-// CHECK2-NEXT:    [[ADD15:%.*]] = add i32 [[TMP15]], 1
-// CHECK2-NEXT:    store i32 [[ADD15]], ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[TMP16:%.*]] = load i32, ptr [[_TMP2]], align 4
-// CHECK2-NEXT:    store i32 [[TMP16]], ptr [[DOTCAPTURE_EXPR_16]], align 4
-// CHECK2-NEXT:    [[TMP17:%.*]] = load i32, ptr [[_TMP2]], align 4
-// CHECK2-NEXT:    [[ADD18:%.*]] = add i32 [[TMP17]], 64
-// CHECK2-NEXT:    store i32 [[ADD18]], ptr [[DOTCAPTURE_EXPR_17]], align 4
-// CHECK2-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
-// CHECK2-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK2-NEXT:    [[SUB20:%.*]] = sub i32 [[TMP18]], [[TMP19]]
-// CHECK2-NEXT:    [[SUB21:%.*]] = sub i32 [[SUB20]], 1
-// CHECK2-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
-// CHECK2-NEXT:    [[DIV23:%.*]] = udiv i32 [[SUB21]], [[TMP20]]
-// CHECK2-NEXT:    [[ADD22:%.*]] = add i32 [[DIV23]], 1
-// CHECK2-NEXT:    [[CONV:%.*]] = zext i32 [[ADD22]] to i64
-// CHECK2-NEXT:    [[TMP22:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP23:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB24:%.*]] = sub i32 [[TMP22]], [[TMP23]]
-// CHECK2-NEXT:    [[SUB25:%.*]] = sub i32 [[SUB24]], 1
-// CHECK2-NEXT:    [[TMP24:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV27:%.*]] = udiv i32 [[SUB25]], [[TMP24]]
-// CHECK2-NEXT:    [[ADD26:%.*]] = add i32 [[DIV27]], 1
-// CHECK2-NEXT:    [[CONV28:%.*]] = zext i32 [[ADD26]] to i64
-// CHECK2-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV]], [[CONV28]]
-// CHECK2-NEXT:    [[TMP26:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB29:%.*]] = sub i32 [[TMP26]], 0
-// CHECK2-NEXT:    [[SUB29_SPAN:%.*]] = sub i32 [[SUB29]], 1
-// CHECK2-NEXT:    [[DIV30:%.*]] = udiv i32 [[SUB29_SPAN]], 64
-// CHECK2-NEXT:    [[DIV30_COUNT:%.*]] = add i32 [[DIV30]], 1
-// CHECK2-NEXT:    [[CONV31:%.*]] = zext i32 [[DIV30_COUNT]] to i64
-// CHECK2-NEXT:    [[MUL32:%.*]] = mul nsw i64 [[MUL]], [[CONV31]]
-// CHECK2-NEXT:    [[MUL33:%.*]] = mul nsw i64 [[MUL32]], 64
-// CHECK2-NEXT:    [[SUB34:%.*]] = sub nsw i64 [[MUL33]], 1
-// CHECK2-NEXT:    store i64 [[SUB34]], ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK2-NEXT:    [[TMP27:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK2-NEXT:    store i32 [[TMP27]], ptr [[I]], align 4
-// CHECK2-NEXT:    [[TMP28:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    store i32 [[TMP28]], ptr [[J]], align 4
+// CHECK2-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK2-NEXT:    [[SUB14:%.*]] = sub i32 [[TMP15]], [[TMP16]]
+// CHECK2-NEXT:    store i32 [[SUB14]], ptr [[DOTDIFF13]], align 4
+// CHECK2-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTDIFF13]], align 4
+// CHECK2-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP17]], 0
+// CHECK2-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// CHECK2:       cond.true:
+// CHECK2-NEXT:    br label [[COND_END:%.*]]
+// CHECK2:       cond.false:
+// CHECK2-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTDIFF13]], align 4
+// CHECK2-NEXT:    [[SUB16:%.*]] = sub i32 [[TMP18]], 1
+// CHECK2-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTNEW_STEP12]], align 4
+// CHECK2-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB16]], [[TMP19]]
+// CHECK2-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
+// CHECK2-NEXT:    br label [[COND_END]]
+// CHECK2:       cond.end:
+// CHECK2-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// CHECK2-NEXT:    [[SUB17:%.*]] = sub i32 [[COND]], 1
+// CHECK2-NEXT:    store i32 [[SUB17]], ptr [[DOTCAPTURE_EXPR_15]], align 4
+// CHECK2-NEXT:    [[TMP20:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_15]], align 4
+// CHECK2-NEXT:    [[ADD19:%.*]] = add i32 [[TMP20]], 1
+// CHECK2-NEXT:    store i32 [[ADD19]], ptr [[DOTCAPTURE_EXPR_18]], align 4
+// CHECK2-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_18]], align 4
+// CHECK2-NEXT:    [[SUB21:%.*]] = sub i32 [[TMP21]], 0
+// CHECK2-NEXT:    store i32 [[SUB21]], ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[TMP22:%.*]] = load i32, ptr [[_TMP2]], align 4
+// CHECK2-NEXT:    store i32 [[TMP22]], ptr [[DOTCAPTURE_EXPR_22]], align 4
+// CHECK2-NEXT:    [[TMP23:%.*]] = load i32, ptr [[_TMP2]], align 4
+// CHECK2-NEXT:    [[ADD24:%.*]] = add i32 [[TMP23]], 64
+// CHECK2-NEXT:    store i32 [[ADD24]], ptr [[DOTCAPTURE_EXPR_23]], align 4
+// CHECK2-NEXT:    [[TMP24:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// CHECK2-NEXT:    [[CMP26:%.*]] = icmp eq i32 [[TMP24]], 0
+// CHECK2-NEXT:    br i1 [[CMP26]], label [[COND_TRUE27:%.*]], label [[COND_FALSE28:%.*]]
+// CHECK2:       cond.true27:
+// CHECK2-NEXT:    br label [[COND_END32:%.*]]
+// CHECK2:       cond.false28:
+// CHECK2-NEXT:    [[TMP25:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// CHECK2-NEXT:    [[SUB29:%.*]] = sub i32 [[TMP25]], 1
+// CHECK2-NEXT:    [[TMP26:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
+// CHECK2-NEXT:    [[DIV30:%.*]] = udiv i32 [[SUB29]], [[TMP26]]
+// CHECK2-NEXT:    [[ADD31:%.*]] = add i32 [[DIV30]], 1
+// CHECK2-NEXT:    br label [[COND_END32]]
+// CHECK2:       cond.end32:
+// CHECK2-NEXT:    [[COND33:%.*]] = phi i32 [ 0, [[COND_TRUE27]] ], [ [[ADD31]], [[COND_FALSE28]] ]
+// CHECK2-NEXT:    [[CONV:%.*]] = zext i32 [[COND33]] to i64
+// CHECK2-NEXT:    [[TMP27:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP34:%.*]] = icmp eq i32 [[TMP27]], 0
+// CHECK2-NEXT:    br i1 [[CMP34]], label [[COND_TRUE35:%.*]], label [[COND_FALSE36:%.*]]
+// CHECK2:       cond.true35:
+// CHECK2-NEXT:    br label [[COND_END40:%.*]]
+// CHECK2:       cond.false36:
+// CHECK2-NEXT:    [[TMP28:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB37:%.*]] = sub i32 [[TMP28]], 1
+// CHECK2-NEXT:    [[TMP29:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV38:%.*]] = udiv i32 [[SUB37]], [[TMP29]]
+// CHECK2-NEXT:    [[ADD39:%.*]] = add i32 [[DIV38]], 1
+// CHECK2-NEXT:    br label [[COND_END40]]
+// CHECK2:       cond.end40:
+// CHECK2-NEXT:    [[COND41:%.*]] = phi i32 [ 0, [[COND_TRUE35]] ], [ [[ADD39]], [[COND_FALSE36]] ]
+// CHECK2-NEXT:    [[CONV42:%.*]] = zext i32 [[COND41]] to i64
+// CHECK2-NEXT:    [[MUL:%.*]] = mul nsw i64 [[CONV]], [[CONV42]]
+// CHECK2-NEXT:    [[TMP30:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP43:%.*]] = icmp eq i32 [[TMP30]], 0
+// CHECK2-NEXT:    br i1 [[CMP43]], label [[COND_TRUE44:%.*]], label [[COND_FALSE45:%.*]]
+// CHECK2:       cond.true44:
+// CHECK2-NEXT:    br label [[COND_END49:%.*]]
+// CHECK2:       cond.false45:
+// CHECK2-NEXT:    [[TMP31:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB46:%.*]] = sub i32 [[TMP31]], 1
+// CHECK2-NEXT:    [[DIV47:%.*]] = udiv i32 [[SUB46]], 64
+// CHECK2-NEXT:    [[ADD48:%.*]] = add i32 [[DIV47]], 1
+// CHECK2-NEXT:    br label [[COND_END49]]
+// CHECK2:       cond.end49:
+// CHECK2-NEXT:    [[COND50:%.*]] = phi i32 [ 0, [[COND_TRUE44]] ], [ [[ADD48]], [[COND_FALSE45]] ]
+// CHECK2-NEXT:    [[CONV51:%.*]] = zext i32 [[COND50]] to i64
+// CHECK2-NEXT:    [[MUL52:%.*]] = mul nsw i64 [[MUL]], [[CONV51]]
+// CHECK2-NEXT:    [[MUL53:%.*]] = mul nsw i64 [[MUL52]], 64
+// CHECK2-NEXT:    [[SUB54:%.*]] = sub nsw i64 [[MUL53]], 1
+// CHECK2-NEXT:    store i64 [[SUB54]], ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK2-NEXT:    [[TMP32:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK2-NEXT:    store i32 [[TMP32]], ptr [[I]], align 4
+// CHECK2-NEXT:    [[TMP33:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK2-NEXT:    store i32 [[TMP33]], ptr [[J]], align 4
 // CHECK2-NEXT:    store i32 0, ptr [[DOTFLOOR_0_IV_K]], align 4
-// CHECK2-NEXT:    [[TMP29:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K]], align 4
-// CHECK2-NEXT:    store i32 [[TMP29]], ptr [[DOTTILE_0_IV_K]], align 4
-// CHECK2-NEXT:    store i32 0, ptr [[_TMP35]], align 4
-// CHECK2-NEXT:    [[TMP30:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK2-NEXT:    [[TMP31:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
-// CHECK2-NEXT:    [[CMP:%.*]] = icmp slt i32 [[TMP30]], [[TMP31]]
-// CHECK2-NEXT:    br i1 [[CMP]], label [[LAND_LHS_TRUE:%.*]], label [[OMP_PRECOND_END:%.*]]
+// CHECK2-NEXT:    [[TMP34:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K]], align 4
+// CHECK2-NEXT:    store i32 [[TMP34]], ptr [[DOTTILE_0_IV_K]], align 4
+// CHECK2-NEXT:    store i32 0, ptr [[_TMP55]], align 4
+// CHECK2-NEXT:    [[TMP35:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK2-NEXT:    [[TMP36:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_4]], align 4
+// CHECK2-NEXT:    [[CMP56:%.*]] = icmp slt i32 [[TMP35]], [[TMP36]]
+// CHECK2-NEXT:    br i1 [[CMP56]], label [[LAND_LHS_TRUE:%.*]], label [[OMP_PRECOND_END:%.*]]
 // CHECK2:       land.lhs.true:
-// CHECK2-NEXT:    [[TMP32:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[TMP33:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[CMP36:%.*]] = icmp slt i32 [[TMP32]], [[TMP33]]
-// CHECK2-NEXT:    br i1 [[CMP36]], label [[LAND_LHS_TRUE37:%.*]], label [[OMP_PRECOND_END]]
-// CHECK2:       land.lhs.true39:
-// CHECK2-NEXT:    [[TMP34:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[CMP38:%.*]] = icmp ult i32 0, [[TMP34]]
-// CHECK2-NEXT:    br i1 [[CMP38]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END]]
+// CHECK2-NEXT:    [[TMP37:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK2-NEXT:    [[TMP38:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
+// CHECK2-NEXT:    [[CMP57:%.*]] = icmp slt i32 [[TMP37]], [[TMP38]]
+// CHECK2-NEXT:    br i1 [[CMP57]], label [[LAND_LHS_TRUE58:%.*]], label [[OMP_PRECOND_END]]
+// CHECK2:       land.lhs.true58:
+// CHECK2-NEXT:    [[TMP39:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_18]], align 4
+// CHECK2-NEXT:    [[CMP59:%.*]] = icmp ult i32 0, [[TMP39]]
+// CHECK2-NEXT:    br i1 [[CMP59]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END]]
 // CHECK2:       omp.precond.then:
 // CHECK2-NEXT:    store i64 0, ptr [[DOTOMP_LB]], align 8
-// CHECK2-NEXT:    [[TMP35:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK2-NEXT:    store i64 [[TMP35]], ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[TMP40:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK2-NEXT:    store i64 [[TMP40]], ptr [[DOTOMP_UB]], align 8
 // CHECK2-NEXT:    store i64 1, ptr [[DOTOMP_STRIDE]], align 8
 // CHECK2-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
 // CHECK2-NEXT:    call void @__kmpc_for_static_init_8(ptr @[[GLOB1]], i32 [[TMP0]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i64 1, i64 1)
-// CHECK2-NEXT:    [[TMP36:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    [[TMP37:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK2-NEXT:    [[CMP43:%.*]] = icmp sgt i64 [[TMP36]], [[TMP37]]
-// CHECK2-NEXT:    br i1 [[CMP43]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
-// CHECK2:       cond.true:
-// CHECK2-NEXT:    [[TMP38:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_19]], align 8
-// CHECK2-NEXT:    br label [[COND_END:%.*]]
-// CHECK2:       cond.false:
-// CHECK2-NEXT:    [[TMP39:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    br label [[COND_END]]
-// CHECK2:       cond.end:
-// CHECK2-NEXT:    [[COND:%.*]] = phi i64 [ [[TMP38]], [[COND_TRUE]] ], [ [[TMP39]], [[COND_FALSE]] ]
-// CHECK2-NEXT:    store i64 [[COND]], ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    [[TMP40:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
-// CHECK2-NEXT:    store i64 [[TMP40]], ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP41:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[TMP42:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK2-NEXT:    [[CMP64:%.*]] = icmp sgt i64 [[TMP41]], [[TMP42]]
+// CHECK2-NEXT:    br i1 [[CMP64]], label [[COND_TRUE65:%.*]], label [[COND_FALSE66:%.*]]
+// CHECK2:       cond.true65:
+// CHECK2-NEXT:    [[TMP43:%.*]] = load i64, ptr [[DOTCAPTURE_EXPR_25]], align 8
+// CHECK2-NEXT:    br label [[COND_END67:%.*]]
+// CHECK2:       cond.false66:
+// CHECK2-NEXT:    [[TMP44:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    br label [[COND_END67]]
+// CHECK2:       cond.end67:
+// CHECK2-NEXT:    [[COND68:%.*]] = phi i64 [ [[TMP43]], [[COND_TRUE65]] ], [ [[TMP44]], [[COND_FALSE66]] ]
+// CHECK2-NEXT:    store i64 [[COND68]], ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[TMP45:%.*]] = load i64, ptr [[DOTOMP_LB]], align 8
+// CHECK2-NEXT:    store i64 [[TMP45]], ptr [[DOTOMP_IV]], align 8
 // CHECK2-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // CHECK2:       omp.inner.for.cond:
-// CHECK2-NEXT:    [[TMP41:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP42:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
-// CHECK2-NEXT:    [[CMP44:%.*]] = icmp sle i64 [[TMP41]], [[TMP42]]
-// CHECK2-NEXT:    br i1 [[CMP44]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// CHECK2-NEXT:    [[TMP46:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP47:%.*]] = load i64, ptr [[DOTOMP_UB]], align 8
+// CHECK2-NEXT:    [[CMP69:%.*]] = icmp sle i64 [[TMP46]], [[TMP47]]
+// CHECK2-NEXT:    br i1 [[CMP69]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
 // CHECK2:       omp.inner.for.body:
-// CHECK2-NEXT:    [[TMP43:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// CHECK2-NEXT:    [[CONV45:%.*]] = sext i32 [[TMP43]] to i64
-// CHECK2-NEXT:    [[TMP44:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP45:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP46:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB46:%.*]] = sub i32 [[TMP45]], [[TMP46]]
-// CHECK2-NEXT:    [[SUB47:%.*]] = sub i32 [[SUB46]], 1
-// CHECK2-NEXT:    [[TMP47:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV49:%.*]] = udiv i32 [[SUB47]], [[TMP47]]
-// CHECK2-NEXT:    [[ADD48:%.*]] = add i32 [[DIV49]], 1
-// CHECK2-NEXT:    [[MUL50:%.*]] = mul i32 1, [[ADD48]]
-// CHECK2-NEXT:    [[TMP49:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB51:%.*]] = sub i32 [[TMP49]], 0
-// CHECK2-NEXT:    [[SUB51_SPAN:%.*]] = sub i32 [[SUB51]], 1
-// CHECK2-NEXT:    [[DIV52:%.*]] = udiv i32 [[SUB51_SPAN]], 64
-// CHECK2-NEXT:    [[DIV52_COUNT:%.*]] = add i32 [[DIV52]], 1
-// CHECK2-NEXT:    [[MUL53:%.*]] = mul i32 [[MUL50]], [[DIV52_COUNT]]
-// CHECK2-NEXT:    [[MUL54:%.*]] = mul i32 [[MUL53]], 64
-// CHECK2-NEXT:    [[CONV55:%.*]] = zext i32 [[MUL54]] to i64
-// CHECK2-NEXT:    [[DIV56:%.*]] = sdiv i64 [[TMP44]], [[CONV55]]
-// CHECK2-NEXT:    [[TMP50:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
-// CHECK2-NEXT:    [[CONV57:%.*]] = sext i32 [[TMP50]] to i64
-// CHECK2-NEXT:    [[MUL58:%.*]] = mul nsw i64 [[DIV56]], [[CONV57]]
-// CHECK2-NEXT:    [[ADD59:%.*]] = add nsw i64 [[CONV45]], [[MUL58]]
-// CHECK2-NEXT:    [[CONV60:%.*]] = trunc i64 [[ADD59]] to i32
-// CHECK2-NEXT:    store i32 [[CONV60]], ptr [[I39]], align 4
-// CHECK2-NEXT:    [[TMP51:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[CONV61:%.*]] = sext i32 [[TMP51]] to i64
-// CHECK2-NEXT:    [[TMP52:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP53:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP54:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP55:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB62:%.*]] = sub i32 [[TMP54]], [[TMP55]]
-// CHECK2-NEXT:    [[SUB63:%.*]] = sub i32 [[SUB62]], 1
-// CHECK2-NEXT:    [[TMP56:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV65:%.*]] = udiv i32 [[SUB63]], [[TMP56]]
-// CHECK2-NEXT:    [[ADD64:%.*]] = add i32 [[DIV65]], 1
-// CHECK2-NEXT:    [[MUL66:%.*]] = mul i32 1, [[ADD64]]
-// CHECK2-NEXT:    [[TMP58:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB67:%.*]] = sub i32 [[TMP58]], 0
-// CHECK2-NEXT:    [[SUB67_SPAN:%.*]] = sub i32 [[SUB67]], 1
-// CHECK2-NEXT:    [[DIV68:%.*]] = udiv i32 [[SUB67_SPAN]], 64
-// CHECK2-NEXT:    [[DIV68_COUNT:%.*]] = add i32 [[DIV68]], 1
-// CHECK2-NEXT:    [[MUL69:%.*]] = mul i32 [[MUL66]], [[DIV68_COUNT]]
-// CHECK2-NEXT:    [[MUL70:%.*]] = mul i32 [[MUL69]], 64
-// CHECK2-NEXT:    [[CONV71:%.*]] = zext i32 [[MUL70]] to i64
-// CHECK2-NEXT:    [[DIV72:%.*]] = sdiv i64 [[TMP53]], [[CONV71]]
-// CHECK2-NEXT:    [[TMP59:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP60:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB73:%.*]] = sub i32 [[TMP59]], [[TMP60]]
-// CHECK2-NEXT:    [[SUB74:%.*]] = sub i32 [[SUB73]], 1
+// CHECK2-NEXT:    [[TMP48:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// CHECK2-NEXT:    [[CONV70:%.*]] = sext i32 [[TMP48]] to i64
+// CHECK2-NEXT:    [[TMP49:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP50:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP71:%.*]] = icmp eq i32 [[TMP50]], 0
+// CHECK2-NEXT:    br i1 [[CMP71]], label [[COND_TRUE72:%.*]], label [[COND_FALSE73:%.*]]
+// CHECK2:       cond.true72:
+// CHECK2-NEXT:    br label [[COND_END77:%.*]]
+// CHECK2:       cond.false73:
+// CHECK2-NEXT:    [[TMP51:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB74:%.*]] = sub i32 [[TMP51]], 1
+// CHECK2-NEXT:    [[TMP52:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV75:%.*]] = udiv i32 [[SUB74]], [[TMP52]]
+// CHECK2-NEXT:    [[ADD76:%.*]] = add i32 [[DIV75]], 1
+// CHECK2-NEXT:    br label [[COND_END77]]
+// CHECK2:       cond.end77:
+// CHECK2-NEXT:    [[COND78:%.*]] = phi i32 [ 0, [[COND_TRUE72]] ], [ [[ADD76]], [[COND_FALSE73]] ]
+// CHECK2-NEXT:    [[MUL79:%.*]] = mul i32 1, [[COND78]]
+// CHECK2-NEXT:    [[TMP53:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP80:%.*]] = icmp eq i32 [[TMP53]], 0
+// CHECK2-NEXT:    br i1 [[CMP80]], label [[COND_TRUE81:%.*]], label [[COND_FALSE82:%.*]]
+// CHECK2:       cond.true81:
+// CHECK2-NEXT:    br label [[COND_END86:%.*]]
+// CHECK2:       cond.false82:
+// CHECK2-NEXT:    [[TMP54:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB83:%.*]] = sub i32 [[TMP54]], 1
+// CHECK2-NEXT:    [[DIV84:%.*]] = udiv i32 [[SUB83]], 64
+// CHECK2-NEXT:    [[ADD85:%.*]] = add i32 [[DIV84]], 1
+// CHECK2-NEXT:    br label [[COND_END86]]
+// CHECK2:       cond.end86:
+// CHECK2-NEXT:    [[COND87:%.*]] = phi i32 [ 0, [[COND_TRUE81]] ], [ [[ADD85]], [[COND_FALSE82]] ]
+// CHECK2-NEXT:    [[MUL88:%.*]] = mul i32 [[MUL79]], [[COND87]]
+// CHECK2-NEXT:    [[MUL89:%.*]] = mul i32 [[MUL88]], 64
+// CHECK2-NEXT:    [[CONV90:%.*]] = zext i32 [[MUL89]] to i64
+// CHECK2-NEXT:    [[DIV91:%.*]] = sdiv i64 [[TMP49]], [[CONV90]]
+// CHECK2-NEXT:    [[TMP55:%.*]] = load i32, ptr [[DOTNEW_STEP]], align 4
+// CHECK2-NEXT:    [[CONV92:%.*]] = sext i32 [[TMP55]] to i64
+// CHECK2-NEXT:    [[MUL93:%.*]] = mul nsw i64 [[DIV91]], [[CONV92]]
+// CHECK2-NEXT:    [[ADD94:%.*]] = add nsw i64 [[CONV70]], [[MUL93]]
+// CHECK2-NEXT:    [[CONV95:%.*]] = trunc i64 [[ADD94]] to i32
+// CHECK2-NEXT:    store i32 [[CONV95]], ptr [[I60]], align 4
+// CHECK2-NEXT:    [[TMP56:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
+// CHECK2-NEXT:    [[CONV96:%.*]] = sext i32 [[TMP56]] to i64
+// CHECK2-NEXT:    [[TMP57:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP58:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP59:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP97:%.*]] = icmp eq i32 [[TMP59]], 0
+// CHECK2-NEXT:    br i1 [[CMP97]], label [[COND_TRUE98:%.*]], label [[COND_FALSE99:%.*]]
+// CHECK2:       cond.true98:
+// CHECK2-NEXT:    br label [[COND_END103:%.*]]
+// CHECK2:       cond.false99:
+// CHECK2-NEXT:    [[TMP60:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB100:%.*]] = sub i32 [[TMP60]], 1
 // CHECK2-NEXT:    [[TMP61:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV76:%.*]] = udiv i32 [[SUB74]], [[TMP61]]
-// CHECK2-NEXT:    [[ADD75:%.*]] = add i32 [[DIV76]], 1
-// CHECK2-NEXT:    [[MUL77:%.*]] = mul i32 1, [[ADD75]]
-// CHECK2-NEXT:    [[TMP63:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB78:%.*]] = sub i32 [[TMP63]], 0
-// CHECK2-NEXT:    [[SUB78_SPAN:%.*]] = sub i32 [[SUB78]], 1
-// CHECK2-NEXT:    [[DIV79:%.*]] = udiv i32 [[SUB78_SPAN]], 64
-// CHECK2-NEXT:    [[DIV79_COUNT:%.*]] = add i32 [[DIV79]], 1
-// CHECK2-NEXT:    [[MUL80:%.*]] = mul i32 [[MUL77]], [[DIV79_COUNT]]
-// CHECK2-NEXT:    [[MUL81:%.*]] = mul i32 [[MUL80]], 64
-// CHECK2-NEXT:    [[CONV82:%.*]] = zext i32 [[MUL81]] to i64
-// CHECK2-NEXT:    [[MUL83:%.*]] = mul nsw i64 [[DIV72]], [[CONV82]]
-// CHECK2-NEXT:    [[SUB84:%.*]] = sub nsw i64 [[TMP52]], [[MUL83]]
-// CHECK2-NEXT:    [[TMP64:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB85:%.*]] = sub i32 [[TMP64]], 0
-// CHECK2-NEXT:    [[SUB85_SPAN:%.*]] = sub i32 [[SUB85]], 1
-// CHECK2-NEXT:    [[DIV86:%.*]] = udiv i32 [[SUB85_SPAN]], 64
-// CHECK2-NEXT:    [[DIV86_COUNT:%.*]] = add i32 [[DIV86]], 1
-// CHECK2-NEXT:    [[MUL87:%.*]] = mul i32 1, [[DIV86_COUNT]]
-// CHECK2-NEXT:    [[MUL88:%.*]] = mul i32 [[MUL87]], 64
-// CHECK2-NEXT:    [[CONV89:%.*]] = zext i32 [[MUL88]] to i64
-// CHECK2-NEXT:    [[DIV90:%.*]] = sdiv i64 [[SUB84]], [[CONV89]]
-// CHECK2-NEXT:    [[TMP65:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[CONV91:%.*]] = sext i32 [[TMP65]] to i64
-// CHECK2-NEXT:    [[MUL92:%.*]] = mul nsw i64 [[DIV90]], [[CONV91]]
-// CHECK2-NEXT:    [[ADD93:%.*]] = add nsw i64 [[CONV61]], [[MUL92]]
-// CHECK2-NEXT:    [[CONV94:%.*]] = trunc i64 [[ADD93]] to i32
-// CHECK2-NEXT:    store i32 [[CONV94]], ptr [[J40]], align 4
-// CHECK2-NEXT:    [[TMP66:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP67:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP68:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP69:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB95:%.*]] = sub i32 [[TMP68]], [[TMP69]]
-// CHECK2-NEXT:    [[SUB96:%.*]] = sub i32 [[SUB95]], 1
-// CHECK2-NEXT:    [[TMP70:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV98:%.*]] = udiv i32 [[SUB96]], [[TMP70]]
-// CHECK2-NEXT:    [[ADD97:%.*]] = add i32 [[DIV98]], 1
-// CHECK2-NEXT:    [[MUL99:%.*]] = mul i32 1, [[ADD97]]
-// CHECK2-NEXT:    [[TMP72:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB100:%.*]] = sub i32 [[TMP72]], 0
-// CHECK2-NEXT:    [[SUB100_SPAN:%.*]] = sub i32 [[SUB100]], 1
-// CHECK2-NEXT:    [[DIV101:%.*]] = udiv i32 [[SUB100_SPAN]], 64
-// CHECK2-NEXT:    [[DIV101_COUNT:%.*]] = add i32 [[DIV101]], 1
-// CHECK2-NEXT:    [[MUL102:%.*]] = mul i32 [[MUL99]], [[DIV101_COUNT]]
-// CHECK2-NEXT:    [[MUL103:%.*]] = mul i32 [[MUL102]], 64
-// CHECK2-NEXT:    [[CONV104:%.*]] = zext i32 [[MUL103]] to i64
-// CHECK2-NEXT:    [[DIV105:%.*]] = sdiv i64 [[TMP67]], [[CONV104]]
-// CHECK2-NEXT:    [[TMP73:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP74:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB106:%.*]] = sub i32 [[TMP73]], [[TMP74]]
-// CHECK2-NEXT:    [[SUB107:%.*]] = sub i32 [[SUB106]], 1
-// CHECK2-NEXT:    [[TMP75:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV109:%.*]] = udiv i32 [[SUB107]], [[TMP75]]
-// CHECK2-NEXT:    [[ADD108:%.*]] = add i32 [[DIV109]], 1
-// CHECK2-NEXT:    [[MUL110:%.*]] = mul i32 1, [[ADD108]]
-// CHECK2-NEXT:    [[TMP77:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB111:%.*]] = sub i32 [[TMP77]], 0
-// CHECK2-NEXT:    [[SUB111_SPAN:%.*]] = sub i32 [[SUB111]], 1
-// CHECK2-NEXT:    [[DIV112:%.*]] = udiv i32 [[SUB111_SPAN]], 64
-// CHECK2-NEXT:    [[DIV112_COUNT:%.*]] = add i32 [[DIV112]], 1
-// CHECK2-NEXT:    [[MUL113:%.*]] = mul i32 [[MUL110]], [[DIV112_COUNT]]
-// CHECK2-NEXT:    [[MUL114:%.*]] = mul i32 [[MUL113]], 64
-// CHECK2-NEXT:    [[CONV115:%.*]] = zext i32 [[MUL114]] to i64
-// CHECK2-NEXT:    [[MUL116:%.*]] = mul nsw i64 [[DIV105]], [[CONV115]]
-// CHECK2-NEXT:    [[SUB117:%.*]] = sub nsw i64 [[TMP66]], [[MUL116]]
-// CHECK2-NEXT:    [[TMP78:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP79:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP80:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP81:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB118:%.*]] = sub i32 [[TMP80]], [[TMP81]]
-// CHECK2-NEXT:    [[SUB119:%.*]] = sub i32 [[SUB118]], 1
-// CHECK2-NEXT:    [[TMP82:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV121:%.*]] = udiv i32 [[SUB119]], [[TMP82]]
-// CHECK2-NEXT:    [[ADD120:%.*]] = add i32 [[DIV121]], 1
-// CHECK2-NEXT:    [[MUL122:%.*]] = mul i32 1, [[ADD120]]
-// CHECK2-NEXT:    [[TMP84:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB123:%.*]] = sub i32 [[TMP84]], 0
-// CHECK2-NEXT:    [[SUB123_SPAN:%.*]] = sub i32 [[SUB123]], 1
-// CHECK2-NEXT:    [[DIV124:%.*]] = udiv i32 [[SUB123_SPAN]], 64
-// CHECK2-NEXT:    [[DIV124_COUNT:%.*]] = add i32 [[DIV124]], 1
-// CHECK2-NEXT:    [[MUL125:%.*]] = mul i32 [[MUL122]], [[DIV124_COUNT]]
-// CHECK2-NEXT:    [[MUL126:%.*]] = mul i32 [[MUL125]], 64
-// CHECK2-NEXT:    [[CONV127:%.*]] = zext i32 [[MUL126]] to i64
-// CHECK2-NEXT:    [[DIV128:%.*]] = sdiv i64 [[TMP79]], [[CONV127]]
-// CHECK2-NEXT:    [[TMP85:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP86:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB129:%.*]] = sub i32 [[TMP85]], [[TMP86]]
-// CHECK2-NEXT:    [[SUB130:%.*]] = sub i32 [[SUB129]], 1
-// CHECK2-NEXT:    [[TMP87:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV132:%.*]] = udiv i32 [[SUB130]], [[TMP87]]
-// CHECK2-NEXT:    [[ADD131:%.*]] = add i32 [[DIV132]], 1
-// CHECK2-NEXT:    [[MUL133:%.*]] = mul i32 1, [[ADD131]]
-// CHECK2-NEXT:    [[TMP89:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB134:%.*]] = sub i32 [[TMP89]], 0
-// CHECK2-NEXT:    [[SUB134_SPAN:%.*]] = sub i32 [[SUB134]], 1
-// CHECK2-NEXT:    [[DIV135:%.*]] = udiv i32 [[SUB134_SPAN]], 64
-// CHECK2-NEXT:    [[DIV135_COUNT:%.*]] = add i32 [[DIV135]], 1
-// CHECK2-NEXT:    [[MUL136:%.*]] = mul i32 [[MUL133]], [[DIV135_COUNT]]
-// CHECK2-NEXT:    [[MUL137:%.*]] = mul i32 [[MUL136]], 64
-// CHECK2-NEXT:    [[CONV138:%.*]] = zext i32 [[MUL137]] to i64
-// CHECK2-NEXT:    [[MUL139:%.*]] = mul nsw i64 [[DIV128]], [[CONV138]]
-// CHECK2-NEXT:    [[SUB140:%.*]] = sub nsw i64 [[TMP78]], [[MUL139]]
-// CHECK2-NEXT:    [[TMP90:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB141:%.*]] = sub i32 [[TMP90]], 0
-// CHECK2-NEXT:    [[SUB141_SPAN:%.*]] = sub i32 [[SUB141]], 1
-// CHECK2-NEXT:    [[DIV142:%.*]] = udiv i32 [[SUB141_SPAN]], 64
-// CHECK2-NEXT:    [[DIV142_COUNT:%.*]] = add i32 [[DIV142]], 1
-// CHECK2-NEXT:    [[MUL143:%.*]] = mul i32 1, [[DIV142_COUNT]]
-// CHECK2-NEXT:    [[MUL144:%.*]] = mul i32 [[MUL143]], 64
-// CHECK2-NEXT:    [[CONV145:%.*]] = zext i32 [[MUL144]] to i64
-// CHECK2-NEXT:    [[DIV146:%.*]] = sdiv i64 [[SUB140]], [[CONV145]]
-// CHECK2-NEXT:    [[TMP91:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB147:%.*]] = sub i32 [[TMP91]], 0
-// CHECK2-NEXT:    [[SUB147_SPAN:%.*]] = sub i32 [[SUB147]], 1
-// CHECK2-NEXT:    [[DIV148:%.*]] = udiv i32 [[SUB147_SPAN]], 64
-// CHECK2-NEXT:    [[DIV148_COUNT:%.*]] = add i32 [[DIV148]], 1
-// CHECK2-NEXT:    [[MUL149:%.*]] = mul i32 1, [[DIV148_COUNT]]
-// CHECK2-NEXT:    [[MUL150:%.*]] = mul i32 [[MUL149]], 64
-// CHECK2-NEXT:    [[CONV151:%.*]] = zext i32 [[MUL150]] to i64
-// CHECK2-NEXT:    [[MUL152:%.*]] = mul nsw i64 [[DIV146]], [[CONV151]]
-// CHECK2-NEXT:    [[SUB153:%.*]] = sub nsw i64 [[SUB117]], [[MUL152]]
-// CHECK2-NEXT:    [[DIV154:%.*]] = sdiv i64 [[SUB153]], 64
-// CHECK2-NEXT:    [[MUL155:%.*]] = mul nsw i64 [[DIV154]], 64
-// CHECK2-NEXT:    [[ADD156:%.*]] = add nsw i64 0, [[MUL155]]
-// CHECK2-NEXT:    [[CONV157:%.*]] = trunc i64 [[ADD156]] to i32
-// CHECK2-NEXT:    store i32 [[CONV157]], ptr [[DOTFLOOR_0_IV_K41]], align 4
-// CHECK2-NEXT:    [[TMP92:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K41]], align 4
-// CHECK2-NEXT:    [[CONV158:%.*]] = zext i32 [[TMP92]] to i64
-// CHECK2-NEXT:    [[TMP93:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP94:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP95:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP96:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB159:%.*]] = sub i32 [[TMP95]], [[TMP96]]
-// CHECK2-NEXT:    [[SUB160:%.*]] = sub i32 [[SUB159]], 1
-// CHECK2-NEXT:    [[TMP97:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV162:%.*]] = udiv i32 [[SUB160]], [[TMP97]]
-// CHECK2-NEXT:    [[ADD161:%.*]] = add i32 [[DIV162]], 1
-// CHECK2-NEXT:    [[MUL163:%.*]] = mul i32 1, [[ADD161]]
-// CHECK2-NEXT:    [[TMP99:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB164:%.*]] = sub i32 [[TMP99]], 0
-// CHECK2-NEXT:    [[SUB164_SPAN:%.*]] = sub i32 [[SUB164]], 1
-// CHECK2-NEXT:    [[DIV165:%.*]] = udiv i32 [[SUB164_SPAN]], 64
-// CHECK2-NEXT:    [[DIV165_COUNT:%.*]] = add i32 [[DIV165]], 1
-// CHECK2-NEXT:    [[MUL166:%.*]] = mul i32 [[MUL163]], [[DIV165_COUNT]]
-// CHECK2-NEXT:    [[MUL167:%.*]] = mul i32 [[MUL166]], 64
-// CHECK2-NEXT:    [[CONV168:%.*]] = zext i32 [[MUL167]] to i64
-// CHECK2-NEXT:    [[DIV169:%.*]] = sdiv i64 [[TMP94]], [[CONV168]]
-// CHECK2-NEXT:    [[TMP100:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP101:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB170:%.*]] = sub i32 [[TMP100]], [[TMP101]]
-// CHECK2-NEXT:    [[SUB171:%.*]] = sub i32 [[SUB170]], 1
-// CHECK2-NEXT:    [[TMP102:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV173:%.*]] = udiv i32 [[SUB171]], [[TMP102]]
-// CHECK2-NEXT:    [[ADD172:%.*]] = add i32 [[DIV173]], 1
-// CHECK2-NEXT:    [[MUL174:%.*]] = mul i32 1, [[ADD172]]
-// CHECK2-NEXT:    [[TMP104:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB175:%.*]] = sub i32 [[TMP104]], 0
-// CHECK2-NEXT:    [[SUB175_SPAN:%.*]] = sub i32 [[SUB175]], 1
-// CHECK2-NEXT:    [[DIV176:%.*]] = udiv i32 [[SUB175_SPAN]], 64
-// CHECK2-NEXT:    [[DIV176_COUNT:%.*]] = add i32 [[DIV176]], 1
-// CHECK2-NEXT:    [[MUL177:%.*]] = mul i32 [[MUL174]], [[DIV176_COUNT]]
-// CHECK2-NEXT:    [[MUL178:%.*]] = mul i32 [[MUL177]], 64
-// CHECK2-NEXT:    [[CONV179:%.*]] = zext i32 [[MUL178]] to i64
-// CHECK2-NEXT:    [[MUL180:%.*]] = mul nsw i64 [[DIV169]], [[CONV179]]
-// CHECK2-NEXT:    [[SUB181:%.*]] = sub nsw i64 [[TMP93]], [[MUL180]]
-// CHECK2-NEXT:    [[TMP105:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP106:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP107:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP108:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB182:%.*]] = sub i32 [[TMP107]], [[TMP108]]
-// CHECK2-NEXT:    [[SUB183:%.*]] = sub i32 [[SUB182]], 1
-// CHECK2-NEXT:    [[TMP109:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV185:%.*]] = udiv i32 [[SUB183]], [[TMP109]]
-// CHECK2-NEXT:    [[ADD184:%.*]] = add i32 [[DIV185]], 1
-// CHECK2-NEXT:    [[MUL186:%.*]] = mul i32 1, [[ADD184]]
-// CHECK2-NEXT:    [[TMP111:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB187:%.*]] = sub i32 [[TMP111]], 0
-// CHECK2-NEXT:    [[SUB187_SPAN:%.*]] = sub i32 [[SUB187]], 1
-// CHECK2-NEXT:    [[DIV188:%.*]] = udiv i32 [[SUB187_SPAN]], 64
-// CHECK2-NEXT:    [[DIV188_COUNT:%.*]] = add i32 [[DIV188]], 1
-// CHECK2-NEXT:    [[MUL189:%.*]] = mul i32 [[MUL186]], [[DIV188_COUNT]]
-// CHECK2-NEXT:    [[MUL190:%.*]] = mul i32 [[MUL189]], 64
-// CHECK2-NEXT:    [[CONV191:%.*]] = zext i32 [[MUL190]] to i64
-// CHECK2-NEXT:    [[DIV192:%.*]] = sdiv i64 [[TMP106]], [[CONV191]]
-// CHECK2-NEXT:    [[TMP112:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP113:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB193:%.*]] = sub i32 [[TMP112]], [[TMP113]]
-// CHECK2-NEXT:    [[SUB194:%.*]] = sub i32 [[SUB193]], 1
-// CHECK2-NEXT:    [[TMP114:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV196:%.*]] = udiv i32 [[SUB194]], [[TMP114]]
-// CHECK2-NEXT:    [[ADD195:%.*]] = add i32 [[DIV196]], 1
-// CHECK2-NEXT:    [[MUL197:%.*]] = mul i32 1, [[ADD195]]
-// CHECK2-NEXT:    [[TMP116:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB198:%.*]] = sub i32 [[TMP116]], 0
-// CHECK2-NEXT:    [[SUB198_SPAN:%.*]] = sub i32 [[SUB198]], 1
-// CHECK2-NEXT:    [[DIV199:%.*]] = udiv i32 [[SUB198_SPAN]], 64
-// CHECK2-NEXT:    [[DIV199_COUNT:%.*]] = add i32 [[DIV199]], 1
-// CHECK2-NEXT:    [[MUL200:%.*]] = mul i32 [[MUL197]], [[DIV199_COUNT]]
-// CHECK2-NEXT:    [[MUL201:%.*]] = mul i32 [[MUL200]], 64
-// CHECK2-NEXT:    [[CONV202:%.*]] = zext i32 [[MUL201]] to i64
-// CHECK2-NEXT:    [[MUL203:%.*]] = mul nsw i64 [[DIV192]], [[CONV202]]
-// CHECK2-NEXT:    [[SUB204:%.*]] = sub nsw i64 [[TMP105]], [[MUL203]]
-// CHECK2-NEXT:    [[TMP117:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB205:%.*]] = sub i32 [[TMP117]], 0
-// CHECK2-NEXT:    [[SUB205_SPAN:%.*]] = sub i32 [[SUB205]], 1
-// CHECK2-NEXT:    [[DIV206:%.*]] = udiv i32 [[SUB205_SPAN]], 64
-// CHECK2-NEXT:    [[DIV206_COUNT:%.*]] = add i32 [[DIV206]], 1
-// CHECK2-NEXT:    [[MUL207:%.*]] = mul i32 1, [[DIV206_COUNT]]
-// CHECK2-NEXT:    [[MUL208:%.*]] = mul i32 [[MUL207]], 64
-// CHECK2-NEXT:    [[CONV209:%.*]] = zext i32 [[MUL208]] to i64
-// CHECK2-NEXT:    [[DIV210:%.*]] = sdiv i64 [[SUB204]], [[CONV209]]
-// CHECK2-NEXT:    [[TMP118:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB211:%.*]] = sub i32 [[TMP118]], 0
-// CHECK2-NEXT:    [[SUB211_SPAN:%.*]] = sub i32 [[SUB211]], 1
-// CHECK2-NEXT:    [[DIV212:%.*]] = udiv i32 [[SUB211_SPAN]], 64
-// CHECK2-NEXT:    [[DIV212_COUNT:%.*]] = add i32 [[DIV212]], 1
-// CHECK2-NEXT:    [[MUL213:%.*]] = mul i32 1, [[DIV212_COUNT]]
-// CHECK2-NEXT:    [[MUL214:%.*]] = mul i32 [[MUL213]], 64
-// CHECK2-NEXT:    [[CONV215:%.*]] = zext i32 [[MUL214]] to i64
-// CHECK2-NEXT:    [[MUL216:%.*]] = mul nsw i64 [[DIV210]], [[CONV215]]
-// CHECK2-NEXT:    [[SUB217:%.*]] = sub nsw i64 [[SUB181]], [[MUL216]]
-// CHECK2-NEXT:    [[TMP119:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP120:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP121:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP122:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB218:%.*]] = sub i32 [[TMP121]], [[TMP122]]
-// CHECK2-NEXT:    [[SUB219:%.*]] = sub i32 [[SUB218]], 1
-// CHECK2-NEXT:    [[TMP123:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV221:%.*]] = udiv i32 [[SUB219]], [[TMP123]]
-// CHECK2-NEXT:    [[ADD220:%.*]] = add i32 [[DIV221]], 1
-// CHECK2-NEXT:    [[MUL222:%.*]] = mul i32 1, [[ADD220]]
-// CHECK2-NEXT:    [[TMP125:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB223:%.*]] = sub i32 [[TMP125]], 0
-// CHECK2-NEXT:    [[SUB223_SPAN:%.*]] = sub i32 [[SUB223]], 1
-// CHECK2-NEXT:    [[DIV224:%.*]] = udiv i32 [[SUB223_SPAN]], 64
-// CHECK2-NEXT:    [[DIV224_COUNT:%.*]] = add i32 [[DIV224]], 1
-// CHECK2-NEXT:    [[MUL225:%.*]] = mul i32 [[MUL222]], [[DIV224_COUNT]]
-// CHECK2-NEXT:    [[MUL226:%.*]] = mul i32 [[MUL225]], 64
-// CHECK2-NEXT:    [[CONV227:%.*]] = zext i32 [[MUL226]] to i64
-// CHECK2-NEXT:    [[DIV228:%.*]] = sdiv i64 [[TMP120]], [[CONV227]]
-// CHECK2-NEXT:    [[TMP126:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP127:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB229:%.*]] = sub i32 [[TMP126]], [[TMP127]]
-// CHECK2-NEXT:    [[SUB230:%.*]] = sub i32 [[SUB229]], 1
-// CHECK2-NEXT:    [[TMP128:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV232:%.*]] = udiv i32 [[SUB230]], [[TMP128]]
-// CHECK2-NEXT:    [[ADD231:%.*]] = add i32 [[DIV232]], 1
-// CHECK2-NEXT:    [[MUL233:%.*]] = mul i32 1, [[ADD231]]
-// CHECK2-NEXT:    [[TMP130:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB234:%.*]] = sub i32 [[TMP130]], 0
-// CHECK2-NEXT:    [[SUB234_SPAN:%.*]] = sub i32 [[SUB234]], 1
-// CHECK2-NEXT:    [[DIV235:%.*]] = udiv i32 [[SUB234_SPAN]], 64
-// CHECK2-NEXT:    [[DIV235_COUNT:%.*]] = add i32 [[DIV235]], 1
-// CHECK2-NEXT:    [[MUL236:%.*]] = mul i32 [[MUL233]], [[DIV235_COUNT]]
-// CHECK2-NEXT:    [[MUL237:%.*]] = mul i32 [[MUL236]], 64
-// CHECK2-NEXT:    [[CONV238:%.*]] = zext i32 [[MUL237]] to i64
-// CHECK2-NEXT:    [[MUL239:%.*]] = mul nsw i64 [[DIV228]], [[CONV238]]
-// CHECK2-NEXT:    [[SUB240:%.*]] = sub nsw i64 [[TMP119]], [[MUL239]]
-// CHECK2-NEXT:    [[TMP131:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP132:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[TMP133:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP134:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB241:%.*]] = sub i32 [[TMP133]], [[TMP134]]
-// CHECK2-NEXT:    [[SUB242:%.*]] = sub i32 [[SUB241]], 1
-// CHECK2-NEXT:    [[TMP135:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV244:%.*]] = udiv i32 [[SUB242]], [[TMP135]]
-// CHECK2-NEXT:    [[ADD243:%.*]] = add i32 [[DIV244]], 1
-// CHECK2-NEXT:    [[MUL245:%.*]] = mul i32 1, [[ADD243]]
-// CHECK2-NEXT:    [[TMP137:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB246:%.*]] = sub i32 [[TMP137]], 0
-// CHECK2-NEXT:    [[SUB246_SPAN:%.*]] = sub i32 [[SUB246]], 1
-// CHECK2-NEXT:    [[DIV247:%.*]] = udiv i32 [[SUB246_SPAN]], 64
-// CHECK2-NEXT:    [[DIV247_COUNT:%.*]] = add i32 [[DIV247]], 1
-// CHECK2-NEXT:    [[MUL248:%.*]] = mul i32 [[MUL245]], [[DIV247_COUNT]]
-// CHECK2-NEXT:    [[MUL249:%.*]] = mul i32 [[MUL248]], 64
-// CHECK2-NEXT:    [[CONV250:%.*]] = zext i32 [[MUL249]] to i64
-// CHECK2-NEXT:    [[DIV251:%.*]] = sdiv i64 [[TMP132]], [[CONV250]]
-// CHECK2-NEXT:    [[TMP138:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_6]], align 4
-// CHECK2-NEXT:    [[TMP139:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_5]], align 4
-// CHECK2-NEXT:    [[SUB252:%.*]] = sub i32 [[TMP138]], [[TMP139]]
-// CHECK2-NEXT:    [[SUB253:%.*]] = sub i32 [[SUB252]], 1
-// CHECK2-NEXT:    [[TMP140:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
-// CHECK2-NEXT:    [[DIV255:%.*]] = udiv i32 [[SUB253]], [[TMP140]]
-// CHECK2-NEXT:    [[ADD254:%.*]] = add i32 [[DIV255]], 1
-// CHECK2-NEXT:    [[MUL256:%.*]] = mul i32 1, [[ADD254]]
-// CHECK2-NEXT:    [[TMP142:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB257:%.*]] = sub i32 [[TMP142]], 0
-// CHECK2-NEXT:    [[SUB257_SPAN:%.*]] = sub i32 [[SUB257]], 1
-// CHECK2-NEXT:    [[DIV258:%.*]] = udiv i32 [[SUB257_SPAN]], 64
-// CHECK2-NEXT:    [[DIV258_COUNT:%.*]] = add i32 [[DIV258]], 1
-// CHECK2-NEXT:    [[MUL259:%.*]] = mul i32 [[MUL256]], [[DIV258_COUNT]]
-// CHECK2-NEXT:    [[MUL260:%.*]] = mul i32 [[MUL259]], 64
-// CHECK2-NEXT:    [[CONV261:%.*]] = zext i32 [[MUL260]] to i64
-// CHECK2-NEXT:    [[MUL262:%.*]] = mul nsw i64 [[DIV251]], [[CONV261]]
-// CHECK2-NEXT:    [[SUB263:%.*]] = sub nsw i64 [[TMP131]], [[MUL262]]
-// CHECK2-NEXT:    [[TMP143:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB264:%.*]] = sub i32 [[TMP143]], 0
-// CHECK2-NEXT:    [[SUB264_SPAN:%.*]] = sub i32 [[SUB264]], 1
-// CHECK2-NEXT:    [[DIV265:%.*]] = udiv i32 [[SUB264_SPAN]], 64
-// CHECK2-NEXT:    [[DIV265_COUNT:%.*]] = add i32 [[DIV265]], 1
-// CHECK2-NEXT:    [[MUL266:%.*]] = mul i32 1, [[DIV265_COUNT]]
-// CHECK2-NEXT:    [[MUL267:%.*]] = mul i32 [[MUL266]], 64
-// CHECK2-NEXT:    [[CONV268:%.*]] = zext i32 [[MUL267]] to i64
-// CHECK2-NEXT:    [[DIV269:%.*]] = sdiv i64 [[SUB263]], [[CONV268]]
-// CHECK2-NEXT:    [[TMP144:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_14]], align 4
-// CHECK2-NEXT:    [[SUB270:%.*]] = sub i32 [[TMP144]], 0
-// CHECK2-NEXT:    [[SUB270_SPAN:%.*]] = sub i32 [[SUB270]], 1
-// CHECK2-NEXT:    [[DIV271:%.*]] = udiv i32 [[SUB270_SPAN]], 64
-// CHECK2-NEXT:    [[DIV271_COUNT:%.*]] = add i32 [[DIV271]], 1
-// CHECK2-NEXT:    [[MUL272:%.*]] = mul i32 1, [[DIV271_COUNT]]
-// CHECK2-NEXT:    [[MUL273:%.*]] = mul i32 [[MUL272]], 64
-// CHECK2-NEXT:    [[CONV274:%.*]] = zext i32 [[MUL273]] to i64
-// CHECK2-NEXT:    [[MUL275:%.*]] = mul nsw i64 [[DIV269]], [[CONV274]]
-// CHECK2-NEXT:    [[SUB276:%.*]] = sub nsw i64 [[SUB240]], [[MUL275]]
-// CHECK2-NEXT:    [[DIV277:%.*]] = sdiv i64 [[SUB276]], 64
-// CHECK2-NEXT:    [[MUL278:%.*]] = mul nsw i64 [[DIV277]], 64
-// CHECK2-NEXT:    [[SUB279:%.*]] = sub nsw i64 [[SUB217]], [[MUL278]]
-// CHECK2-NEXT:    [[MUL280:%.*]] = mul nsw i64 [[SUB279]], 1
-// CHECK2-NEXT:    [[ADD281:%.*]] = add nsw i64 [[CONV158]], [[MUL280]]
-// CHECK2-NEXT:    [[CONV282:%.*]] = trunc i64 [[ADD281]] to i32
-// CHECK2-NEXT:    store i32 [[CONV282]], ptr [[DOTTILE_0_IV_K42]], align 4
-// CHECK2-NEXT:    [[TMP145:%.*]] = load i32, ptr [[DOTTILE_0_IV_K42]], align 4
-// CHECK2-NEXT:    [[TMP146:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_11]], align 4
-// CHECK2-NEXT:    [[ADD283:%.*]] = add i32 [[TMP146]], 1
-// CHECK2-NEXT:    [[CMP284:%.*]] = icmp ult i32 [[TMP145]], [[ADD283]]
-// CHECK2-NEXT:    br i1 [[CMP284]], label [[OMP_BODY_NEXT:%.*]], label [[OMP_BODY_CONTINUE:%.*]]
+// CHECK2-NEXT:    [[DIV101:%.*]] = udiv i32 [[SUB100]], [[TMP61]]
+// CHECK2-NEXT:    [[ADD102:%.*]] = add i32 [[DIV101]], 1
+// CHECK2-NEXT:    br label [[COND_END103]]
+// CHECK2:       cond.end103:
+// CHECK2-NEXT:    [[COND104:%.*]] = phi i32 [ 0, [[COND_TRUE98]] ], [ [[ADD102]], [[COND_FALSE99]] ]
+// CHECK2-NEXT:    [[MUL105:%.*]] = mul i32 1, [[COND104]]
+// CHECK2-NEXT:    [[TMP62:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP106:%.*]] = icmp eq i32 [[TMP62]], 0
+// CHECK2-NEXT:    br i1 [[CMP106]], label [[COND_TRUE107:%.*]], label [[COND_FALSE108:%.*]]
+// CHECK2:       cond.true107:
+// CHECK2-NEXT:    br label [[COND_END112:%.*]]
+// CHECK2:       cond.false108:
+// CHECK2-NEXT:    [[TMP63:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB109:%.*]] = sub i32 [[TMP63]], 1
+// CHECK2-NEXT:    [[DIV110:%.*]] = udiv i32 [[SUB109]], 64
+// CHECK2-NEXT:    [[ADD111:%.*]] = add i32 [[DIV110]], 1
+// CHECK2-NEXT:    br label [[COND_END112]]
+// CHECK2:       cond.end112:
+// CHECK2-NEXT:    [[COND113:%.*]] = phi i32 [ 0, [[COND_TRUE107]] ], [ [[ADD111]], [[COND_FALSE108]] ]
+// CHECK2-NEXT:    [[MUL114:%.*]] = mul i32 [[MUL105]], [[COND113]]
+// CHECK2-NEXT:    [[MUL115:%.*]] = mul i32 [[MUL114]], 64
+// CHECK2-NEXT:    [[CONV116:%.*]] = zext i32 [[MUL115]] to i64
+// CHECK2-NEXT:    [[DIV117:%.*]] = sdiv i64 [[TMP58]], [[CONV116]]
+// CHECK2-NEXT:    [[TMP64:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP118:%.*]] = icmp eq i32 [[TMP64]], 0
+// CHECK2-NEXT:    br i1 [[CMP118]], label [[COND_TRUE119:%.*]], label [[COND_FALSE120:%.*]]
+// CHECK2:       cond.true119:
+// CHECK2-NEXT:    br label [[COND_END124:%.*]]
+// CHECK2:       cond.false120:
+// CHECK2-NEXT:    [[TMP65:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB121:%.*]] = sub i32 [[TMP65]], 1
+// CHECK2-NEXT:    [[TMP66:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV122:%.*]] = udiv i32 [[SUB121]], [[TMP66]]
+// CHECK2-NEXT:    [[ADD123:%.*]] = add i32 [[DIV122]], 1
+// CHECK2-NEXT:    br label [[COND_END124]]
+// CHECK2:       cond.end124:
+// CHECK2-NEXT:    [[COND125:%.*]] = phi i32 [ 0, [[COND_TRUE119]] ], [ [[ADD123]], [[COND_FALSE120]] ]
+// CHECK2-NEXT:    [[MUL126:%.*]] = mul i32 1, [[COND125]]
+// CHECK2-NEXT:    [[TMP67:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP127:%.*]] = icmp eq i32 [[TMP67]], 0
+// CHECK2-NEXT:    br i1 [[CMP127]], label [[COND_TRUE128:%.*]], label [[COND_FALSE129:%.*]]
+// CHECK2:       cond.true128:
+// CHECK2-NEXT:    br label [[COND_END133:%.*]]
+// CHECK2:       cond.false129:
+// CHECK2-NEXT:    [[TMP68:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB130:%.*]] = sub i32 [[TMP68]], 1
+// CHECK2-NEXT:    [[DIV131:%.*]] = udiv i32 [[SUB130]], 64
+// CHECK2-NEXT:    [[ADD132:%.*]] = add i32 [[DIV131]], 1
+// CHECK2-NEXT:    br label [[COND_END133]]
+// CHECK2:       cond.end133:
+// CHECK2-NEXT:    [[COND134:%.*]] = phi i32 [ 0, [[COND_TRUE128]] ], [ [[ADD132]], [[COND_FALSE129]] ]
+// CHECK2-NEXT:    [[MUL135:%.*]] = mul i32 [[MUL126]], [[COND134]]
+// CHECK2-NEXT:    [[MUL136:%.*]] = mul i32 [[MUL135]], 64
+// CHECK2-NEXT:    [[CONV137:%.*]] = zext i32 [[MUL136]] to i64
+// CHECK2-NEXT:    [[MUL138:%.*]] = mul nsw i64 [[DIV117]], [[CONV137]]
+// CHECK2-NEXT:    [[SUB139:%.*]] = sub nsw i64 [[TMP57]], [[MUL138]]
+// CHECK2-NEXT:    [[TMP69:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP140:%.*]] = icmp eq i32 [[TMP69]], 0
+// CHECK2-NEXT:    br i1 [[CMP140]], label [[COND_TRUE141:%.*]], label [[COND_FALSE142:%.*]]
+// CHECK2:       cond.true141:
+// CHECK2-NEXT:    br label [[COND_END146:%.*]]
+// CHECK2:       cond.false142:
+// CHECK2-NEXT:    [[TMP70:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB143:%.*]] = sub i32 [[TMP70]], 1
+// CHECK2-NEXT:    [[DIV144:%.*]] = udiv i32 [[SUB143]], 64
+// CHECK2-NEXT:    [[ADD145:%.*]] = add i32 [[DIV144]], 1
+// CHECK2-NEXT:    br label [[COND_END146]]
+// CHECK2:       cond.end146:
+// CHECK2-NEXT:    [[COND147:%.*]] = phi i32 [ 0, [[COND_TRUE141]] ], [ [[ADD145]], [[COND_FALSE142]] ]
+// CHECK2-NEXT:    [[MUL148:%.*]] = mul i32 1, [[COND147]]
+// CHECK2-NEXT:    [[MUL149:%.*]] = mul i32 [[MUL148]], 64
+// CHECK2-NEXT:    [[CONV150:%.*]] = zext i32 [[MUL149]] to i64
+// CHECK2-NEXT:    [[DIV151:%.*]] = sdiv i64 [[SUB139]], [[CONV150]]
+// CHECK2-NEXT:    [[TMP71:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[CONV152:%.*]] = sext i32 [[TMP71]] to i64
+// CHECK2-NEXT:    [[MUL153:%.*]] = mul nsw i64 [[DIV151]], [[CONV152]]
+// CHECK2-NEXT:    [[ADD154:%.*]] = add nsw i64 [[CONV96]], [[MUL153]]
+// CHECK2-NEXT:    [[CONV155:%.*]] = trunc i64 [[ADD154]] to i32
+// CHECK2-NEXT:    store i32 [[CONV155]], ptr [[J61]], align 4
+// CHECK2-NEXT:    [[TMP72:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP73:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP74:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP156:%.*]] = icmp eq i32 [[TMP74]], 0
+// CHECK2-NEXT:    br i1 [[CMP156]], label [[COND_TRUE157:%.*]], label [[COND_FALSE158:%.*]]
+// CHECK2:       cond.true157:
+// CHECK2-NEXT:    br label [[COND_END162:%.*]]
+// CHECK2:       cond.false158:
+// CHECK2-NEXT:    [[TMP75:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB159:%.*]] = sub i32 [[TMP75]], 1
+// CHECK2-NEXT:    [[TMP76:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV160:%.*]] = udiv i32 [[SUB159]], [[TMP76]]
+// CHECK2-NEXT:    [[ADD161:%.*]] = add i32 [[DIV160]], 1
+// CHECK2-NEXT:    br label [[COND_END162]]
+// CHECK2:       cond.end162:
+// CHECK2-NEXT:    [[COND163:%.*]] = phi i32 [ 0, [[COND_TRUE157]] ], [ [[ADD161]], [[COND_FALSE158]] ]
+// CHECK2-NEXT:    [[MUL164:%.*]] = mul i32 1, [[COND163]]
+// CHECK2-NEXT:    [[TMP77:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP165:%.*]] = icmp eq i32 [[TMP77]], 0
+// CHECK2-NEXT:    br i1 [[CMP165]], label [[COND_TRUE166:%.*]], label [[COND_FALSE167:%.*]]
+// CHECK2:       cond.true166:
+// CHECK2-NEXT:    br label [[COND_END171:%.*]]
+// CHECK2:       cond.false167:
+// CHECK2-NEXT:    [[TMP78:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB168:%.*]] = sub i32 [[TMP78]], 1
+// CHECK2-NEXT:    [[DIV169:%.*]] = udiv i32 [[SUB168]], 64
+// CHECK2-NEXT:    [[ADD170:%.*]] = add i32 [[DIV169]], 1
+// CHECK2-NEXT:    br label [[COND_END171]]
+// CHECK2:       cond.end171:
+// CHECK2-NEXT:    [[COND172:%.*]] = phi i32 [ 0, [[COND_TRUE166]] ], [ [[ADD170]], [[COND_FALSE167]] ]
+// CHECK2-NEXT:    [[MUL173:%.*]] = mul i32 [[MUL164]], [[COND172]]
+// CHECK2-NEXT:    [[MUL174:%.*]] = mul i32 [[MUL173]], 64
+// CHECK2-NEXT:    [[CONV175:%.*]] = zext i32 [[MUL174]] to i64
+// CHECK2-NEXT:    [[DIV176:%.*]] = sdiv i64 [[TMP73]], [[CONV175]]
+// CHECK2-NEXT:    [[TMP79:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP177:%.*]] = icmp eq i32 [[TMP79]], 0
+// CHECK2-NEXT:    br i1 [[CMP177]], label [[COND_TRUE178:%.*]], label [[COND_FALSE179:%.*]]
+// CHECK2:       cond.true178:
+// CHECK2-NEXT:    br label [[COND_END183:%.*]]
+// CHECK2:       cond.false179:
+// CHECK2-NEXT:    [[TMP80:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB180:%.*]] = sub i32 [[TMP80]], 1
+// CHECK2-NEXT:    [[TMP81:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV181:%.*]] = udiv i32 [[SUB180]], [[TMP81]]
+// CHECK2-NEXT:    [[ADD182:%.*]] = add i32 [[DIV181]], 1
+// CHECK2-NEXT:    br label [[COND_END183]]
+// CHECK2:       cond.end183:
+// CHECK2-NEXT:    [[COND184:%.*]] = phi i32 [ 0, [[COND_TRUE178]] ], [ [[ADD182]], [[COND_FALSE179]] ]
+// CHECK2-NEXT:    [[MUL185:%.*]] = mul i32 1, [[COND184]]
+// CHECK2-NEXT:    [[TMP82:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP186:%.*]] = icmp eq i32 [[TMP82]], 0
+// CHECK2-NEXT:    br i1 [[CMP186]], label [[COND_TRUE187:%.*]], label [[COND_FALSE188:%.*]]
+// CHECK2:       cond.true187:
+// CHECK2-NEXT:    br label [[COND_END192:%.*]]
+// CHECK2:       cond.false188:
+// CHECK2-NEXT:    [[TMP83:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB189:%.*]] = sub i32 [[TMP83]], 1
+// CHECK2-NEXT:    [[DIV190:%.*]] = udiv i32 [[SUB189]], 64
+// CHECK2-NEXT:    [[ADD191:%.*]] = add i32 [[DIV190]], 1
+// CHECK2-NEXT:    br label [[COND_END192]]
+// CHECK2:       cond.end192:
+// CHECK2-NEXT:    [[COND193:%.*]] = phi i32 [ 0, [[COND_TRUE187]] ], [ [[ADD191]], [[COND_FALSE188]] ]
+// CHECK2-NEXT:    [[MUL194:%.*]] = mul i32 [[MUL185]], [[COND193]]
+// CHECK2-NEXT:    [[MUL195:%.*]] = mul i32 [[MUL194]], 64
+// CHECK2-NEXT:    [[CONV196:%.*]] = zext i32 [[MUL195]] to i64
+// CHECK2-NEXT:    [[MUL197:%.*]] = mul nsw i64 [[DIV176]], [[CONV196]]
+// CHECK2-NEXT:    [[SUB198:%.*]] = sub nsw i64 [[TMP72]], [[MUL197]]
+// CHECK2-NEXT:    [[TMP84:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP85:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP86:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP199:%.*]] = icmp eq i32 [[TMP86]], 0
+// CHECK2-NEXT:    br i1 [[CMP199]], label [[COND_TRUE200:%.*]], label [[COND_FALSE201:%.*]]
+// CHECK2:       cond.true200:
+// CHECK2-NEXT:    br label [[COND_END205:%.*]]
+// CHECK2:       cond.false201:
+// CHECK2-NEXT:    [[TMP87:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB202:%.*]] = sub i32 [[TMP87]], 1
+// CHECK2-NEXT:    [[TMP88:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV203:%.*]] = udiv i32 [[SUB202]], [[TMP88]]
+// CHECK2-NEXT:    [[ADD204:%.*]] = add i32 [[DIV203]], 1
+// CHECK2-NEXT:    br label [[COND_END205]]
+// CHECK2:       cond.end205:
+// CHECK2-NEXT:    [[COND206:%.*]] = phi i32 [ 0, [[COND_TRUE200]] ], [ [[ADD204]], [[COND_FALSE201]] ]
+// CHECK2-NEXT:    [[MUL207:%.*]] = mul i32 1, [[COND206]]
+// CHECK2-NEXT:    [[TMP89:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP208:%.*]] = icmp eq i32 [[TMP89]], 0
+// CHECK2-NEXT:    br i1 [[CMP208]], label [[COND_TRUE209:%.*]], label [[COND_FALSE210:%.*]]
+// CHECK2:       cond.true209:
+// CHECK2-NEXT:    br label [[COND_END214:%.*]]
+// CHECK2:       cond.false210:
+// CHECK2-NEXT:    [[TMP90:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB211:%.*]] = sub i32 [[TMP90]], 1
+// CHECK2-NEXT:    [[DIV212:%.*]] = udiv i32 [[SUB211]], 64
+// CHECK2-NEXT:    [[ADD213:%.*]] = add i32 [[DIV212]], 1
+// CHECK2-NEXT:    br label [[COND_END214]]
+// CHECK2:       cond.end214:
+// CHECK2-NEXT:    [[COND215:%.*]] = phi i32 [ 0, [[COND_TRUE209]] ], [ [[ADD213]], [[COND_FALSE210]] ]
+// CHECK2-NEXT:    [[MUL216:%.*]] = mul i32 [[MUL207]], [[COND215]]
+// CHECK2-NEXT:    [[MUL217:%.*]] = mul i32 [[MUL216]], 64
+// CHECK2-NEXT:    [[CONV218:%.*]] = zext i32 [[MUL217]] to i64
+// CHECK2-NEXT:    [[DIV219:%.*]] = sdiv i64 [[TMP85]], [[CONV218]]
+// CHECK2-NEXT:    [[TMP91:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP220:%.*]] = icmp eq i32 [[TMP91]], 0
+// CHECK2-NEXT:    br i1 [[CMP220]], label [[COND_TRUE221:%.*]], label [[COND_FALSE222:%.*]]
+// CHECK2:       cond.true221:
+// CHECK2-NEXT:    br label [[COND_END226:%.*]]
+// CHECK2:       cond.false222:
+// CHECK2-NEXT:    [[TMP92:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB223:%.*]] = sub i32 [[TMP92]], 1
+// CHECK2-NEXT:    [[TMP93:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV224:%.*]] = udiv i32 [[SUB223]], [[TMP93]]
+// CHECK2-NEXT:    [[ADD225:%.*]] = add i32 [[DIV224]], 1
+// CHECK2-NEXT:    br label [[COND_END226]]
+// CHECK2:       cond.end226:
+// CHECK2-NEXT:    [[COND227:%.*]] = phi i32 [ 0, [[COND_TRUE221]] ], [ [[ADD225]], [[COND_FALSE222]] ]
+// CHECK2-NEXT:    [[MUL228:%.*]] = mul i32 1, [[COND227]]
+// CHECK2-NEXT:    [[TMP94:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP229:%.*]] = icmp eq i32 [[TMP94]], 0
+// CHECK2-NEXT:    br i1 [[CMP229]], label [[COND_TRUE230:%.*]], label [[COND_FALSE231:%.*]]
+// CHECK2:       cond.true230:
+// CHECK2-NEXT:    br label [[COND_END235:%.*]]
+// CHECK2:       cond.false231:
+// CHECK2-NEXT:    [[TMP95:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB232:%.*]] = sub i32 [[TMP95]], 1
+// CHECK2-NEXT:    [[DIV233:%.*]] = udiv i32 [[SUB232]], 64
+// CHECK2-NEXT:    [[ADD234:%.*]] = add i32 [[DIV233]], 1
+// CHECK2-NEXT:    br label [[COND_END235]]
+// CHECK2:       cond.end235:
+// CHECK2-NEXT:    [[COND236:%.*]] = phi i32 [ 0, [[COND_TRUE230]] ], [ [[ADD234]], [[COND_FALSE231]] ]
+// CHECK2-NEXT:    [[MUL237:%.*]] = mul i32 [[MUL228]], [[COND236]]
+// CHECK2-NEXT:    [[MUL238:%.*]] = mul i32 [[MUL237]], 64
+// CHECK2-NEXT:    [[CONV239:%.*]] = zext i32 [[MUL238]] to i64
+// CHECK2-NEXT:    [[MUL240:%.*]] = mul nsw i64 [[DIV219]], [[CONV239]]
+// CHECK2-NEXT:    [[SUB241:%.*]] = sub nsw i64 [[TMP84]], [[MUL240]]
+// CHECK2-NEXT:    [[TMP96:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP242:%.*]] = icmp eq i32 [[TMP96]], 0
+// CHECK2-NEXT:    br i1 [[CMP242]], label [[COND_TRUE243:%.*]], label [[COND_FALSE244:%.*]]
+// CHECK2:       cond.true243:
+// CHECK2-NEXT:    br label [[COND_END248:%.*]]
+// CHECK2:       cond.false244:
+// CHECK2-NEXT:    [[TMP97:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB245:%.*]] = sub i32 [[TMP97]], 1
+// CHECK2-NEXT:    [[DIV246:%.*]] = udiv i32 [[SUB245]], 64
+// CHECK2-NEXT:    [[ADD247:%.*]] = add i32 [[DIV246]], 1
+// CHECK2-NEXT:    br label [[COND_END248]]
+// CHECK2:       cond.end248:
+// CHECK2-NEXT:    [[COND249:%.*]] = phi i32 [ 0, [[COND_TRUE243]] ], [ [[ADD247]], [[COND_FALSE244]] ]
+// CHECK2-NEXT:    [[MUL250:%.*]] = mul i32 1, [[COND249]]
+// CHECK2-NEXT:    [[MUL251:%.*]] = mul i32 [[MUL250]], 64
+// CHECK2-NEXT:    [[CONV252:%.*]] = zext i32 [[MUL251]] to i64
+// CHECK2-NEXT:    [[DIV253:%.*]] = sdiv i64 [[SUB241]], [[CONV252]]
+// CHECK2-NEXT:    [[TMP98:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP254:%.*]] = icmp eq i32 [[TMP98]], 0
+// CHECK2-NEXT:    br i1 [[CMP254]], label [[COND_TRUE255:%.*]], label [[COND_FALSE256:%.*]]
+// CHECK2:       cond.true255:
+// CHECK2-NEXT:    br label [[COND_END260:%.*]]
+// CHECK2:       cond.false256:
+// CHECK2-NEXT:    [[TMP99:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB257:%.*]] = sub i32 [[TMP99]], 1
+// CHECK2-NEXT:    [[DIV258:%.*]] = udiv i32 [[SUB257]], 64
+// CHECK2-NEXT:    [[ADD259:%.*]] = add i32 [[DIV258]], 1
+// CHECK2-NEXT:    br label [[COND_END260]]
+// CHECK2:       cond.end260:
+// CHECK2-NEXT:    [[COND261:%.*]] = phi i32 [ 0, [[COND_TRUE255]] ], [ [[ADD259]], [[COND_FALSE256]] ]
+// CHECK2-NEXT:    [[MUL262:%.*]] = mul i32 1, [[COND261]]
+// CHECK2-NEXT:    [[MUL263:%.*]] = mul i32 [[MUL262]], 64
+// CHECK2-NEXT:    [[CONV264:%.*]] = zext i32 [[MUL263]] to i64
+// CHECK2-NEXT:    [[MUL265:%.*]] = mul nsw i64 [[DIV253]], [[CONV264]]
+// CHECK2-NEXT:    [[SUB266:%.*]] = sub nsw i64 [[SUB198]], [[MUL265]]
+// CHECK2-NEXT:    [[DIV267:%.*]] = sdiv i64 [[SUB266]], 64
+// CHECK2-NEXT:    [[MUL268:%.*]] = mul nsw i64 [[DIV267]], 64
+// CHECK2-NEXT:    [[ADD269:%.*]] = add nsw i64 0, [[MUL268]]
+// CHECK2-NEXT:    [[CONV270:%.*]] = trunc i64 [[ADD269]] to i32
+// CHECK2-NEXT:    store i32 [[CONV270]], ptr [[DOTFLOOR_0_IV_K62]], align 4
+// CHECK2-NEXT:    [[TMP100:%.*]] = load i32, ptr [[DOTFLOOR_0_IV_K62]], align 4
+// CHECK2-NEXT:    [[CONV271:%.*]] = zext i32 [[TMP100]] to i64
+// CHECK2-NEXT:    [[TMP101:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP102:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP103:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP272:%.*]] = icmp eq i32 [[TMP103]], 0
+// CHECK2-NEXT:    br i1 [[CMP272]], label [[COND_TRUE273:%.*]], label [[COND_FALSE274:%.*]]
+// CHECK2:       cond.true273:
+// CHECK2-NEXT:    br label [[COND_END278:%.*]]
+// CHECK2:       cond.false274:
+// CHECK2-NEXT:    [[TMP104:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB275:%.*]] = sub i32 [[TMP104]], 1
+// CHECK2-NEXT:    [[TMP105:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV276:%.*]] = udiv i32 [[SUB275]], [[TMP105]]
+// CHECK2-NEXT:    [[ADD277:%.*]] = add i32 [[DIV276]], 1
+// CHECK2-NEXT:    br label [[COND_END278]]
+// CHECK2:       cond.end278:
+// CHECK2-NEXT:    [[COND279:%.*]] = phi i32 [ 0, [[COND_TRUE273]] ], [ [[ADD277]], [[COND_FALSE274]] ]
+// CHECK2-NEXT:    [[MUL280:%.*]] = mul i32 1, [[COND279]]
+// CHECK2-NEXT:    [[TMP106:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP281:%.*]] = icmp eq i32 [[TMP106]], 0
+// CHECK2-NEXT:    br i1 [[CMP281]], label [[COND_TRUE282:%.*]], label [[COND_FALSE283:%.*]]
+// CHECK2:       cond.true282:
+// CHECK2-NEXT:    br label [[COND_END287:%.*]]
+// CHECK2:       cond.false283:
+// CHECK2-NEXT:    [[TMP107:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB284:%.*]] = sub i32 [[TMP107]], 1
+// CHECK2-NEXT:    [[DIV285:%.*]] = udiv i32 [[SUB284]], 64
+// CHECK2-NEXT:    [[ADD286:%.*]] = add i32 [[DIV285]], 1
+// CHECK2-NEXT:    br label [[COND_END287]]
+// CHECK2:       cond.end287:
+// CHECK2-NEXT:    [[COND288:%.*]] = phi i32 [ 0, [[COND_TRUE282]] ], [ [[ADD286]], [[COND_FALSE283]] ]
+// CHECK2-NEXT:    [[MUL289:%.*]] = mul i32 [[MUL280]], [[COND288]]
+// CHECK2-NEXT:    [[MUL290:%.*]] = mul i32 [[MUL289]], 64
+// CHECK2-NEXT:    [[CONV291:%.*]] = zext i32 [[MUL290]] to i64
+// CHECK2-NEXT:    [[DIV292:%.*]] = sdiv i64 [[TMP102]], [[CONV291]]
+// CHECK2-NEXT:    [[TMP108:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP293:%.*]] = icmp eq i32 [[TMP108]], 0
+// CHECK2-NEXT:    br i1 [[CMP293]], label [[COND_TRUE294:%.*]], label [[COND_FALSE295:%.*]]
+// CHECK2:       cond.true294:
+// CHECK2-NEXT:    br label [[COND_END299:%.*]]
+// CHECK2:       cond.false295:
+// CHECK2-NEXT:    [[TMP109:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB296:%.*]] = sub i32 [[TMP109]], 1
+// CHECK2-NEXT:    [[TMP110:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV297:%.*]] = udiv i32 [[SUB296]], [[TMP110]]
+// CHECK2-NEXT:    [[ADD298:%.*]] = add i32 [[DIV297]], 1
+// CHECK2-NEXT:    br label [[COND_END299]]
+// CHECK2:       cond.end299:
+// CHECK2-NEXT:    [[COND300:%.*]] = phi i32 [ 0, [[COND_TRUE294]] ], [ [[ADD298]], [[COND_FALSE295]] ]
+// CHECK2-NEXT:    [[MUL301:%.*]] = mul i32 1, [[COND300]]
+// CHECK2-NEXT:    [[TMP111:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP302:%.*]] = icmp eq i32 [[TMP111]], 0
+// CHECK2-NEXT:    br i1 [[CMP302]], label [[COND_TRUE303:%.*]], label [[COND_FALSE304:%.*]]
+// CHECK2:       cond.true303:
+// CHECK2-NEXT:    br label [[COND_END308:%.*]]
+// CHECK2:       cond.false304:
+// CHECK2-NEXT:    [[TMP112:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB305:%.*]] = sub i32 [[TMP112]], 1
+// CHECK2-NEXT:    [[DIV306:%.*]] = udiv i32 [[SUB305]], 64
+// CHECK2-NEXT:    [[ADD307:%.*]] = add i32 [[DIV306]], 1
+// CHECK2-NEXT:    br label [[COND_END308]]
+// CHECK2:       cond.end308:
+// CHECK2-NEXT:    [[COND309:%.*]] = phi i32 [ 0, [[COND_TRUE303]] ], [ [[ADD307]], [[COND_FALSE304]] ]
+// CHECK2-NEXT:    [[MUL310:%.*]] = mul i32 [[MUL301]], [[COND309]]
+// CHECK2-NEXT:    [[MUL311:%.*]] = mul i32 [[MUL310]], 64
+// CHECK2-NEXT:    [[CONV312:%.*]] = zext i32 [[MUL311]] to i64
+// CHECK2-NEXT:    [[MUL313:%.*]] = mul nsw i64 [[DIV292]], [[CONV312]]
+// CHECK2-NEXT:    [[SUB314:%.*]] = sub nsw i64 [[TMP101]], [[MUL313]]
+// CHECK2-NEXT:    [[TMP113:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP114:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP115:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP315:%.*]] = icmp eq i32 [[TMP115]], 0
+// CHECK2-NEXT:    br i1 [[CMP315]], label [[COND_TRUE316:%.*]], label [[COND_FALSE317:%.*]]
+// CHECK2:       cond.true316:
+// CHECK2-NEXT:    br label [[COND_END321:%.*]]
+// CHECK2:       cond.false317:
+// CHECK2-NEXT:    [[TMP116:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB318:%.*]] = sub i32 [[TMP116]], 1
+// CHECK2-NEXT:    [[TMP117:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV319:%.*]] = udiv i32 [[SUB318]], [[TMP117]]
+// CHECK2-NEXT:    [[ADD320:%.*]] = add i32 [[DIV319]], 1
+// CHECK2-NEXT:    br label [[COND_END321]]
+// CHECK2:       cond.end321:
+// CHECK2-NEXT:    [[COND322:%.*]] = phi i32 [ 0, [[COND_TRUE316]] ], [ [[ADD320]], [[COND_FALSE317]] ]
+// CHECK2-NEXT:    [[MUL323:%.*]] = mul i32 1, [[COND322]]
+// CHECK2-NEXT:    [[TMP118:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP324:%.*]] = icmp eq i32 [[TMP118]], 0
+// CHECK2-NEXT:    br i1 [[CMP324]], label [[COND_TRUE325:%.*]], label [[COND_FALSE326:%.*]]
+// CHECK2:       cond.true325:
+// CHECK2-NEXT:    br label [[COND_END330:%.*]]
+// CHECK2:       cond.false326:
+// CHECK2-NEXT:    [[TMP119:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB327:%.*]] = sub i32 [[TMP119]], 1
+// CHECK2-NEXT:    [[DIV328:%.*]] = udiv i32 [[SUB327]], 64
+// CHECK2-NEXT:    [[ADD329:%.*]] = add i32 [[DIV328]], 1
+// CHECK2-NEXT:    br label [[COND_END330]]
+// CHECK2:       cond.end330:
+// CHECK2-NEXT:    [[COND331:%.*]] = phi i32 [ 0, [[COND_TRUE325]] ], [ [[ADD329]], [[COND_FALSE326]] ]
+// CHECK2-NEXT:    [[MUL332:%.*]] = mul i32 [[MUL323]], [[COND331]]
+// CHECK2-NEXT:    [[MUL333:%.*]] = mul i32 [[MUL332]], 64
+// CHECK2-NEXT:    [[CONV334:%.*]] = zext i32 [[MUL333]] to i64
+// CHECK2-NEXT:    [[DIV335:%.*]] = sdiv i64 [[TMP114]], [[CONV334]]
+// CHECK2-NEXT:    [[TMP120:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP336:%.*]] = icmp eq i32 [[TMP120]], 0
+// CHECK2-NEXT:    br i1 [[CMP336]], label [[COND_TRUE337:%.*]], label [[COND_FALSE338:%.*]]
+// CHECK2:       cond.true337:
+// CHECK2-NEXT:    br label [[COND_END342:%.*]]
+// CHECK2:       cond.false338:
+// CHECK2-NEXT:    [[TMP121:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB339:%.*]] = sub i32 [[TMP121]], 1
+// CHECK2-NEXT:    [[TMP122:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV340:%.*]] = udiv i32 [[SUB339]], [[TMP122]]
+// CHECK2-NEXT:    [[ADD341:%.*]] = add i32 [[DIV340]], 1
+// CHECK2-NEXT:    br label [[COND_END342]]
+// CHECK2:       cond.end342:
+// CHECK2-NEXT:    [[COND343:%.*]] = phi i32 [ 0, [[COND_TRUE337]] ], [ [[ADD341]], [[COND_FALSE338]] ]
+// CHECK2-NEXT:    [[MUL344:%.*]] = mul i32 1, [[COND343]]
+// CHECK2-NEXT:    [[TMP123:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP345:%.*]] = icmp eq i32 [[TMP123]], 0
+// CHECK2-NEXT:    br i1 [[CMP345]], label [[COND_TRUE346:%.*]], label [[COND_FALSE347:%.*]]
+// CHECK2:       cond.true346:
+// CHECK2-NEXT:    br label [[COND_END351:%.*]]
+// CHECK2:       cond.false347:
+// CHECK2-NEXT:    [[TMP124:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB348:%.*]] = sub i32 [[TMP124]], 1
+// CHECK2-NEXT:    [[DIV349:%.*]] = udiv i32 [[SUB348]], 64
+// CHECK2-NEXT:    [[ADD350:%.*]] = add i32 [[DIV349]], 1
+// CHECK2-NEXT:    br label [[COND_END351]]
+// CHECK2:       cond.end351:
+// CHECK2-NEXT:    [[COND352:%.*]] = phi i32 [ 0, [[COND_TRUE346]] ], [ [[ADD350]], [[COND_FALSE347]] ]
+// CHECK2-NEXT:    [[MUL353:%.*]] = mul i32 [[MUL344]], [[COND352]]
+// CHECK2-NEXT:    [[MUL354:%.*]] = mul i32 [[MUL353]], 64
+// CHECK2-NEXT:    [[CONV355:%.*]] = zext i32 [[MUL354]] to i64
+// CHECK2-NEXT:    [[MUL356:%.*]] = mul nsw i64 [[DIV335]], [[CONV355]]
+// CHECK2-NEXT:    [[SUB357:%.*]] = sub nsw i64 [[TMP113]], [[MUL356]]
+// CHECK2-NEXT:    [[TMP125:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP358:%.*]] = icmp eq i32 [[TMP125]], 0
+// CHECK2-NEXT:    br i1 [[CMP358]], label [[COND_TRUE359:%.*]], label [[COND_FALSE360:%.*]]
+// CHECK2:       cond.true359:
+// CHECK2-NEXT:    br label [[COND_END364:%.*]]
+// CHECK2:       cond.false360:
+// CHECK2-NEXT:    [[TMP126:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB361:%.*]] = sub i32 [[TMP126]], 1
+// CHECK2-NEXT:    [[DIV362:%.*]] = udiv i32 [[SUB361]], 64
+// CHECK2-NEXT:    [[ADD363:%.*]] = add i32 [[DIV362]], 1
+// CHECK2-NEXT:    br label [[COND_END364]]
+// CHECK2:       cond.end364:
+// CHECK2-NEXT:    [[COND365:%.*]] = phi i32 [ 0, [[COND_TRUE359]] ], [ [[ADD363]], [[COND_FALSE360]] ]
+// CHECK2-NEXT:    [[MUL366:%.*]] = mul i32 1, [[COND365]]
+// CHECK2-NEXT:    [[MUL367:%.*]] = mul i32 [[MUL366]], 64
+// CHECK2-NEXT:    [[CONV368:%.*]] = zext i32 [[MUL367]] to i64
+// CHECK2-NEXT:    [[DIV369:%.*]] = sdiv i64 [[SUB357]], [[CONV368]]
+// CHECK2-NEXT:    [[TMP127:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP370:%.*]] = icmp eq i32 [[TMP127]], 0
+// CHECK2-NEXT:    br i1 [[CMP370]], label [[COND_TRUE371:%.*]], label [[COND_FALSE372:%.*]]
+// CHECK2:       cond.true371:
+// CHECK2-NEXT:    br label [[COND_END376:%.*]]
+// CHECK2:       cond.false372:
+// CHECK2-NEXT:    [[TMP128:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB373:%.*]] = sub i32 [[TMP128]], 1
+// CHECK2-NEXT:    [[DIV374:%.*]] = udiv i32 [[SUB373]], 64
+// CHECK2-NEXT:    [[ADD375:%.*]] = add i32 [[DIV374]], 1
+// CHECK2-NEXT:    br label [[COND_END376]]
+// CHECK2:       cond.end376:
+// CHECK2-NEXT:    [[COND377:%.*]] = phi i32 [ 0, [[COND_TRUE371]] ], [ [[ADD375]], [[COND_FALSE372]] ]
+// CHECK2-NEXT:    [[MUL378:%.*]] = mul i32 1, [[COND377]]
+// CHECK2-NEXT:    [[MUL379:%.*]] = mul i32 [[MUL378]], 64
+// CHECK2-NEXT:    [[CONV380:%.*]] = zext i32 [[MUL379]] to i64
+// CHECK2-NEXT:    [[MUL381:%.*]] = mul nsw i64 [[DIV369]], [[CONV380]]
+// CHECK2-NEXT:    [[SUB382:%.*]] = sub nsw i64 [[SUB314]], [[MUL381]]
+// CHECK2-NEXT:    [[TMP129:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP130:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP131:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP383:%.*]] = icmp eq i32 [[TMP131]], 0
+// CHECK2-NEXT:    br i1 [[CMP383]], label [[COND_TRUE384:%.*]], label [[COND_FALSE385:%.*]]
+// CHECK2:       cond.true384:
+// CHECK2-NEXT:    br label [[COND_END389:%.*]]
+// CHECK2:       cond.false385:
+// CHECK2-NEXT:    [[TMP132:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB386:%.*]] = sub i32 [[TMP132]], 1
+// CHECK2-NEXT:    [[TMP133:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV387:%.*]] = udiv i32 [[SUB386]], [[TMP133]]
+// CHECK2-NEXT:    [[ADD388:%.*]] = add i32 [[DIV387]], 1
+// CHECK2-NEXT:    br label [[COND_END389]]
+// CHECK2:       cond.end389:
+// CHECK2-NEXT:    [[COND390:%.*]] = phi i32 [ 0, [[COND_TRUE384]] ], [ [[ADD388]], [[COND_FALSE385]] ]
+// CHECK2-NEXT:    [[MUL391:%.*]] = mul i32 1, [[COND390]]
+// CHECK2-NEXT:    [[TMP134:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP392:%.*]] = icmp eq i32 [[TMP134]], 0
+// CHECK2-NEXT:    br i1 [[CMP392]], label [[COND_TRUE393:%.*]], label [[COND_FALSE394:%.*]]
+// CHECK2:       cond.true393:
+// CHECK2-NEXT:    br label [[COND_END398:%.*]]
+// CHECK2:       cond.false394:
+// CHECK2-NEXT:    [[TMP135:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB395:%.*]] = sub i32 [[TMP135]], 1
+// CHECK2-NEXT:    [[DIV396:%.*]] = udiv i32 [[SUB395]], 64
+// CHECK2-NEXT:    [[ADD397:%.*]] = add i32 [[DIV396]], 1
+// CHECK2-NEXT:    br label [[COND_END398]]
+// CHECK2:       cond.end398:
+// CHECK2-NEXT:    [[COND399:%.*]] = phi i32 [ 0, [[COND_TRUE393]] ], [ [[ADD397]], [[COND_FALSE394]] ]
+// CHECK2-NEXT:    [[MUL400:%.*]] = mul i32 [[MUL391]], [[COND399]]
+// CHECK2-NEXT:    [[MUL401:%.*]] = mul i32 [[MUL400]], 64
+// CHECK2-NEXT:    [[CONV402:%.*]] = zext i32 [[MUL401]] to i64
+// CHECK2-NEXT:    [[DIV403:%.*]] = sdiv i64 [[TMP130]], [[CONV402]]
+// CHECK2-NEXT:    [[TMP136:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP404:%.*]] = icmp eq i32 [[TMP136]], 0
+// CHECK2-NEXT:    br i1 [[CMP404]], label [[COND_TRUE405:%.*]], label [[COND_FALSE406:%.*]]
+// CHECK2:       cond.true405:
+// CHECK2-NEXT:    br label [[COND_END410:%.*]]
+// CHECK2:       cond.false406:
+// CHECK2-NEXT:    [[TMP137:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB407:%.*]] = sub i32 [[TMP137]], 1
+// CHECK2-NEXT:    [[TMP138:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV408:%.*]] = udiv i32 [[SUB407]], [[TMP138]]
+// CHECK2-NEXT:    [[ADD409:%.*]] = add i32 [[DIV408]], 1
+// CHECK2-NEXT:    br label [[COND_END410]]
+// CHECK2:       cond.end410:
+// CHECK2-NEXT:    [[COND411:%.*]] = phi i32 [ 0, [[COND_TRUE405]] ], [ [[ADD409]], [[COND_FALSE406]] ]
+// CHECK2-NEXT:    [[MUL412:%.*]] = mul i32 1, [[COND411]]
+// CHECK2-NEXT:    [[TMP139:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP413:%.*]] = icmp eq i32 [[TMP139]], 0
+// CHECK2-NEXT:    br i1 [[CMP413]], label [[COND_TRUE414:%.*]], label [[COND_FALSE415:%.*]]
+// CHECK2:       cond.true414:
+// CHECK2-NEXT:    br label [[COND_END419:%.*]]
+// CHECK2:       cond.false415:
+// CHECK2-NEXT:    [[TMP140:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB416:%.*]] = sub i32 [[TMP140]], 1
+// CHECK2-NEXT:    [[DIV417:%.*]] = udiv i32 [[SUB416]], 64
+// CHECK2-NEXT:    [[ADD418:%.*]] = add i32 [[DIV417]], 1
+// CHECK2-NEXT:    br label [[COND_END419]]
+// CHECK2:       cond.end419:
+// CHECK2-NEXT:    [[COND420:%.*]] = phi i32 [ 0, [[COND_TRUE414]] ], [ [[ADD418]], [[COND_FALSE415]] ]
+// CHECK2-NEXT:    [[MUL421:%.*]] = mul i32 [[MUL412]], [[COND420]]
+// CHECK2-NEXT:    [[MUL422:%.*]] = mul i32 [[MUL421]], 64
+// CHECK2-NEXT:    [[CONV423:%.*]] = zext i32 [[MUL422]] to i64
+// CHECK2-NEXT:    [[MUL424:%.*]] = mul nsw i64 [[DIV403]], [[CONV423]]
+// CHECK2-NEXT:    [[SUB425:%.*]] = sub nsw i64 [[TMP129]], [[MUL424]]
+// CHECK2-NEXT:    [[TMP141:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP142:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP143:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP426:%.*]] = icmp eq i32 [[TMP143]], 0
+// CHECK2-NEXT:    br i1 [[CMP426]], label [[COND_TRUE427:%.*]], label [[COND_FALSE428:%.*]]
+// CHECK2:       cond.true427:
+// CHECK2-NEXT:    br label [[COND_END432:%.*]]
+// CHECK2:       cond.false428:
+// CHECK2-NEXT:    [[TMP144:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB429:%.*]] = sub i32 [[TMP144]], 1
+// CHECK2-NEXT:    [[TMP145:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV430:%.*]] = udiv i32 [[SUB429]], [[TMP145]]
+// CHECK2-NEXT:    [[ADD431:%.*]] = add i32 [[DIV430]], 1
+// CHECK2-NEXT:    br label [[COND_END432]]
+// CHECK2:       cond.end432:
+// CHECK2-NEXT:    [[COND433:%.*]] = phi i32 [ 0, [[COND_TRUE427]] ], [ [[ADD431]], [[COND_FALSE428]] ]
+// CHECK2-NEXT:    [[MUL434:%.*]] = mul i32 1, [[COND433]]
+// CHECK2-NEXT:    [[TMP146:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP435:%.*]] = icmp eq i32 [[TMP146]], 0
+// CHECK2-NEXT:    br i1 [[CMP435]], label [[COND_TRUE436:%.*]], label [[COND_FALSE437:%.*]]
+// CHECK2:       cond.true436:
+// CHECK2-NEXT:    br label [[COND_END441:%.*]]
+// CHECK2:       cond.false437:
+// CHECK2-NEXT:    [[TMP147:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB438:%.*]] = sub i32 [[TMP147]], 1
+// CHECK2-NEXT:    [[DIV439:%.*]] = udiv i32 [[SUB438]], 64
+// CHECK2-NEXT:    [[ADD440:%.*]] = add i32 [[DIV439]], 1
+// CHECK2-NEXT:    br label [[COND_END441]]
+// CHECK2:       cond.end441:
+// CHECK2-NEXT:    [[COND442:%.*]] = phi i32 [ 0, [[COND_TRUE436]] ], [ [[ADD440]], [[COND_FALSE437]] ]
+// CHECK2-NEXT:    [[MUL443:%.*]] = mul i32 [[MUL434]], [[COND442]]
+// CHECK2-NEXT:    [[MUL444:%.*]] = mul i32 [[MUL443]], 64
+// CHECK2-NEXT:    [[CONV445:%.*]] = zext i32 [[MUL444]] to i64
+// CHECK2-NEXT:    [[DIV446:%.*]] = sdiv i64 [[TMP142]], [[CONV445]]
+// CHECK2-NEXT:    [[TMP148:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[CMP447:%.*]] = icmp eq i32 [[TMP148]], 0
+// CHECK2-NEXT:    br i1 [[CMP447]], label [[COND_TRUE448:%.*]], label [[COND_FALSE449:%.*]]
+// CHECK2:       cond.true448:
+// CHECK2-NEXT:    br label [[COND_END453:%.*]]
+// CHECK2:       cond.false449:
+// CHECK2-NEXT:    [[TMP149:%.*]] = load i32, ptr [[DOTDIFF8]], align 4
+// CHECK2-NEXT:    [[SUB450:%.*]] = sub i32 [[TMP149]], 1
+// CHECK2-NEXT:    [[TMP150:%.*]] = load i32, ptr [[DOTNEW_STEP7]], align 4
+// CHECK2-NEXT:    [[DIV451:%.*]] = udiv i32 [[SUB450]], [[TMP150]]
+// CHECK2-NEXT:    [[ADD452:%.*]] = add i32 [[DIV451]], 1
+// CHECK2-NEXT:    br label [[COND_END453]]
+// CHECK2:       cond.end453:
+// CHECK2-NEXT:    [[COND454:%.*]] = phi i32 [ 0, [[COND_TRUE448]] ], [ [[ADD452]], [[COND_FALSE449]] ]
+// CHECK2-NEXT:    [[MUL455:%.*]] = mul i32 1, [[COND454]]
+// CHECK2-NEXT:    [[TMP151:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP456:%.*]] = icmp eq i32 [[TMP151]], 0
+// CHECK2-NEXT:    br i1 [[CMP456]], label [[COND_TRUE457:%.*]], label [[COND_FALSE458:%.*]]
+// CHECK2:       cond.true457:
+// CHECK2-NEXT:    br label [[COND_END462:%.*]]
+// CHECK2:       cond.false458:
+// CHECK2-NEXT:    [[TMP152:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB459:%.*]] = sub i32 [[TMP152]], 1
+// CHECK2-NEXT:    [[DIV460:%.*]] = udiv i32 [[SUB459]], 64
+// CHECK2-NEXT:    [[ADD461:%.*]] = add i32 [[DIV460]], 1
+// CHECK2-NEXT:    br label [[COND_END462]]
+// CHECK2:       cond.end462:
+// CHECK2-NEXT:    [[COND463:%.*]] = phi i32 [ 0, [[COND_TRUE457]] ], [ [[ADD461]], [[COND_FALSE458]] ]
+// CHECK2-NEXT:    [[MUL464:%.*]] = mul i32 [[MUL455]], [[COND463]]
+// CHECK2-NEXT:    [[MUL465:%.*]] = mul i32 [[MUL464]], 64
+// CHECK2-NEXT:    [[CONV466:%.*]] = zext i32 [[MUL465]] to i64
+// CHECK2-NEXT:    [[MUL467:%.*]] = mul nsw i64 [[DIV446]], [[CONV466]]
+// CHECK2-NEXT:    [[SUB468:%.*]] = sub nsw i64 [[TMP141]], [[MUL467]]
+// CHECK2-NEXT:    [[TMP153:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP469:%.*]] = icmp eq i32 [[TMP153]], 0
+// CHECK2-NEXT:    br i1 [[CMP469]], label [[COND_TRUE470:%.*]], label [[COND_FALSE471:%.*]]
+// CHECK2:       cond.true470:
+// CHECK2-NEXT:    br label [[COND_END475:%.*]]
+// CHECK2:       cond.false471:
+// CHECK2-NEXT:    [[TMP154:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB472:%.*]] = sub i32 [[TMP154]], 1
+// CHECK2-NEXT:    [[DIV473:%.*]] = udiv i32 [[SUB472]], 64
+// CHECK2-NEXT:    [[ADD474:%.*]] = add i32 [[DIV473]], 1
+// CHECK2-NEXT:    br label [[COND_END475]]
+// CHECK2:       cond.end475:
+// CHECK2-NEXT:    [[COND476:%.*]] = phi i32 [ 0, [[COND_TRUE470]] ], [ [[ADD474]], [[COND_FALSE471]] ]
+// CHECK2-NEXT:    [[MUL477:%.*]] = mul i32 1, [[COND476]]
+// CHECK2-NEXT:    [[MUL478:%.*]] = mul i32 [[MUL477]], 64
+// CHECK2-NEXT:    [[CONV479:%.*]] = zext i32 [[MUL478]] to i64
+// CHECK2-NEXT:    [[DIV480:%.*]] = sdiv i64 [[SUB468]], [[CONV479]]
+// CHECK2-NEXT:    [[TMP155:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[CMP481:%.*]] = icmp eq i32 [[TMP155]], 0
+// CHECK2-NEXT:    br i1 [[CMP481]], label [[COND_TRUE482:%.*]], label [[COND_FALSE483:%.*]]
+// CHECK2:       cond.true482:
+// CHECK2-NEXT:    br label [[COND_END487:%.*]]
+// CHECK2:       cond.false483:
+// CHECK2-NEXT:    [[TMP156:%.*]] = load i32, ptr [[DOTDIFF20]], align 4
+// CHECK2-NEXT:    [[SUB484:%.*]] = sub i32 [[TMP156]], 1
+// CHECK2-NEXT:    [[DIV485:%.*]] = udiv i32 [[SUB484]], 64
+// CHECK2-NEXT:    [[ADD486:%.*]] = add i32 [[DIV485]], 1
+// CHECK2-NEXT:    br label [[COND_END487]]
+// CHECK2:       cond.end487:
+// CHECK2-NEXT:    [[COND488:%.*]] = phi i32 [ 0, [[COND_TRUE482]] ], [ [[ADD486]], [[COND_FALSE483]] ]
+// CHECK2-NEXT:    [[MUL489:%.*]] = mul i32 1, [[COND488]]
+// CHECK2-NEXT:    [[MUL490:%.*]] = mul i32 [[MUL489]], 64
+// CHECK2-NEXT:    [[CONV491:%.*]] = zext i32 [[MUL490]] to i64
+// CHECK2-NEXT:    [[MUL492:%.*]] = mul nsw i64 [[DIV480]], [[CONV491]]
+// CHECK2-NEXT:    [[SUB493:%.*]] = sub nsw i64 [[SUB425]], [[MUL492]]
+// CHECK2-NEXT:    [[DIV494:%.*]] = sdiv i64 [[SUB493]], 64
+// CHECK2-NEXT:    [[MUL495:%.*]] = mul nsw i64 [[DIV494]], 64
+// CHECK2-NEXT:    [[SUB496:%.*]] = sub nsw i64 [[SUB382]], [[MUL495]]
+// CHECK2-NEXT:    [[MUL497:%.*]] = mul nsw i64 [[SUB496]], 1
+// CHECK2-NEXT:    [[ADD498:%.*]] = add nsw i64 [[CONV271]], [[MUL497]]
+// CHECK2-NEXT:    [[CONV499:%.*]] = trunc i64 [[ADD498]] to i32
+// CHECK2-NEXT:    store i32 [[CONV499]], ptr [[DOTTILE_0_IV_K63]], align 4
+// CHECK2-NEXT:    [[TMP157:%.*]] = load i32, ptr [[DOTTILE_0_IV_K63]], align 4
+// CHECK2-NEXT:    [[TMP158:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_15]], align 4
+// CHECK2-NEXT:    [[ADD500:%.*]] = add i32 [[TMP158]], 1
+// CHECK2-NEXT:    [[CMP501:%.*]] = icmp ult i32 [[TMP157]], [[ADD500]]
+// CHECK2-NEXT:    br i1 [[CMP501]], label [[OMP_BODY_NEXT:%.*]], label [[OMP_BODY_CONTINUE:%.*]]
 // CHECK2:       omp.body.next:
-// CHECK2-NEXT:    [[TMP147:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_8]], align 4
-// CHECK2-NEXT:    [[TMP148:%.*]] = load i32, ptr [[DOTTILE_0_IV_K42]], align 4
-// CHECK2-NEXT:    [[TMP149:%.*]] = load i32, ptr [[DOTNEW_STEP10]], align 4
-// CHECK2-NEXT:    [[MUL285:%.*]] = mul i32 [[TMP148]], [[TMP149]]
-// CHECK2-NEXT:    [[ADD286:%.*]] = add i32 [[TMP147]], [[MUL285]]
-// CHECK2-NEXT:    store i32 [[ADD286]], ptr [[K]], align 4
-// CHECK2-NEXT:    [[TMP150:%.*]] = load i32, ptr [[I39]], align 4
-// CHECK2-NEXT:    [[TMP151:%.*]] = load i32, ptr [[J40]], align 4
-// CHECK2-NEXT:    [[TMP152:%.*]] = load i32, ptr [[K]], align 4
-// CHECK2-NEXT:    call void (...) @body(i32 noundef [[TMP150]], i32 noundef [[TMP151]], i32 noundef [[TMP152]])
+// CHECK2-NEXT:    [[TMP159:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_10]], align 4
+// CHECK2-NEXT:    [[TMP160:%.*]] = load i32, ptr [[DOTTILE_0_IV_K63]], align 4
+// CHECK2-NEXT:    [[TMP161:%.*]] = load i32, ptr [[DOTNEW_STEP12]], align 4
+// CHECK2-NEXT:    [[MUL502:%.*]] = mul i32 [[TMP160]], [[TMP161]]
+// CHECK2-NEXT:    [[ADD503:%.*]] = add i32 [[TMP159]], [[MUL502]]
+// CHECK2-NEXT:    store i32 [[ADD503]], ptr [[K]], align 4
+// CHECK2-NEXT:    [[TMP162:%.*]] = load i32, ptr [[I60]], align 4
+// CHECK2-NEXT:    [[TMP163:%.*]] = load i32, ptr [[J61]], align 4
+// CHECK2-NEXT:    [[TMP164:%.*]] = load i32, ptr [[K]], align 4
+// CHECK2-NEXT:    call void (...) @body(i32 noundef [[TMP162]], i32 noundef [[TMP163]], i32 noundef [[TMP164]])
 // CHECK2-NEXT:    br label [[OMP_BODY_CONTINUE]]
 // CHECK2:       omp.body.continue:
 // CHECK2-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // CHECK2:       omp.inner.for.inc:
-// CHECK2-NEXT:    [[TMP153:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
-// CHECK2-NEXT:    [[ADD287:%.*]] = add nsw i64 [[TMP153]], 1
-// CHECK2-NEXT:    store i64 [[ADD287]], ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[TMP165:%.*]] = load i64, ptr [[DOTOMP_IV]], align 8
+// CHECK2-NEXT:    [[ADD504:%.*]] = add nsw i64 [[TMP165]], 1
+// CHECK2-NEXT:    store i64 [[ADD504]], ptr [[DOTOMP_IV]], align 8
 // CHECK2-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // CHECK2:       omp.inner.for.end:
 // CHECK2-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]

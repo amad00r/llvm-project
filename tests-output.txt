@@ -1,0 +1,1917 @@
+[1/44] Building CIROpDefinitions.4.cpp...
+[2/43] Building LLVMOps.5.cpp...
+[3/42] Building CIROpDefinitions.3.cpp...
+[4/41] Building LLVMOps.7.cpp...
+[5/40] Building LLVMOps.1.cpp...
+[6/39] Building LLVMOps.0.cpp...
+[7/38] Building LLVMOps.3.cpp...
+[8/37] Building LLVMOps.4.cpp...
+[9/36] Building LLVMOps.2.cpp...
+[10/35] Building CIROpDefinitions.0.cpp...
+[11/34] Building LLVMOps.6.cpp...
+[12/32] Building CIROpDefinitions.1.cpp...
+[13/31] Building CIROpDefinitions.7.cpp...
+[14/30] Building CIROpDefinitions.2.cpp...
+[15/29] Building CIROpDefinitions.6.cpp...
+[16/28] Building CIROpDefinitions.5.cpp...
+[16/17] Running the Clang regression and unit tests
+llvm-lit: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/llvm/utils/lit/lit/llvm/config.py:572: note: using clang: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang
+llvm-lit: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/llvm/utils/lit/lit/llvm/config.py:572: note: using ld.lld: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/ld.lld
+llvm-lit: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/llvm/utils/lit/lit/llvm/config.py:572: note: using lld-link: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/lld-link
+llvm-lit: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/llvm/utils/lit/lit/llvm/config.py:572: note: using ld64.lld: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/ld64.lld
+llvm-lit: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/llvm/utils/lit/lit/llvm/config.py:572: note: using wasm-ld: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/wasm-ld
+llvm-lit: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/llvm/utils/lit/lit/llvm/config.py:572: note: using ld.lld: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/ld.lld
+llvm-lit: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/llvm/utils/lit/lit/llvm/config.py:572: note: using lld-link: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/lld-link
+llvm-lit: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/llvm/utils/lit/lit/llvm/config.py:572: note: using ld64.lld: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/ld64.lld
+llvm-lit: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/llvm/utils/lit/lit/llvm/config.py:572: note: using wasm-ld: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/wasm-ld
+llvm-lit: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/llvm/utils/lit/lit/llvm/config.py:572: note: using ld.lld: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/ld.lld
+llvm-lit: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/llvm/utils/lit/lit/llvm/config.py:572: note: using lld-link: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/lld-link
+llvm-lit: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/llvm/utils/lit/lit/llvm/config.py:572: note: using ld64.lld: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/ld64.lld
+llvm-lit: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/llvm/utils/lit/lit/llvm/config.py:572: note: using wasm-ld: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/wasm-ld
+llvm-lit: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/llvm/utils/lit/lit/run.py:351: note: Raised process limit from 16384 to 32768
+-- Testing: 27365 tests, 128 workers --
+Testing: 
+FAIL: Clang :: OpenMP/unroll_codegen_tile_for.cpp (1 of 27365)
+******************** TEST 'Clang :: OpenMP/unroll_codegen_tile_for.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 2
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_tile_for.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_tile_for.cpp --check-prefix=IR
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_tile_for.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_tile_for.cpp --check-prefix=IR
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_tile_for.cpp:41:13: error: IR-NEXT: is not on the line after the previous match
+# | // IR-NEXT: %[[TMP0:.+]] = call i32 @__kmpc_global_thread_num(ptr @2)
+# |             ^
+# | <stdin>:48:2: note: 'next' match was here
+# |  %0 = call i32 @__kmpc_global_thread_num(ptr @2)
+# |  ^
+# | <stdin>:44:37: note: previous match ended here
+# |  %.omp.is_last = alloca i32, align 4
+# |                                     ^
+# | <stdin>:45:1: note: non-matching line after previous match is here
+# |  %.floor_0.iv..unrolled.iv.i34 = alloca i32, align 4
+# | ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_tile_for.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |            .
+# |            .
+# |            .
+# |           39:  %.capture_expr.23 = alloca i32, align 4 
+# |           40:  %.floor_0.iv..unrolled.iv.i = alloca i32, align 4 
+# |           41:  %.omp.lb = alloca i32, align 4 
+# |           42:  %.omp.ub = alloca i32, align 4 
+# |           43:  %.omp.stride = alloca i32, align 4 
+# |           44:  %.omp.is_last = alloca i32, align 4 
+# | next:41'0                                        {   search range start (exclusive)
+# |           45:  %.floor_0.iv..unrolled.iv.i34 = alloca i32, align 4 
+# |           46:  %.tile_0.iv..unrolled.iv.i = alloca i32, align 4 
+# |           47:  %.unroll_inner.iv.i = alloca i32, align 4 
+# |           48:  %0 = call i32 @__kmpc_global_thread_num(ptr @2) 
+# | next:41'1      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |           49:  store i32 %start, ptr %start.addr, align 4 
+# |           50:  store i32 %end, ptr %end.addr, align 4 
+# |           51:  store i32 %step, ptr %step.addr, align 4 
+# |           52:  %1 = load i32, ptr %start.addr, align 4 
+# |           53:  store i32 %1, ptr %i, align 4 
+# |            .
+# |            .
+# |            .
+# |          303: !0 = !{i32 7, !"openmp", i32 51} 
+# |          304: !1 = !{!"clang version 24.0.0git (https://github.com/amad00r/llvm-project.git d0b46fbf3ac99e7fa5fa8ca0761e5332031d37d5)"} 
+# |          305: !2 = distinct !{!2, !3, !4} 
+# |          306: !3 = !{!"llvm.loop.mustprogress"} 
+# |          307: !4 = !{!"llvm.loop.unroll.count", i32 2} 
+# |          308: !5 = distinct !{!5, !3} 
+# | next:41'2                             } search range end (exclusive)
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/unroll_codegen_unroll_for.cpp (2 of 27365)
+******************** TEST 'Clang :: OpenMP/unroll_codegen_unroll_for.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 2
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_unroll_for.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_unroll_for.cpp --check-prefix=IR
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_unroll_for.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_unroll_for.cpp --check-prefix=IR
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_unroll_for.cpp:41:13: error: IR-NEXT: is not on the line after the previous match
+# | // IR-NEXT: %[[TMP0:.+]] = call i32 @__kmpc_global_thread_num(ptr @2)
+# |             ^
+# | <stdin>:48:2: note: 'next' match was here
+# |  %0 = call i32 @__kmpc_global_thread_num(ptr @2)
+# |  ^
+# | <stdin>:44:37: note: previous match ended here
+# |  %.omp.is_last = alloca i32, align 4
+# |                                     ^
+# | <stdin>:45:1: note: non-matching line after previous match is here
+# |  %.unrolled.iv..unrolled.iv.i34 = alloca i32, align 4
+# | ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_unroll_for.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |            .
+# |            .
+# |            .
+# |           39:  %.capture_expr.23 = alloca i32, align 4 
+# |           40:  %.unrolled.iv..unrolled.iv.i = alloca i32, align 4 
+# |           41:  %.omp.lb = alloca i32, align 4 
+# |           42:  %.omp.ub = alloca i32, align 4 
+# |           43:  %.omp.stride = alloca i32, align 4 
+# |           44:  %.omp.is_last = alloca i32, align 4 
+# | next:41'0                                        {   search range start (exclusive)
+# |           45:  %.unrolled.iv..unrolled.iv.i34 = alloca i32, align 4 
+# |           46:  %.unroll_inner.iv..unrolled.iv.i = alloca i32, align 4 
+# |           47:  %.unroll_inner.iv.i = alloca i32, align 4 
+# |           48:  %0 = call i32 @__kmpc_global_thread_num(ptr @2) 
+# | next:41'1      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |           49:  store i32 %start, ptr %start.addr, align 4 
+# |           50:  store i32 %end, ptr %end.addr, align 4 
+# |           51:  store i32 %step, ptr %step.addr, align 4 
+# |           52:  %1 = load i32, ptr %start.addr, align 4 
+# |           53:  store i32 %1, ptr %i, align 4 
+# |            .
+# |            .
+# |            .
+# |          297: !0 = !{i32 7, !"openmp", i32 51} 
+# |          298: !1 = !{!"clang version 24.0.0git (https://github.com/amad00r/llvm-project.git d0b46fbf3ac99e7fa5fa8ca0761e5332031d37d5)"} 
+# |          299: !2 = distinct !{!2, !3, !4} 
+# |          300: !3 = !{!"llvm.loop.mustprogress"} 
+# |          301: !4 = !{!"llvm.loop.unroll.count", i32 2} 
+# |          302: !5 = distinct !{!5, !3, !4} 
+# | next:41'2                                 } search range end (exclusive)
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/unroll_codegen_for_collapse_outer.cpp (3 of 27365)
+******************** TEST 'Clang :: OpenMP/unroll_codegen_for_collapse_outer.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 2
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_for_collapse_outer.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_for_collapse_outer.cpp --check-prefix=IR
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_for_collapse_outer.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_for_collapse_outer.cpp --check-prefix=IR
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_for_collapse_outer.cpp:33:13: error: IR-NEXT: is not on the line after the previous match
+# | // IR-NEXT: %[[DOTCAPTURE_EXPR_12:.+]] = alloca i64, align 8
+# |             ^
+# | <stdin>:40:2: note: 'next' match was here
+# |  %.capture_expr.15 = alloca i64, align 8
+# |  ^
+# | <stdin>:36:31: note: previous match ended here
+# |  %.diff6 = alloca i32, align 4
+# |                               ^
+# | <stdin>:37:1: note: non-matching line after previous match is here
+# |  %.capture_expr.8 = alloca i32, align 4
+# | ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_for_collapse_outer.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |            .
+# |            .
+# |            .
+# |           31:  %.diff = alloca i32, align 4 
+# |           32:  %j = alloca i32, align 4 
+# |           33:  %.capture_expr.3 = alloca i32, align 4 
+# |           34:  %.capture_expr.4 = alloca i32, align 4 
+# |           35:  %.new_step5 = alloca i32, align 4 
+# |           36:  %.diff6 = alloca i32, align 4 
+# | next:33'0                                  {   search range start (exclusive)
+# |           37:  %.capture_expr.8 = alloca i32, align 4 
+# |           38:  %.capture_expr.11 = alloca i32, align 4 
+# |           39:  %.diff13 = alloca i32, align 4 
+# |           40:  %.capture_expr.15 = alloca i64, align 8 
+# | next:33'1      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |           41:  %i = alloca i32, align 4 
+# |           42:  %.unrolled.iv.j = alloca i32, align 4 
+# |           43:  %.omp.lb = alloca i64, align 8 
+# |           44:  %.omp.ub = alloca i64, align 8 
+# |           45:  %.omp.stride = alloca i64, align 8 
+# |            .
+# |            .
+# |            .
+# |          344:  
+# |          345: !0 = !{i32 7, !"openmp", i32 51} 
+# |          346: !1 = !{!"clang version 24.0.0git (https://github.com/amad00r/llvm-project.git d0b46fbf3ac99e7fa5fa8ca0761e5332031d37d5)"} 
+# |          347: !2 = distinct !{!2, !3, !4} 
+# |          348: !3 = !{!"llvm.loop.mustprogress"} 
+# |          349: !4 = !{!"llvm.loop.unroll.count", i32 2} 
+# | next:33'2                                              } search range end (exclusive)
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/unroll_codegen_for_partial.cpp (4 of 27365)
+******************** TEST 'Clang :: OpenMP/unroll_codegen_for_partial.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 2
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_for_partial.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_for_partial.cpp --check-prefix=IR
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_for_partial.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_for_partial.cpp --check-prefix=IR
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_for_partial.cpp:37:13: error: IR-NEXT: is not on the line after the previous match
+# | // IR-NEXT: %[[TMP0:.+]] = call i32 @__kmpc_global_thread_num(ptr @2)
+# |             ^
+# | <stdin>:43:2: note: 'next' match was here
+# |  %0 = call i32 @__kmpc_global_thread_num(ptr @2)
+# |  ^
+# | <stdin>:40:37: note: previous match ended here
+# |  %.omp.is_last = alloca i32, align 4
+# |                                     ^
+# | <stdin>:41:1: note: non-matching line after previous match is here
+# |  %.unrolled.iv.i20 = alloca i32, align 4
+# | ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_for_partial.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |            .
+# |            .
+# |            .
+# |           35:  %.capture_expr.9 = alloca i32, align 4 
+# |           36:  %.unrolled.iv.i = alloca i32, align 4 
+# |           37:  %.omp.lb = alloca i32, align 4 
+# |           38:  %.omp.ub = alloca i32, align 4 
+# |           39:  %.omp.stride = alloca i32, align 4 
+# |           40:  %.omp.is_last = alloca i32, align 4 
+# | next:37'0                                        {   search range start (exclusive)
+# |           41:  %.unrolled.iv.i20 = alloca i32, align 4 
+# |           42:  %.unroll_inner.iv.i = alloca i32, align 4 
+# |           43:  %0 = call i32 @__kmpc_global_thread_num(ptr @2) 
+# | next:37'1      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |           44:  store i32 %start, ptr %start.addr, align 4 
+# |           45:  store i32 %end, ptr %end.addr, align 4 
+# |           46:  store i32 %step, ptr %step.addr, align 4 
+# |           47:  %1 = load i32, ptr %start.addr, align 4 
+# |           48:  store i32 %1, ptr %.capture_expr., align 4 
+# |            .
+# |            .
+# |            .
+# |          228:  
+# |          229: !0 = !{i32 7, !"openmp", i32 51} 
+# |          230: !1 = !{!"clang version 24.0.0git (https://github.com/amad00r/llvm-project.git d0b46fbf3ac99e7fa5fa8ca0761e5332031d37d5)"} 
+# |          231: !2 = distinct !{!2, !3, !4} 
+# |          232: !3 = !{!"llvm.loop.mustprogress"} 
+# |          233: !4 = !{!"llvm.loop.unroll.count", i32 2} 
+# | next:37'2                                              } search range end (exclusive)
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/tile_codegen_tile_for.cpp (5 of 27365)
+******************** TEST 'Clang :: OpenMP/tile_codegen_tile_for.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 2
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen_tile_for.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen_tile_for.cpp --check-prefix=IR
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen_tile_for.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen_tile_for.cpp --check-prefix=IR
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen_tile_for.cpp:44:13: error: IR-NEXT: is not on the line after the previous match
+# | // IR-NEXT: %[[TMP0:.+]] = call i32 @__kmpc_global_thread_num(ptr @[[GLOB2:.+]])
+# |             ^
+# | <stdin>:48:2: note: 'next' match was here
+# |  %0 = call i32 @__kmpc_global_thread_num(ptr @2)
+# |  ^
+# | <stdin>:44:37: note: previous match ended here
+# |  %.omp.is_last = alloca i32, align 4
+# |                                     ^
+# | <stdin>:45:1: note: non-matching line after previous match is here
+# |  %.floor_0.iv..floor_0.iv.i34 = alloca i32, align 4
+# | ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen_tile_for.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |            .
+# |            .
+# |            .
+# |           39:  %.capture_expr.23 = alloca i32, align 4 
+# |           40:  %.floor_0.iv..floor_0.iv.i = alloca i32, align 4 
+# |           41:  %.omp.lb = alloca i32, align 4 
+# |           42:  %.omp.ub = alloca i32, align 4 
+# |           43:  %.omp.stride = alloca i32, align 4 
+# |           44:  %.omp.is_last = alloca i32, align 4 
+# | next:44'0                                        {   search range start (exclusive)
+# |           45:  %.floor_0.iv..floor_0.iv.i34 = alloca i32, align 4 
+# |           46:  %.tile_0.iv..floor_0.iv.i = alloca i32, align 4 
+# |           47:  %.tile_0.iv.i = alloca i32, align 4 
+# |           48:  %0 = call i32 @__kmpc_global_thread_num(ptr @2) 
+# | next:44'1      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |           49:  store i32 %start, ptr %start.addr, align 4 
+# |           50:  store i32 %end, ptr %end.addr, align 4 
+# |           51:  store i32 %step, ptr %step.addr, align 4 
+# |           52:  %1 = load i32, ptr %start.addr, align 4 
+# |           53:  store i32 %1, ptr %i, align 4 
+# |            .
+# |            .
+# |            .
+# |          308:  
+# |          309: !0 = !{i32 7, !"openmp", i32 51} 
+# |          310: !1 = !{!"clang version 24.0.0git (https://github.com/amad00r/llvm-project.git d0b46fbf3ac99e7fa5fa8ca0761e5332031d37d5)"} 
+# |          311: !2 = distinct !{!2, !3} 
+# |          312: !3 = !{!"llvm.loop.mustprogress"} 
+# |          313: !4 = distinct !{!4, !3} 
+# | next:44'2                             } search range end (exclusive)
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/unroll_codegen_parallel_for_factor.cpp (6 of 27365)
+******************** TEST 'Clang :: OpenMP/unroll_codegen_parallel_for_factor.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 2
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_parallel_for_factor.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_parallel_for_factor.cpp --check-prefix=IR
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_parallel_for_factor.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_parallel_for_factor.cpp --check-prefix=IR
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_parallel_for_factor.cpp:58:13: error: IR-NEXT: is not on the line after the previous match
+# | // IR-NEXT: store ptr %[[DOTGLOBAL_TID_:.+]], ptr %[[DOTGLOBAL_TID__ADDR]], align 8
+# |             ^
+# | <stdin>:57:2: note: 'next' match was here
+# |  store ptr %.global_tid., ptr %.global_tid..addr, align 8
+# |  ^
+# | <stdin>:54:37: note: previous match ended here
+# |  %.omp.is_last = alloca i32, align 4
+# |                                     ^
+# | <stdin>:55:1: note: non-matching line after previous match is here
+# |  %.unrolled.iv.i20 = alloca i32, align 4
+# | ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_parallel_for_factor.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |            .
+# |            .
+# |            .
+# |           49:  %.capture_expr.9 = alloca i32, align 4 
+# |           50:  %.unrolled.iv.i = alloca i32, align 4 
+# |           51:  %.omp.lb = alloca i32, align 4 
+# |           52:  %.omp.ub = alloca i32, align 4 
+# |           53:  %.omp.stride = alloca i32, align 4 
+# |           54:  %.omp.is_last = alloca i32, align 4 
+# | next:58'0                                        {   search range start (exclusive)
+# |           55:  %.unrolled.iv.i20 = alloca i32, align 4 
+# |           56:  %.unroll_inner.iv.i = alloca i32, align 4 
+# |           57:  store ptr %.global_tid., ptr %.global_tid..addr, align 8 
+# | next:58'1      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |           58:  store ptr %.bound_tid., ptr %.bound_tid..addr, align 8 
+# |           59:  store ptr %start, ptr %start.addr, align 8 
+# |           60:  store ptr %end, ptr %end.addr, align 8 
+# |           61:  store ptr %step, ptr %step.addr, align 8 
+# |           62:  %0 = load ptr, ptr %start.addr, align 8, !nonnull !2, !align !3 
+# |            .
+# |            .
+# |            .
+# |          252: !3 = !{i64 4} 
+# |          253: !4 = distinct !{!4, !5, !6} 
+# |          254: !5 = !{!"llvm.loop.mustprogress"} 
+# |          255: !6 = !{!"llvm.loop.unroll.count", i32 7} 
+# |          256: !7 = !{!8} 
+# |          257: !8 = !{i64 2, i64 -1, i64 -1, i1 true} 
+# | next:58'2                                            } search range end (exclusive)
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/unroll_codegen_unroll_for_attr.cpp (7 of 27365)
+******************** TEST 'Clang :: OpenMP/unroll_codegen_unroll_for_attr.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 2
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_unroll_for_attr.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_unroll_for_attr.cpp --check-prefix=IR
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_unroll_for_attr.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_unroll_for_attr.cpp --check-prefix=IR
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_unroll_for_attr.cpp:41:13: error: IR-NEXT: is not on the line after the previous match
+# | // IR-NEXT: %[[TMP0:.+]] = call i32 @__kmpc_global_thread_num(ptr @2)
+# |             ^
+# | <stdin>:48:2: note: 'next' match was here
+# |  %0 = call i32 @__kmpc_global_thread_num(ptr @2)
+# |  ^
+# | <stdin>:44:37: note: previous match ended here
+# |  %.omp.is_last = alloca i32, align 4
+# |                                     ^
+# | <stdin>:45:1: note: non-matching line after previous match is here
+# |  %.unrolled.iv..unrolled.iv.i34 = alloca i32, align 4
+# | ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/unroll_codegen_unroll_for_attr.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |            .
+# |            .
+# |            .
+# |           39:  %.capture_expr.23 = alloca i32, align 4 
+# |           40:  %.unrolled.iv..unrolled.iv.i = alloca i32, align 4 
+# |           41:  %.omp.lb = alloca i32, align 4 
+# |           42:  %.omp.ub = alloca i32, align 4 
+# |           43:  %.omp.stride = alloca i32, align 4 
+# |           44:  %.omp.is_last = alloca i32, align 4 
+# | next:41'0                                        {   search range start (exclusive)
+# |           45:  %.unrolled.iv..unrolled.iv.i34 = alloca i32, align 4 
+# |           46:  %.unroll_inner.iv..unrolled.iv.i = alloca i32, align 4 
+# |           47:  %.unroll_inner.iv.i = alloca i32, align 4 
+# |           48:  %0 = call i32 @__kmpc_global_thread_num(ptr @2) 
+# | next:41'1      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |           49:  store i32 %start, ptr %start.addr, align 4 
+# |           50:  store i32 %end, ptr %end.addr, align 4 
+# |           51:  store i32 %step, ptr %step.addr, align 4 
+# |           52:  %1 = load i32, ptr %start.addr, align 4 
+# |           53:  store i32 %1, ptr %i, align 4 
+# |            .
+# |            .
+# |            .
+# |          297: !0 = !{i32 7, !"openmp", i32 51} 
+# |          298: !1 = !{!"clang version 24.0.0git (https://github.com/amad00r/llvm-project.git d0b46fbf3ac99e7fa5fa8ca0761e5332031d37d5)"} 
+# |          299: !2 = distinct !{!2, !3, !4} 
+# |          300: !3 = !{!"llvm.loop.mustprogress"} 
+# |          301: !4 = !{!"llvm.loop.unroll.count", i32 2} 
+# |          302: !5 = distinct !{!5, !3, !4} 
+# | next:41'2                                 } search range end (exclusive)
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/tile_codegen_for_dependent.cpp (8 of 27365)
+******************** TEST 'Clang :: OpenMP/tile_codegen_for_dependent.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 2
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen_for_dependent.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen_for_dependent.cpp --check-prefix=IR
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen_for_dependent.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen_for_dependent.cpp --check-prefix=IR
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen_for_dependent.cpp:41:13: error: IR-NEXT: is not on the line after the previous match
+# | // IR-NEXT: %[[TMP0:.+]] = call i32 @__kmpc_global_thread_num(ptr @[[GLOB2:.+]])
+# |             ^
+# | <stdin>:43:2: note: 'next' match was here
+# |  %0 = call i32 @__kmpc_global_thread_num(ptr @2)
+# |  ^
+# | <stdin>:40:37: note: previous match ended here
+# |  %.omp.is_last = alloca i32, align 4
+# |                                     ^
+# | <stdin>:41:1: note: non-matching line after previous match is here
+# |  %.floor_0.iv.i20 = alloca i32, align 4
+# | ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen_for_dependent.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |            .
+# |            .
+# |            .
+# |           35:  %.capture_expr.9 = alloca i32, align 4 
+# |           36:  %.floor_0.iv.i = alloca i32, align 4 
+# |           37:  %.omp.lb = alloca i32, align 4 
+# |           38:  %.omp.ub = alloca i32, align 4 
+# |           39:  %.omp.stride = alloca i32, align 4 
+# |           40:  %.omp.is_last = alloca i32, align 4 
+# | next:41'0                                        {   search range start (exclusive)
+# |           41:  %.floor_0.iv.i20 = alloca i32, align 4 
+# |           42:  %.tile_0.iv.i = alloca i32, align 4 
+# |           43:  %0 = call i32 @__kmpc_global_thread_num(ptr @2) 
+# | next:41'1      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |           44:  store i32 %start, ptr %start.addr, align 4 
+# |           45:  store i32 %end, ptr %end.addr, align 4 
+# |           46:  store i32 %step, ptr %step.addr, align 4 
+# |           47:  %1 = load i32, ptr %start.addr, align 4 
+# |           48:  store i32 %1, ptr %i, align 4 
+# |            .
+# |            .
+# |            .
+# |          235: !llvm.ident = !{!1} 
+# |          236:  
+# |          237: !0 = !{i32 7, !"openmp", i32 51} 
+# |          238: !1 = !{!"clang version 24.0.0git (https://github.com/amad00r/llvm-project.git d0b46fbf3ac99e7fa5fa8ca0761e5332031d37d5)"} 
+# |          239: !2 = distinct !{!2, !3} 
+# |          240: !3 = !{!"llvm.loop.mustprogress"} 
+# | next:41'2                                       } search range end (exclusive)
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/loop_collapse_codegen.cpp (9 of 27365)
+******************** TEST 'Clang :: OpenMP/loop_collapse_codegen.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 2
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -fopenmp -x c++ -triple x86_64-unknown-unknown  -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/loop_collapse_codegen.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/loop_collapse_codegen.cpp
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -fopenmp -x c++ -triple x86_64-unknown-unknown -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/loop_collapse_codegen.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/loop_collapse_codegen.cpp
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/loop_collapse_codegen.cpp:318:16: error: CHECK-NEXT: is not on the line after the previous match
+# | // CHECK-NEXT: [[DOTMIN_LESS_MAX13:%.*]] = alloca i8, align 1
+# |                ^
+# | <stdin>:358:2: note: 'next' match was here
+# |  %.min_less_max14 = alloca i8, align 1
+# |  ^
+# | <stdin>:356:33: note: previous match ended here
+# |  %.lb_min4 = alloca i32, align 4
+# |                                 ^
+# | <stdin>:357:1: note: non-matching line after previous match is here
+# |  %.lb_max7 = alloca i32, align 4
+# | ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/loop_collapse_codegen.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |             .
+# |             .
+# |             .
+# |           351:  %.lb_min = alloca i32, align 4 
+# |           352:  %.lb_max = alloca i32, align 4 
+# |           353:  %.min_less_max = alloca i8, align 1 
+# |           354:  %.lower = alloca i32, align 4 
+# |           355:  %.diff = alloca i32, align 4 
+# |           356:  %.lb_min4 = alloca i32, align 4 
+# | next:318'0                                    {   search range start (exclusive)
+# |           357:  %.lb_max7 = alloca i32, align 4 
+# |           358:  %.min_less_max14 = alloca i8, align 1 
+# | next:318'1      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |           359:  %.lower17 = alloca i32, align 4 
+# |           360:  %.capture_expr. = alloca i64, align 8 
+# |           361:  %.omp.lb = alloca i64, align 8 
+# |           362:  %.omp.ub = alloca i64, align 8 
+# |           363:  %.omp.stride = alloca i64, align 8 
+# |             .
+# |             .
+# |             .
+# |           753:  call void (ptr, i32, ptr, ...) @__kmpc_fork_call(ptr @2, i32 0, ptr @__omp_offloading_50_f14a0a__Z17triangular_loop_3v_l810.omp_outlined) 
+# |           754:  ret void 
+# |           755: } 
+# |           756:  
+# |           757: ; Function Attrs: noinline nounwind optnone 
+# |           758: define internal void @__omp_offloading_50_f14a0a__Z17triangular_loop_3v_l810.omp_outlined(ptr noalias noundef %.global_tid., ptr noalias noundef %.bound_tid.) #1 { 
+# | next:318'2                                                                                               }                                                                           search range end (exclusive)
+# |           759: entry: 
+# |           760:  %.global_tid..addr = alloca ptr, align 8 
+# |           761:  %.bound_tid..addr = alloca ptr, align 8 
+# |           762:  %.omp.iv = alloca i64, align 8 
+# |           763:  %tmp = alloca i32, align 4 
+# |             .
+# |             .
+# |             .
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/reverse_codegen.cpp (10 of 27365)
+******************** TEST 'Clang :: OpenMP/reverse_codegen.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 6
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -std=c++20 -fclang-abi-compat=latest -fopenmp -fopenmp-version=60 -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/reverse_codegen.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/reverse_codegen.cpp --check-prefix=CHECK1
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -std=c++20 -fclang-abi-compat=latest -fopenmp -fopenmp-version=60 -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/reverse_codegen.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/reverse_codegen.cpp --check-prefix=CHECK1
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/reverse_codegen.cpp:176:17: error: CHECK1-NEXT: is not on the line after the previous match
+# | // CHECK1-NEXT: store i32 [[START]], ptr [[START_ADDR]], align 4
+# |                 ^
+# | <stdin>:106:2: note: 'next' match was here
+# |  store i32 %start, ptr %start.addr, align 4
+# |  ^
+# | <stdin>:104:38: note: previous match ended here
+# |  %.forward.iv.i = alloca i32, align 4
+# |                                      ^
+# | <stdin>:105:1: note: non-matching line after previous match is here
+# |  %.reversed.iv.i = alloca i32, align 4
+# | ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/reverse_codegen.cpp:515:17: error: CHECK1-NEXT: is not on the line after the previous match
+# | // CHECK1-NEXT: store i32 [[START]], ptr [[START_ADDR]], align 4
+# |                 ^
+# | <stdin>:516:2: note: 'next' match was here
+# |  store i32 %start, ptr %start.addr, align 4
+# |  ^
+# | <stdin>:514:38: note: previous match ended here
+# |  %.forward.iv.i = alloca i32, align 4
+# |                                      ^
+# | <stdin>:515:1: note: non-matching line after previous match is here
+# |  %.reversed.iv.i = alloca i32, align 4
+# | ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/reverse_codegen.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |             .
+# |             .
+# |             .
+# |            99:  %.capture_expr. = alloca i32, align 4 
+# |           100:  %.capture_expr.1 = alloca i32, align 4 
+# |           101:  %.new_step = alloca i32, align 4 
+# |           102:  %.diff = alloca i32, align 4 
+# |           103:  %.capture_expr.2 = alloca i32, align 4 
+# |           104:  %.forward.iv.i = alloca i32, align 4 
+# | next:176'0                                         {   search range start (exclusive)
+# |           105:  %.reversed.iv.i = alloca i32, align 4 
+# |           106:  store i32 %start, ptr %start.addr, align 4 
+# | next:176'1      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |           107:  store i32 %end, ptr %end.addr, align 4 
+# |           108:  store i32 %step, ptr %step.addr, align 4 
+# |           109:  %0 = load i32, ptr %start.addr, align 4 
+# |           110:  store i32 %0, ptr %i, align 4 
+# |           111:  %1 = load i32, ptr %start.addr, align 4 
+# |             .
+# |             .
+# |             .
+# |           204: if.end: ; preds = %cond.end18, %for.end 
+# |           205:  ret void 
+# |           206: } 
+# |           207:  
+# |           208: ; Function Attrs: mustprogress noinline nounwind optnone 
+# |           209: define dso_local void @foo2() #0 { 
+# | next:176'2                                }         search range end (exclusive)
+# |           210: entry: 
+# |           211:  %.omp.iv = alloca i32, align 4 
+# |           212:  %tmp = alloca i32, align 4 
+# |           213:  %i = alloca i32, align 4 
+# |           214:  %.omp.lb = alloca i32, align 4 
+# |             .
+# |             .
+# |             .
+# |           509:  %i = alloca i32, align 4 
+# |           510:  %.capture_expr. = alloca i32, align 4 
+# |           511:  %.capture_expr.1 = alloca i32, align 4 
+# |           512:  %.diff = alloca i32, align 4 
+# |           513:  %.capture_expr.2 = alloca i32, align 4 
+# |           514:  %.forward.iv.i = alloca i32, align 4 
+# | next:515'0                                         {   search range start (exclusive)
+# |           515:  %.reversed.iv.i = alloca i32, align 4 
+# |           516:  store i32 %start, ptr %start.addr, align 4 
+# | next:515'1      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |           517:  store i32 %end, ptr %end.addr, align 4 
+# |           518:  %0 = load i32, ptr %start.addr, align 4 
+# |           519:  store i32 %0, ptr %i, align 4 
+# |           520:  %1 = load i32, ptr %start.addr, align 4 
+# |           521:  store i32 %1, ptr %.capture_expr., align 4 
+# |             .
+# |             .
+# |             .
+# |           578: for.end: ; preds = %for.cond 
+# |           579:  ret void 
+# |           580: } 
+# |           581:  
+# |           582: ; Function Attrs: mustprogress noinline nounwind optnone 
+# |           583: define dso_local void @foo6() #0 { 
+# | next:515'2                                }         search range end (exclusive)
+# |           584: entry: 
+# |           585:  %arr = alloca [128 x double], align 16 
+# |           586:  %c = alloca i32, align 4 
+# |           587:  %__range2 = alloca ptr, align 8 
+# |           588:  %__end2 = alloca ptr, align 8 
+# |             .
+# |             .
+# |             .
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/bug60602.cpp (11 of 27365)
+******************** TEST 'Clang :: OpenMP/bug60602.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 3
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -fopenmp -x c++ -triple powerpc64le-unknown-unknown -fopenmp-targets=powerpc64le-ibm-linux-gnu -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/bug60602.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/bug60602.cpp
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -fopenmp -x c++ -triple powerpc64le-unknown-unknown -fopenmp-targets=powerpc64le-ibm-linux-gnu -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/bug60602.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/bug60602.cpp
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/bug60602.cpp:47:16: error: CHECK-NEXT: is not on the line after the previous match
+# | // CHECK-NEXT: [[KERNEL_ARGS14:%.*]] = alloca [[STRUCT___TGT_KERNEL_ARGUMENTS]], align 8
+# |                ^
+# | <stdin>:55:2: note: 'next' match was here
+# |  %kernel_args17 = alloca %struct.__tgt_kernel_arguments, align 8
+# |  ^
+# | <stdin>:53:30: note: previous match ended here
+# |  %.diff = alloca i32, align 4
+# |                              ^
+# | <stdin>:54:1: note: non-matching line after previous match is here
+# |  %.capture_expr.12 = alloca i32, align 4
+# | ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/bug60602.cpp:291:72: error: undefined variable: GLOB1
+# | // CHECK-NEXT: call void (ptr, i32, ptr, ...) @__kmpc_fork_call(ptr @[[GLOB1]], i32 3, ptr @{{__omp_offloading_[0-9a-z]+_[0-9a-z]+}}__Z18kernel_within_loopPiS_ii_l9.omp_outlined, i64 [[TMP1]], ptr [[TMP2]], ptr [[TMP3]])
+# |                                                                        ^
+# | <stdin>:322:37: note: with "TMP1" equal to "%1"
+# |  %3 = load ptr, ptr %b.addr, align 8
+# |                                     ^
+# | <stdin>:322:37: note: with "TMP2" equal to "%2"
+# |  %3 = load ptr, ptr %b.addr, align 8
+# |                                     ^
+# | <stdin>:322:37: note: with "TMP3" equal to "%3"
+# |  %3 = load ptr, ptr %b.addr, align 8
+# |                                     ^
+# | <stdin>:323:2: note: possible intended match here
+# |  call void (ptr, i32, ptr, ...) @__kmpc_fork_call(ptr @1, i32 3, ptr @__omp_offloading_50_f159d7__Z18kernel_within_loopPiS_ii_l9.omp_outlined, i64 %1, ptr %2, ptr %3)
+# |  ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/bug60602.cpp:410:73: error: undefined variable: GLOB1
+# | // CHECK-NEXT: call void (ptr, i32, ptr, ...) @__kmpc_fork_teams(ptr @[[GLOB1]], i32 3, ptr @{{__omp_offloading_[0-9a-z]+_[0-9a-z]+}}__Z18kernel_within_loopPiS_ii_l13.omp_outlined, i64 [[TMP1]], ptr [[TMP2]], ptr [[TMP3]])
+# |                                                                         ^
+# | <stdin>:467:37: note: with "TMP1" equal to "%1"
+# |  %3 = load ptr, ptr %b.addr, align 8
+# |                                     ^
+# | <stdin>:467:37: note: with "TMP2" equal to "%2"
+# |  %3 = load ptr, ptr %b.addr, align 8
+# |                                     ^
+# | <stdin>:467:37: note: with "TMP3" equal to "%3"
+# |  %3 = load ptr, ptr %b.addr, align 8
+# |                                     ^
+# | <stdin>:468:2: note: possible intended match here
+# |  call void (ptr, i32, ptr, ...) @__kmpc_fork_teams(ptr @1, i32 3, ptr @__omp_offloading_50_f159d7__Z18kernel_within_loopPiS_ii_l13.omp_outlined, i64 %1, ptr %2, ptr %3)
+# |  ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/bug60602.cpp:432:16: error: CHECK-NEXT: is not on the line after the previous match
+# | // CHECK-NEXT: [[N_CASTED:%.*]] = alloca i64, align 8
+# |                ^
+# | <stdin>:491:2: note: 'next' match was here
+# |  %N.casted = alloca i64, align 8
+# |  ^
+# | <stdin>:489:37: note: previous match ended here
+# |  %.omp.is_last = alloca i32, align 4
+# |                                     ^
+# | <stdin>:490:1: note: non-matching line after previous match is here
+# |  %j5 = alloca i32, align 4
+# | ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/bug60602.cpp:529:16: error: CHECK-NEXT: is not on the line after the previous match
+# | // CHECK-NEXT: store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
+# |                ^
+# | <stdin>:618:2: note: 'next' match was here
+# |  store ptr %.global_tid., ptr %.global_tid..addr, align 8
+# |  ^
+# | <stdin>:616:37: note: previous match ended here
+# |  %.omp.is_last = alloca i32, align 4
+# |                                     ^
+# | <stdin>:617:1: note: non-matching line after previous match is here
+# |  %j6 = alloca i32, align 4
+# | ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/bug60602.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |             .
+# |             .
+# |             .
+# |            48:  %.offload_ptrs9 = alloca [6 x ptr], align 8 
+# |            49:  %.offload_mappers10 = alloca [6 x ptr], align 8 
+# |            50:  %.offload_sizes11 = alloca [6 x i64], align 8 
+# |            51:  %tmp = alloca i32, align 4 
+# |            52:  %.capture_expr. = alloca i32, align 4 
+# |            53:  %.diff = alloca i32, align 4 
+# | next:47'0                                  {   search range start (exclusive)
+# |            54:  %.capture_expr.12 = alloca i32, align 4 
+# |            55:  %kernel_args17 = alloca %struct.__tgt_kernel_arguments, align 8 
+# | next:47'1       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |            56:  store ptr %a, ptr %a.addr, align 8 
+# |            57:  store ptr %b, ptr %b.addr, align 8 
+# |            58:  store i32 %N, ptr %N.addr, align 4 
+# |            59:  store i32 %num_iters, ptr %num_iters.addr, align 4 
+# |            60:  store i32 0, ptr %i, align 4 
+# |             .
+# |             .
+# |             .
+# |           302:  %111 = load i32, ptr %arrayidx21, align 4 
+# |           303:  ret i32 %111 
+# |           304: } 
+# |           305:  
+# |           306: ; Function Attrs: noinline norecurse nounwind optnone 
+# |           307: define internal void @__omp_offloading_50_f159d7__Z18kernel_within_loopPiS_ii_l9(i64 noundef %N, ptr noundef %a, ptr noundef %b, ptr noalias noundef %dyn_ptr) #1 { 
+# | next:47'2                                                                                      }                                                                                     search range end (exclusive)
+# |           308: entry: 
+# |           309:  %N.addr = alloca i64, align 8 
+# |           310:  %a.addr = alloca ptr, align 8 
+# |           311:  %b.addr = alloca ptr, align 8 
+# |           312:  %dyn_ptr.addr = alloca ptr, align 8 
+# |             .
+# |             .
+# |             .
+# |           317:  store ptr %dyn_ptr, ptr %dyn_ptr.addr, align 8 
+# |           318:  %0 = load i32, ptr %N.addr, align 4 
+# |           319:  store i32 %0, ptr %N.casted, align 4 
+# |           320:  %1 = load i64, ptr %N.casted, align 8 
+# |           321:  %2 = load ptr, ptr %a.addr, align 8 
+# |           322:  %3 = load ptr, ptr %b.addr, align 8 
+# | next:291'0                                        {   search range start (exclusive)
+# | next:291'1                                            error: match failed for invalid pattern
+# | next:291'2                                            undefined variable: GLOB1
+# | next:291'3                                            with "TMP1" equal to "%1"
+# | next:291'4                                            with "TMP2" equal to "%2"
+# | next:291'5                                            with "TMP3" equal to "%3"
+# |           323:  call void (ptr, i32, ptr, ...) @__kmpc_fork_call(ptr @1, i32 3, ptr @__omp_offloading_50_f159d7__Z18kernel_within_loopPiS_ii_l9.omp_outlined, i64 %1, ptr %2, ptr %3) 
+# | next:291'6      ?                                                                                                                                                                       possible intended match
+# |           324:  ret void 
+# |           325: } 
+# |           326:  
+# |           327: ; Function Attrs: noinline nounwind optnone 
+# |           328: define internal void @__omp_offloading_50_f159d7__Z18kernel_within_loopPiS_ii_l9.omp_outlined(ptr noalias noundef %.global_tid., ptr noalias noundef %.bound_tid., i64 noundef %N, ptr noundef %a, ptr noundef %b) #2 { 
+# | next:291'7                                                                                                  }                                                                                                                            search range end (exclusive)
+# |           329: entry: 
+# |           330:  %.global_tid..addr = alloca ptr, align 8 
+# |           331:  %.bound_tid..addr = alloca ptr, align 8 
+# |           332:  %N.addr = alloca i64, align 8 
+# |           333:  %a.addr = alloca ptr, align 8 
+# |             .
+# |             .
+# |             .
+# |           462:  store ptr %dyn_ptr, ptr %dyn_ptr.addr, align 8 
+# |           463:  %0 = load i32, ptr %N.addr, align 4 
+# |           464:  store i32 %0, ptr %N.casted, align 4 
+# |           465:  %1 = load i64, ptr %N.casted, align 8 
+# |           466:  %2 = load ptr, ptr %a.addr, align 8 
+# |           467:  %3 = load ptr, ptr %b.addr, align 8 
+# | next:410'0                                        {   search range start (exclusive)
+# | next:410'1                                            error: match failed for invalid pattern
+# | next:410'2                                            undefined variable: GLOB1
+# | next:410'3                                            with "TMP1" equal to "%1"
+# | next:410'4                                            with "TMP2" equal to "%2"
+# | next:410'5                                            with "TMP3" equal to "%3"
+# |           468:  call void (ptr, i32, ptr, ...) @__kmpc_fork_teams(ptr @1, i32 3, ptr @__omp_offloading_50_f159d7__Z18kernel_within_loopPiS_ii_l13.omp_outlined, i64 %1, ptr %2, ptr %3) 
+# | next:410'6      ?                                                                                                                                                                         possible intended match
+# |           469:  ret void 
+# |           470: } 
+# |           471:  
+# |           472: ; Function Attrs: noinline norecurse nounwind optnone 
+# |           473: define internal void @__omp_offloading_50_f159d7__Z18kernel_within_loopPiS_ii_l13.omp_outlined(ptr noalias noundef %.global_tid., ptr noalias noundef %.bound_tid., i64 noundef %N, ptr noundef %a, ptr noundef %b) #5 { 
+# | next:410'7                                                                                                   }                                                                                                                            search range end (exclusive)
+# |           474: entry: 
+# |           475:  %.global_tid..addr = alloca ptr, align 8 
+# |           476:  %.bound_tid..addr = alloca ptr, align 8 
+# |           477:  %N.addr = alloca i64, align 8 
+# |           478:  %a.addr = alloca ptr, align 8 
+# |             .
+# |             .
+# |             .
+# |           484:  %.capture_expr.1 = alloca i32, align 4 
+# |           485:  %j = alloca i32, align 4 
+# |           486:  %.omp.comb.lb = alloca i32, align 4 
+# |           487:  %.omp.comb.ub = alloca i32, align 4 
+# |           488:  %
+# | ...
+# `---data was truncated (10240/13558) (change limit with -D output_limit=N)
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/loop_transform_iv.c (12 of 27365)
+******************** TEST 'Clang :: OpenMP/loop_transform_iv.c' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 1
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -fopenmp -fopenmp-version=60 -triple x86_64-unknown-linux-gnu -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/loop_transform_iv.c -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/loop_transform_iv.c
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -fopenmp -fopenmp-version=60 -triple x86_64-unknown-linux-gnu -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/loop_transform_iv.c -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/loop_transform_iv.c
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/loop_transform_iv.c:194:12: error: CHECK: expected string not found in input
+# |  // CHECK: ptrtoaddr ptr
+# |            ^
+# | <stdin>:1161:38: note: scanning from here
+# |  %18 = load ptr, ptr %.capture_expr.2, align 8
+# |                                      ^
+# | <stdin>:1185:8: note: possible intended match here
+# |  store ptr %add.ptr34, ptr %ptr, align 8
+# |        ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/loop_transform_iv.c
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |              .
+# |              .
+# |              .
+# |           1156:  store i64 %add22, ptr %.floor_0.iv.ptr, align 8 
+# |           1157:  br label %for.cond, !llvm.loop !27 
+# |           1158:  
+# |           1159: for.end23: ; preds = %for.cond 
+# |           1160:  %17 = load ptr, ptr %.capture_expr., align 8 
+# |           1161:  %18 = load ptr, ptr %.capture_expr.2, align 8 
+# | check:194'0                                         {            search range start (exclusive)
+# | check:194'1                                                      error: no match found in search range
+# |           1162:  %cmp24 = icmp ult ptr %17, %18 
+# |           1163:  br i1 %cmp24, label %if.then, label %if.end 
+# |           1164:  
+# |           1165: if.then: ; preds = %for.end23 
+# |           1166:  %19 = load ptr, ptr %.capture_expr., align 8 
+# |              .
+# |              .
+# |              .
+# |           1180:  
+# |           1181: cond.end31: ; preds = %cond.false27, %cond.true26 
+# |           1182:  %cond32 = phi i64 [ 0, %cond.true26 ], [ %add30, %cond.false27 ] 
+# |           1183:  %mul33 = mul nsw i64 %cond32, 2 
+# |           1184:  %add.ptr34 = getelementptr inbounds i8, ptr %19, i64 %mul33 
+# |           1185:  store ptr %add.ptr34, ptr %ptr, align 8 
+# | check:194'2            ?                                   possible intended match
+# |           1186:  br label %if.end 
+# |           1187:  
+# |           1188: if.end: ; preds = %cond.end31, %for.end23 
+# |           1189:  ret void 
+# |           1190: } 
+# |           1191:  
+# |           1192: ; Function Attrs: noinline nounwind optnone 
+# |           1193: define dso_local void @test_pointer_fuse() #0 { 
+# | check:194'3                                             }         search range end (exclusive)
+# |           1194: entry: 
+# |           1195:  %arr1 = alloca [10 x i32], align 16 
+# |           1196:  %arr2 = alloca [15 x i32], align 16 
+# |           1197:  %p = alloca ptr, align 8 
+# |           1198:  %q = alloca ptr, align 8 
+# |              .
+# |              .
+# |              .
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/stripe_codegen.cpp (13 of 27365)
+******************** TEST 'Clang :: OpenMP/stripe_codegen.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 3
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fclang-abi-compat=latest -std=c++20 -fopenmp -fopenmp-version=60 -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/stripe_codegen.cpp -o -  | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/stripe_codegen.cpp --check-prefix=CHECK1
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fclang-abi-compat=latest -std=c++20 -fopenmp -fopenmp-version=60 -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/stripe_codegen.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/stripe_codegen.cpp --check-prefix=CHECK1
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/stripe_codegen.cpp:219:17: error: CHECK1-NEXT: is not on the line after the previous match
+# | // CHECK1-NEXT: store i32 [[START]], ptr [[START_ADDR]], align 4
+# |                 ^
+# | <stdin>:138:2: note: 'next' match was here
+# |  store i32 %start, ptr %start.addr, align 4
+# |  ^
+# | <stdin>:136:38: note: previous match ended here
+# |  %.floor_0.iv.i = alloca i32, align 4
+# |                                      ^
+# | <stdin>:137:1: note: non-matching line after previous match is here
+# |  %.stripe_0.iv.i = alloca i32, align 4
+# | ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/stripe_codegen.cpp:1056:17: error: CHECK1-NEXT: is not on the line after the previous match
+# | // CHECK1-NEXT: store i32 [[START]], ptr [[START_ADDR]], align 4
+# |                 ^
+# | <stdin>:1135:2: note: 'next' match was here
+# |  store i32 %start, ptr %start.addr, align 4
+# |  ^
+# | <stdin>:1133:38: note: previous match ended here
+# |  %.floor_0.iv.i = alloca i32, align 4
+# |                                      ^
+# | <stdin>:1134:1: note: non-matching line after previous match is here
+# |  %.stripe_0.iv.i = alloca i32, align 4
+# | ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/stripe_codegen.cpp:2733:14: error: undefined variable: LOOP7
+# | // CHECK1: [[LOOP7]] = distinct !{[[LOOP7]], [[META5]]}
+# |              ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/stripe_codegen.cpp:2733:37: error: undefined variable: LOOP7
+# | // CHECK1: [[LOOP7]] = distinct !{[[LOOP7]], [[META5]]}
+# |                                     ^
+# | <stdin>:1583:24: note: with "META5" equal to "!5"
+# | !6 = distinct !{!6, !5}
+# |                        ^
+# | <stdin>:1584:2: note: possible intended match here
+# | !7 = distinct !{!7, !5}
+# |  ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/stripe_codegen.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |               .
+# |               .
+# |               .
+# |             131:  %.capture_expr. = alloca i32, align 4 
+# |             132:  %.capture_expr.1 = alloca i32, align 4 
+# |             133:  %.new_step = alloca i32, align 4 
+# |             134:  %.diff = alloca i32, align 4 
+# |             135:  %.capture_expr.2 = alloca i32, align 4 
+# |             136:  %.floor_0.iv.i = alloca i32, align 4 
+# | next:219'0                                           {   search range start (exclusive)
+# |             137:  %.stripe_0.iv.i = alloca i32, align 4 
+# |             138:  store i32 %start, ptr %start.addr, align 4 
+# | next:219'1        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |             139:  store i32 %end, ptr %end.addr, align 4 
+# |             140:  store i32 %step, ptr %step.addr, align 4 
+# |             141:  %0 = load i32, ptr %start.addr, align 4 
+# |             142:  store i32 %0, ptr %i, align 4 
+# |             143:  %1 = load i32, ptr %start.addr, align 4 
+# |               .
+# |               .
+# |               .
+# |             268: if.end: ; preds = %cond.end30, %for.end22 
+# |             269:  ret void 
+# |             270: } 
+# |             271:  
+# |             272: ; Function Attrs: mustprogress noinline nounwind optnone 
+# |             273: define dso_local void @foo2(i32 noundef %start, i32 noundef %end, i32 noundef %step) #0 { 
+# | next:219'2                                   }                                                               search range end (exclusive)
+# |             274: entry: 
+# |             275:  %start.addr = alloca i32, align 4 
+# |             276:  %end.addr = alloca i32, align 4 
+# |             277:  %step.addr = alloca i32, align 4 
+# |             278:  %i = alloca i32, align 4 
+# |               .
+# |               .
+# |               .
+# |            1128:  %i = alloca i32, align 4 
+# |            1129:  %.capture_expr. = alloca i32, align 4 
+# |            1130:  %.capture_expr.1 = alloca i32, align 4 
+# |            1131:  %.diff = alloca i32, align 4 
+# |            1132:  %.capture_expr.2 = alloca i32, align 4 
+# |            1133:  %.floor_0.iv.i = alloca i32, align 4 
+# | next:1056'0                                          {   search range start (exclusive)
+# |            1134:  %.stripe_0.iv.i = alloca i32, align 4 
+# |            1135:  store i32 %start, ptr %start.addr, align 4 
+# | next:1056'1       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |            1136:  store i32 %end, ptr %end.addr, align 4 
+# |            1137:  %0 = load i32, ptr %start.addr, align 4 
+# |            1138:  store i32 %0, ptr %i, align 4 
+# |            1139:  %1 = load i32, ptr %start.addr, align 4 
+# |            1140:  store i32 %1, ptr %.capture_expr., align 4 
+# |               .
+# |               .
+# |               .
+# |            1229: for.end22: ; preds = %for.cond 
+# |            1230:  ret void 
+# |            1231: } 
+# |            1232:  
+# |            1233: ; Function Attrs: mustprogress noinline nounwind optnone 
+# |            1234: define dso_local void @foo8(i32 noundef %a) #0 { 
+# | next:1056'2                                  }                      search range end (exclusive)
+# |            1235: entry: 
+# |            1236:  %a.addr = alloca i32, align 4 
+# |            1237:  %i = alloca i32, align 4 
+# |            1238:  %.floor_0.iv.i = alloca i32, align 4 
+# |            1239:  %.stripe_0.iv.i = alloca i32, align 4 
+# |               .
+# |               .
+# |               .
+# |            1578: !1 = !{!"clang version 24.0.0git (https://github.com/amad00r/llvm-project.git d0b46fbf3ac99e7fa5fa8ca0761e5332031d37d5)"} 
+# |            1579: !2 = !{} 
+# |            1580: !3 = !{i64 4} 
+# |            1581: !4 = distinct !{!4, !5} 
+# |            1582: !5 = !{!"llvm.loop.mustprogress"} 
+# |            1583: !6 = distinct !{!6, !5} 
+# | check:2733'0                           {   search range start (exclusive)
+# | check:2733'1                               error: match failed for invalid pattern
+# | check:2733'2                               undefined variable: LOOP7
+# | check:2733'3                               undefined variable: LOOP7
+# | check:2733'4                               with "META5" equal to "!5"
+# |            1584: !7 = distinct !{!7, !5} 
+# | check:2733'5      ?                        possible intended match
+# |            1585: !8 = distinct !{!8, !5} 
+# |            1586: !9 = distinct !{!9, !5} 
+# |            1587: !10 = distinct !{!10, !5} 
+# |            1588: !11 = distinct !{!11, !5} 
+# |            1589: !12 = distinct !{!12, !5} 
+# |               .
+# |               .
+# |               .
+# |            1602: !25 = distinct !{!25, !5} 
+# |            1603: !26 = !{i64 8} 
+# |            1604: !27 = distinct !{!27, !5} 
+# |            1605: !28 = distinct !{!28, !5} 
+# |            1606: !29 = distinct !{!29, !5} 
+# |            1607: !30 = distinct !{!30, !5} 
+# | check:2733'6                               } search range end (exclusive)
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/fuse_codegen.cpp (14 of 27365)
+******************** TEST 'Clang :: OpenMP/fuse_codegen.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 5
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -std=c++20 -fclang-abi-compat=latest -fopenmp -fopenmp-version=60 -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/fuse_codegen.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/fuse_codegen.cpp --check-prefix=CHECK1
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -std=c++20 -fclang-abi-compat=latest -fopenmp -fopenmp-version=60 -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/fuse_codegen.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/fuse_codegen.cpp --check-prefix=CHECK1
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/fuse_codegen.cpp:123:17: error: CHECK1-NEXT: is not on the line after the previous match
+# | // CHECK1-NEXT: store i32 [[START1]], ptr [[START1_ADDR]], align 4
+# |                 ^
+# | <stdin>:46:2: note: 'next' match was here
+# |  store i32 %start1, ptr %start1.addr, align 4
+# |  ^
+# | <stdin>:43:36: note: previous match ended here
+# |  %.omp.temp.1 = alloca i32, align 4
+# |                                    ^
+# | <stdin>:44:1: note: non-matching line after previous match is here
+# |  %.omp.fuse.max = alloca i32, align 4
+# | ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/fuse_codegen.cpp:334:17: error: CHECK1-NEXT: is not on the line after the previous match
+# | // CHECK1-NEXT: store i32 [[START]], ptr [[START_ADDR]], align 4
+# |                 ^
+# | <stdin>:319:2: note: 'next' match was here
+# |  store i32 %start, ptr %start.addr, align 4
+# |  ^
+# | <stdin>:315:36: note: previous match ended here
+# |  %.omp.temp.1 = alloca i32, align 4
+# |                                    ^
+# | <stdin>:316:1: note: non-matching line after previous match is here
+# |  %.omp.temp.2 = alloca i32, align 4
+# | ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/fuse_codegen.cpp:2511:14: error: undefined variable: LOOP2
+# | // CHECK1: [[LOOP2]] = distinct !{[[LOOP2]], [[META3:![0-9]+]]}
+# |              ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/fuse_codegen.cpp:2511:37: error: undefined variable: LOOP2
+# | // CHECK1: [[LOOP2]] = distinct !{[[LOOP2]], [[META3:![0-9]+]]}
+# |                                     ^
+# | <stdin>:1437:10: note: pattern attempts to capture variables: "META3"
+# |  ret void
+# |          ^
+# | <stdin>:1454:2: note: possible intended match here
+# | !9 = distinct !{!9, !3}
+# |  ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/fuse_codegen.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |               .
+# |               .
+# |               .
+# |              38:  %.capture_expr.11 = alloca i32, align 4 
+# |              39:  %.omp.lb1 = alloca i32, align 4 
+# |              40:  %.omp.st1 = alloca i32, align 4 
+# |              41:  %.omp.ni1 = alloca i32, align 4 
+# |              42:  %.omp.iv1 = alloca i32, align 4 
+# |              43:  %.omp.temp.1 = alloca i32, align 4 
+# | next:123'0                                         {   search range start (exclusive)
+# |              44:  %.omp.fuse.max = alloca i32, align 4 
+# |              45:  %.omp.fuse.index = alloca i32, align 4 
+# |              46:  store i32 %start1, ptr %start1.addr, align 4 
+# | next:123'1        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |              47:  store i32 %end1, ptr %end1.addr, align 4 
+# |              48:  store i32 %step1, ptr %step1.addr, align 4 
+# |              49:  store i32 %start2, ptr %start2.addr, align 4 
+# |              50:  store i32 %end2, ptr %end2.addr, align 4 
+# |              51:  store i32 %step2, ptr %step2.addr, align 4 
+# |               .
+# |               .
+# |               .
+# |             268: if.end64: ; preds = %cond.end60, %if.end51 
+# |             269:  ret void 
+# |             270: } 
+# |             271:  
+# |             272: ; Function Attrs: mustprogress noinline nounwind optnone 
+# |             273: define dso_local void @tfoo2() #0 { 
+# | next:123'2                                    }        search range end (exclusive)
+# |             274: entry: 
+# |             275:  call void @_Z4foo2IiEvT_S0_S0_(i32 noundef 0, i32 noundef 64, i32 noundef 4) 
+# |             276:  ret void 
+# |             277: } 
+# |             278:  
+# |               .
+# |               .
+# |               .
+# |             310:  %.capture_expr.30 = alloca i32, align 4 
+# |             311:  %.omp.lb2 = alloca i32, align 4 
+# |             312:  %.omp.st2 = alloca i32, align 4 
+# |             313:  %.omp.ni2 = alloca i32, align 4 
+# |             314:  %.omp.iv2 = alloca i32, align 4 
+# |             315:  %.omp.temp.1 = alloca i32, align 4 
+# | next:334'0                                         {   search range start (exclusive)
+# |             316:  %.omp.temp.2 = alloca i32, align 4 
+# |             317:  %.omp.fuse.max = alloca i32, align 4 
+# |             318:  %.omp.fuse.index = alloca i32, align 4 
+# |             319:  store i32 %start, ptr %start.addr, align 4 
+# | next:334'1        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |             320:  store i32 %end, ptr %end.addr, align 4 
+# |             321:  store i32 %step, ptr %step.addr, align 4 
+# |             322:  %0 = load i32, ptr %start.addr, align 4 
+# |             323:  store i32 %0, ptr %i, align 4 
+# |             324:  %1 = load i32, ptr %start.addr, align 4 
+# |               .
+# |               .
+# |               .
+# |             650: if.end108: ; preds = %cond.end104, %if.end95 
+# |             651:  ret void 
+# |             652: } 
+# |             653:  
+# |             654: ; Function Attrs: mustprogress noinline nounwind optnone 
+# |             655: define dso_local void @foo3() #0 { 
+# | next:334'2                                   }        search range end (exclusive)
+# |             656: entry: 
+# |             657:  %arr = alloca [256 x double], align 16 
+# |             658:  %i = alloca i32, align 4 
+# |             659:  %.omp.lb0 = alloca i32, align 4 
+# |             660:  %.omp.st0 = alloca i32, align 4 
+# |               .
+# |               .
+# |               .
+# |            1432:  %incdec.ptr = getelementptr inbounds nuw double, ptr %65, i32 1 
+# |            1433:  store ptr %incdec.ptr, ptr %__begin265, align 8 
+# |            1434:  br label %for.cond70 
+# |            1435:  
+# |            1436: for.end74: ; preds = %for.cond70 
+# |            1437:  ret void 
+# | check:2511'0             {   search range start (exclusive)
+# | check:2511'1                 error: match failed for invalid pattern
+# | check:2511'2                 undefined variable: LOOP2
+# | check:2511'3                 undefined variable: LOOP2
+# | check:2511'4                 pattern attempts to capture variables: "META3"
+# |            1438: } 
+# |            1439:  
+# |            1440: attributes #0 = { mustprogress noinline nounwind optnone "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-features"="+cx8,+mmx,+sse,+sse2,+x87" } 
+# |            1441:  
+# |            1442: !llvm.module.flags = !{!0} 
+# |               .
+# |               .
+# |               .
+# |            1449: !4 = distinct !{!4, !3} 
+# |            1450: !5 = !{} 
+# |            1451: !6 = !{i64 8} 
+# |            1452: !7 = distinct !{!7, !3} 
+# |            1453: !8 = distinct !{!8, !3} 
+# |            1454: !9 = distinct !{!9, !3} 
+# | check:2511'5      ?                        possible intended match
+# |            1455: !10 = distinct !{!10, !3} 
+# |            1456: !11 = distinct !{!11, !3} 
+# | check:2511'6                               } search range end (exclusive)
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/interchange_codegen.cpp (15 of 27365)
+******************** TEST 'Clang :: OpenMP/interchange_codegen.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 6
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -std=c++20 -fclang-abi-compat=latest -fopenmp -fopenmp-version=60 -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/interchange_codegen.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/interchange_codegen.cpp --check-prefix=CHECK1
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -std=c++20 -fclang-abi-compat=latest -fopenmp -fopenmp-version=60 -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/interchange_codegen.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/interchange_codegen.cpp --check-prefix=CHECK1
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/interchange_codegen.cpp:186:17: error: CHECK1-NEXT: is not on the line after the previous match
+# | // CHECK1-NEXT: store i32 [[START1]], ptr [[START1_ADDR]], align 4
+# |                 ^
+# | <stdin>:82:2: note: 'next' match was here
+# |  store i32 %start1, ptr %start1.addr, align 4
+# |  ^
+# | <stdin>:79:41: note: previous match ended here
+# |  %.capture_expr.10 = alloca i32, align 4
+# |                                         ^
+# | <stdin>:80:1: note: non-matching line after previous match is here
+# |  %.permuted_0.iv.j = alloca i32, align 4
+# | ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/interchange_codegen.cpp:832:17: error: CHECK1-NEXT: is not on the line after the previous match
+# | // CHECK1-NEXT: [[DOTCAPTURE_EXPR_19:%.*]] = alloca i64, align 8
+# |                 ^
+# | <stdin>:842:2: note: 'next' match was here
+# |  %.capture_expr.25 = alloca i64, align 8
+# |  ^
+# | <stdin>:837:41: note: previous match ended here
+# |  %.capture_expr.15 = alloca i32, align 4
+# |                                         ^
+# | <stdin>:838:1: note: non-matching line after previous match is here
+# |  %.capture_expr.18 = alloca i32, align 4
+# | ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/interchange_codegen.cpp:1368:17: error: CHECK1-NEXT: is not on the line after the previous match
+# | // CHECK1-NEXT: [[DOTCAPTURE_EXPR_19:%.*]] = alloca i64, align 8
+# |                 ^
+# | <stdin>:1872:2: note: 'next' match was here
+# |  %.capture_expr.25 = alloca i64, align 8
+# |  ^
+# | <stdin>:1867:41: note: previous match ended here
+# |  %.capture_expr.15 = alloca i32, align 4
+# |                                         ^
+# | <stdin>:1868:1: note: non-matching line after previous match is here
+# |  %.capture_expr.18 = alloca i32, align 4
+# | ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/interchange_codegen.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |              .
+# |              .
+# |              .
+# |             74:  %j = alloca i32, align 4 
+# |             75:  %.capture_expr.5 = alloca i32, align 4 
+# |             76:  %.capture_expr.6 = alloca i32, align 4 
+# |             77:  %.new_step7 = alloca i32, align 4 
+# |             78:  %.diff8 = alloca i32, align 4 
+# |             79:  %.capture_expr.10 = alloca i32, align 4 
+# | next:186'0                                             {   search range start (exclusive)
+# |             80:  %.permuted_0.iv.j = alloca i32, align 4 
+# |             81:  %.permuted_1.iv.i = alloca i32, align 4 
+# |             82:  store i32 %start1, ptr %start1.addr, align 4 
+# | next:186'1       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |             83:  store i32 %start2, ptr %start2.addr, align 4 
+# |             84:  store i32 %end1, ptr %end1.addr, align 4 
+# |             85:  store i32 %end2, ptr %end2.addr, align 4 
+# |             86:  store i32 %step1, ptr %step1.addr, align 4 
+# |             87:  store i32 %step2, ptr %step2.addr, align 4 
+# |              .
+# |              .
+# |              .
+# |            223: for.end39: ; preds = %cond.end27 
+# |            224:  ret void 
+# |            225: } 
+# |            226:  
+# |            227: ; Function Attrs: mustprogress noinline nounwind optnone 
+# |            228: define dso_local void @foo3() #0 { 
+# | next:186'2                                 }         search range end (exclusive)
+# |            229: entry: 
+# |            230:  %.omp.iv = alloca i32, align 4 
+# |            231:  %tmp = alloca i32, align 4 
+# |            232:  %i = alloca i32, align 4 
+# |            233:  %j = alloca i32, align 4 
+# |              .
+# |              .
+# |              .
+# |            832:  %k = alloca i32, align 4 
+# |            833:  %.capture_expr.10 = alloca i32, align 4 
+# |            834:  %.capture_expr.11 = alloca i32, align 4 
+# |            835:  %.new_step12 = alloca i32, align 4 
+# |            836:  %.diff13 = alloca i32, align 4 
+# |            837:  %.capture_expr.15 = alloca i32, align 4 
+# | next:832'0                                             {   search range start (exclusive)
+# |            838:  %.capture_expr.18 = alloca i32, align 4 
+# |            839:  %.diff20 = alloca i32, align 4 
+# |            840:  %.capture_expr.22 = alloca i32, align 4 
+# |            841:  %.capture_expr.23 = alloca i32, align 4 
+# |            842:  %.capture_expr.25 = alloca i64, align 8 
+# | next:832'1       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |            843:  %i = alloca i32, align 4 
+# |            844:  %j = alloca i32, align 4 
+# |            845:  %.floor_0.iv.k = alloca i32, align 4 
+# |            846:  %.tile_0.iv.k = alloca i32, align 4 
+# |            847:  %tmp55 = alloca i32, align 4 
+# |              .
+# |              .
+# |              .
+# |           1839:  call void @__kmpc_barrier(ptr @3, i32 %0) 
+# |           1840:  ret void 
+# |           1841: } 
+# |           1842:  
+# |           1843: ; Function Attrs: mustprogress noinline nounwind optnone 
+# |           1844: define linkonce_odr void @_Z4foo8ILi64EEviii(i32 noundef %start, i32 noundef %end, i32 noundef %step) #0 comdat { 
+# | next:832'2                                                  }                                                                       search range end (exclusive)
+# |           1845: entry: 
+# |           1846:  %start.addr = alloca i32, align 4 
+# |           1847:  %end.addr = alloca i32, align 4 
+# |           1848:  %step.addr = alloca i32, align 4 
+# |           1849:  %.omp.iv = alloca i64, align 8 
+# |              .
+# |              .
+# |              .
+# |           1862:  %k = alloca i32, align 4 
+# |           1863:  %.capture_expr.10 = alloca i32, align 4 
+# |           1864:  %.capture_expr.11 = alloca i32, align 4 
+# |           1865:  %.new_step12 = alloca i32, align 4 
+# |           1866:  %.diff13 = alloca i32, align 4 
+# |           1867:  %.capture_expr.15 = alloca i32, align 4 
+# | next:1368'0                                            {   search range start (exclusive)
+# |           1868:  %.capture_expr.18 = alloca i32, align 4 
+# |           1869:  %.diff20 = alloca i32, align 4 
+# |           1870:  %.capture_expr.22 = alloca i32, align 4 
+# |           1871:  %.capture_expr.23 = alloca i32, align 4 
+# |           1872:  %.capture_expr.25 = alloca i64, align 8 
+# | next:1368'1      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |           1873:  %i = alloca i32, align 4 
+# |           1874:  %j = alloca i32, align 4 
+# |           1875:  %.floor_0.iv.k = alloca i32, align 4 
+# |           1876:  %.tile_0.iv.k = alloca i32, align 4 
+# |           1877:  %tmp55 = alloca i32, align 4 
+# |              .
+# |              .
+# |              .
+# |           2872:  
+# |           2873: ; Function Attrs: nounwind 
+# |           2874: declare void @__kmpc_for_static_init_8(ptr, i32, i32, ptr, ptr, ptr, ptr, i64, i64) #1 
+# |           2875:  
+# |           2876: ; Function Attrs: mustprogress noinline nounwind optnone 
+# |           2877: define dso_local void @foo9() #0 { 
+# | next:1368'2                                }         search range end (exclusive)
+# |           2878: entry: 
+# |           2879:  %arr = alloca [128 x double], align 16 
+# |           2880:  %c = alloca double, align 8 
+# |           2881:  %__range2 = alloca ptr, align 8 
+# |           2882:  %__end2 = alloca ptr, align 8 
+# |              .
+# |              .
+# |              .
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/tile_codegen.cpp (16 of 27365)
+******************** TEST 'Clang :: OpenMP/tile_codegen.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 3
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fclang-abi-compat=latest -std=c++20 -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen.cpp --check-prefix=CHECK1
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fclang-abi-compat=latest -std=c++20 -fopenmp -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen.cpp --check-prefix=CHECK1
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen.cpp:214:17: error: CHECK1-NEXT: is not on the line after the previous match
+# | // CHECK1-NEXT: store i32 [[START]], ptr [[START_ADDR]], align 4
+# |                 ^
+# | <stdin>:138:2: note: 'next' match was here
+# |  store i32 %start, ptr %start.addr, align 4
+# |  ^
+# | <stdin>:136:38: note: previous match ended here
+# |  %.floor_0.iv.i = alloca i32, align 4
+# |                                      ^
+# | <stdin>:137:1: note: non-matching line after previous match is here
+# |  %.tile_0.iv.i = alloca i32, align 4
+# | ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen.cpp:949:17: error: CHECK1-NEXT: is not on the line after the previous match
+# | // CHECK1-NEXT: store i32 [[START]], ptr [[START_ADDR]], align 4
+# |                 ^
+# | <stdin>:1026:2: note: 'next' match was here
+# |  store i32 %start, ptr %start.addr, align 4
+# |  ^
+# | <stdin>:1024:38: note: previous match ended here
+# |  %.floor_0.iv.i = alloca i32, align 4
+# |                                      ^
+# | <stdin>:1025:1: note: non-matching line after previous match is here
+# |  %.tile_0.iv.i = alloca i32, align 4
+# | ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen.cpp:2524:14: error: undefined variable: LOOP7
+# | // CHECK1: [[LOOP7]] = distinct !{[[LOOP7]], [[META5]]}
+# |              ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen.cpp:2524:37: error: undefined variable: LOOP7
+# | // CHECK1: [[LOOP7]] = distinct !{[[LOOP7]], [[META5]]}
+# |                                     ^
+# | <stdin>:1474:24: note: with "META5" equal to "!5"
+# | !6 = distinct !{!6, !5}
+# |                        ^
+# | <stdin>:1475:2: note: possible intended match here
+# | !7 = distinct !{!7, !5}
+# |  ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/tile_codegen.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |               .
+# |               .
+# |               .
+# |             131:  %.capture_expr. = alloca i32, align 4 
+# |             132:  %.capture_expr.1 = alloca i32, align 4 
+# |             133:  %.new_step = alloca i32, align 4 
+# |             134:  %.diff = alloca i32, align 4 
+# |             135:  %.capture_expr.2 = alloca i32, align 4 
+# |             136:  %.floor_0.iv.i = alloca i32, align 4 
+# | next:214'0                                           {   search range start (exclusive)
+# |             137:  %.tile_0.iv.i = alloca i32, align 4 
+# |             138:  store i32 %start, ptr %start.addr, align 4 
+# | next:214'1        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |             139:  store i32 %end, ptr %end.addr, align 4 
+# |             140:  store i32 %step, ptr %step.addr, align 4 
+# |             141:  %0 = load i32, ptr %start.addr, align 4 
+# |             142:  store i32 %0, ptr %i, align 4 
+# |             143:  %1 = load i32, ptr %start.addr, align 4 
+# |               .
+# |               .
+# |               .
+# |             268: if.end: ; preds = %cond.end30, %for.end22 
+# |             269:  ret void 
+# |             270: } 
+# |             271:  
+# |             272: ; Function Attrs: mustprogress noinline nounwind optnone 
+# |             273: define dso_local void @foo2(i32 noundef %start, i32 noundef %end, i32 noundef %step) #0 { 
+# | next:214'2                                   }                                                               search range end (exclusive)
+# |             274: entry: 
+# |             275:  %start.addr = alloca i32, align 4 
+# |             276:  %end.addr = alloca i32, align 4 
+# |             277:  %step.addr = alloca i32, align 4 
+# |             278:  %i = alloca i32, align 4 
+# |               .
+# |               .
+# |               .
+# |            1019:  %i = alloca i32, align 4 
+# |            1020:  %.capture_expr. = alloca i32, align 4 
+# |            1021:  %.capture_expr.1 = alloca i32, align 4 
+# |            1022:  %.diff = alloca i32, align 4 
+# |            1023:  %.capture_expr.2 = alloca i32, align 4 
+# |            1024:  %.floor_0.iv.i = alloca i32, align 4 
+# | next:949'0                                           {   search range start (exclusive)
+# |            1025:  %.tile_0.iv.i = alloca i32, align 4 
+# |            1026:  store i32 %start, ptr %start.addr, align 4 
+# | next:949'1        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |            1027:  store i32 %end, ptr %end.addr, align 4 
+# |            1028:  %0 = load i32, ptr %start.addr, align 4 
+# |            1029:  store i32 %0, ptr %i, align 4 
+# |            1030:  %1 = load i32, ptr %start.addr, align 4 
+# |            1031:  store i32 %1, ptr %.capture_expr., align 4 
+# |               .
+# |               .
+# |               .
+# |            1120: for.end22: ; preds = %for.cond 
+# |            1121:  ret void 
+# |            1122: } 
+# |            1123:  
+# |            1124: ; Function Attrs: mustprogress noinline nounwind optnone 
+# |            1125: define dso_local void @foo8(i32 noundef %a) #0 { 
+# | next:949'2                                   }                      search range end (exclusive)
+# |            1126: entry: 
+# |            1127:  %a.addr = alloca i32, align 4 
+# |            1128:  %i = alloca i32, align 4 
+# |            1129:  %.floor_0.iv.i = alloca i32, align 4 
+# |            1130:  %.tile_0.iv.i = alloca i32, align 4 
+# |               .
+# |               .
+# |               .
+# |            1469: !1 = !{!"clang version 24.0.0git (https://github.com/amad00r/llvm-project.git d0b46fbf3ac99e7fa5fa8ca0761e5332031d37d5)"} 
+# |            1470: !2 = !{} 
+# |            1471: !3 = !{i64 4} 
+# |            1472: !4 = distinct !{!4, !5} 
+# |            1473: !5 = !{!"llvm.loop.mustprogress"} 
+# |            1474: !6 = distinct !{!6, !5} 
+# | check:2524'0                           {   search range start (exclusive)
+# | check:2524'1                               error: match failed for invalid pattern
+# | check:2524'2                               undefined variable: LOOP7
+# | check:2524'3                               undefined variable: LOOP7
+# | check:2524'4                               with "META5" equal to "!5"
+# |            1475: !7 = distinct !{!7, !5} 
+# | check:2524'5      ?                        possible intended match
+# |            1476: !8 = distinct !{!8, !5} 
+# |            1477: !9 = distinct !{!9, !5} 
+# |            1478: !10 = distinct !{!10, !5} 
+# |            1479: !11 = distinct !{!11, !5} 
+# |            1480: !12 = distinct !{!12, !5} 
+# |               .
+# |               .
+# |               .
+# |            1493: !25 = distinct !{!25, !5} 
+# |            1494: !26 = !{i64 8} 
+# |            1495: !27 = distinct !{!27, !5} 
+# |            1496: !28 = distinct !{!28, !5} 
+# |            1497: !29 = distinct !{!29, !5} 
+# |            1498: !30 = distinct !{!30, !5} 
+# | check:2524'6                               } search range end (exclusive)
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: CIR/CodeGen/constructor-destructor-return-this.cpp (17 of 27365)
+******************** TEST 'Clang :: CIR/CodeGen/constructor-destructor-return-this.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 1
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/CIR/CodeGen/constructor-destructor-return-this.cpp -fclangir -emit-cir -o - -triple=aarch64-unknown-linux-gnu -fctor-dtor-return-this -Wno-inaccessible-base | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --check-prefix=CIRRET /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/CIR/CodeGen/constructor-destructor-return-this.cpp
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/CIR/CodeGen/constructor-destructor-return-this.cpp -fclangir -emit-cir -o - -triple=aarch64-unknown-linux-gnu -fctor-dtor-return-this -Wno-inaccessible-base
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --check-prefix=CIRRET /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/CIR/CodeGen/constructor-destructor-return-this.cpp
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/CIR/CodeGen/constructor-destructor-return-this.cpp:141:12: error: CIRRET: expected string not found in input
+# | // CIRRET: %[[FN:.*]] = cir.load {{.*}} : {{.*}}, !cir.ptr<!cir.func<(!cir.ptr<!rec_E>) -> !cir.ptr<!rec_E>>>
+# |            ^
+# | <stdin>:380:171: note: scanning from here
+# |  %3 = cir.call @_ZN1EC1Ev(%0) : (!cir.ptr<!rec_E> {llvm.align = 8 : i64, llvm.dereferenceable = 8 : i64, llvm.nonnull, llvm.noundef}) -> (!cir.ptr<!rec_E> {llvm.noundef}) loc(#loc50)
+# |                                                                                                                                                                           ^
+# | <stdin>:380:171: note: pattern attempts to capture variables: "FN"
+# |  %3 = cir.call @_ZN1EC1Ev(%0) : (!cir.ptr<!rec_E> {llvm.align = 8 : i64, llvm.dereferenceable = 8 : i64, llvm.nonnull, llvm.noundef}) -> (!cir.ptr<!rec_E> {llvm.noundef}) loc(#loc50)
+# |                                                                                                                                                                           ^
+# | <stdin>:389:2: note: possible intended match here
+# |  %9 = cir.call %8(%5) nothrow : (!cir.ptr<!cir.func<(!cir.ptr<!rec_E>) -> !cir.ptr<!rec_E>>>, !cir.ptr<!rec_E> {llvm.align = 8 : i64, llvm.dead_on_return = 8 : i64, llvm.dereferenceable = 8 : i64, llvm.nonnull, llvm.noundef}) -> (!cir.ptr<!rec_E> {llvm.noundef}) loc(#loc82)
+# |  ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/CIR/CodeGen/constructor-destructor-return-this.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |              .
+# |              .
+# |              .
+# |            375:  } loc(#loc76) 
+# |            376:  cir.func no_inline dso_local @_Z15test_destructorv() requires_call_conv_lowering attributes {mustprogress, nothrow, optnone} { 
+# |            377:  %0 = cir.alloca "ref.tmp0" align(8) : !cir.ptr<!rec_E> loc(#loc78) 
+# |            378:  %1 = cir.alloca "e1" align(8) init const : !cir.ptr<!cir.ptr<!rec_E>> loc(#loc79) 
+# |            379:  %2 = cir.alloca "e2" align(8) init : !cir.ptr<!cir.ptr<!rec_E>> loc(#loc80) 
+# |            380:  %3 = cir.call @_ZN1EC1Ev(%0) : (!cir.ptr<!rec_E> {llvm.align = 8 : i64, llvm.dereferenceable = 8 : i64, llvm.nonnull, llvm.noundef}) -> (!cir.ptr<!rec_E> {llvm.noundef}) loc(#loc50) 
+# | check:141'0                                                                                                                                                                              {               search range start (exclusive)
+# | check:141'1                                                                                                                                                                                              error: no match found in search range
+# | check:141'2                                                                                                                                                                                              pattern attempts to capture variables: "FN"
+# |            381:  cir.cleanup.scope { 
+# |            382:  cir.store align(8) %0, %1 : !cir.ptr<!rec_E>, !cir.ptr<!cir.ptr<!rec_E>> loc(#loc78) 
+# |            383:  %4 = cir.call @_Z4getev() : () -> (!cir.ptr<!rec_E> {llvm.noundef}) loc(#loc81) 
+# |            384:  cir.store align(8) %4, %2 : !cir.ptr<!rec_E>, !cir.ptr<!cir.ptr<!rec_E>> loc(#loc81) 
+# |            385:  %5 = cir.load align(8) %2 : !cir.ptr<!cir.ptr<!rec_E>>, !cir.ptr<!rec_E> loc(#loc56) 
+# |            386:  %6 = cir.vtable.get_vptr %5 : !cir.ptr<!rec_E> -> !cir.ptr<!cir.vptr> loc(#loc56) 
+# |            387:  %7 = cir.load align(8) %6 : !cir.ptr<!cir.vptr>, !cir.vptr loc(#loc56) 
+# |            388:  %8 = cir.vtable.get_virtual_fn %7[0] : !cir.vptr -> !cir.ptr<!cir.func<(!cir.ptr<!rec_E>) -> !cir.ptr<!rec_E>>> loc(#loc56) 
+# |            389:  %9 = cir.call %8(%5) nothrow : (!cir.ptr<!cir.func<(!cir.ptr<!rec_E>) -> !cir.ptr<!rec_E>>>, !cir.ptr<!rec_E> {llvm.align = 8 : i64, llvm.dead_on_return = 8 : i64, llvm.dereferenceable = 8 : i64, llvm.nonnull, llvm.noundef}) -> (!cir.ptr<!rec_E> {llvm.noundef}) loc(#loc82) 
+# | check:141'3      ?                                                                                                                                                                                                                                                                                   possible intended match
+# |            390:  cir.yield loc(#loc21) 
+# |            391:  } cleanup normal { 
+# |            392:  %4 = cir.call @_ZN1ED1Ev(%0) nothrow : (!cir.ptr<!rec_E> {llvm.align = 8 : i64, llvm.dead_on_return = 8 : i64, llvm.dereferenceable = 8 : i64, llvm.nonnull, llvm.noundef}) -> (!cir.ptr<!rec_E> {llvm.noundef}) loc(#loc82) 
+# |            393:  cir.yield loc(#loc21) 
+# |            394:  } loc(#loc21) 
+# |              .
+# |              .
+# |              .
+# |            465: #loc79 = loc(fused[#loc52, #loc51]) 
+# |            466: #loc80 = loc(fused[#loc53, #loc54]) 
+# |            467: #loc81 = loc(fused[#loc55, #loc54]) 
+# |            468: #loc82 = loc(fused[#loc57, #loc58]) 
+# |            469: #loc83 = loc(fused[#loc59, #loc60]) 
+# |            470: #loc84 = loc(fused[#loc61, #loc62]) 
+# | check:141'4                                         } search range end (exclusive)
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing: 
+FAIL: Clang :: OpenMP/split_codegen.cpp (18 of 27365)
+******************** TEST 'Clang :: OpenMP/split_codegen.cpp' FAILED ********************
+Exit Code: 1
+
+Command Output (stdout):
+--
+# RUN: at line 2
+/usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fclang-abi-compat=latest -std=c++20 -fopenmp -fopenmp-version=60 -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/split_codegen.cpp -o - | /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/split_codegen.cpp --check-prefix=CHECK1
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/clang -cc1 -internal-isystem /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/lib/clang/24/include -nostdsysteminc -verify -triple x86_64-pc-linux-gnu -fclang-abi-compat=latest -std=c++20 -fopenmp -fopenmp-version=60 -emit-llvm /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/split_codegen.cpp -o -
+# executed command: /usr/WS1/moyasarda1/gpu-kernel-versioning/build-tioga-3/bin/FileCheck --allow-unused-prefixes /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/split_codegen.cpp --check-prefix=CHECK1
+# .---command stderr------------
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/split_codegen.cpp:773:17: error: CHECK1-NEXT: is not on the line after the previous match
+# | // CHECK1-NEXT: store i32 [[N]], ptr [[N_ADDR]], align 4
+# |                 ^
+# | <stdin>:779:2: note: 'next' match was here
+# |  store i32 %n, ptr %n.addr, align 4
+# |  ^
+# | <stdin>:777:38: note: previous match ended here
+# |  %.split.iv.0.i = alloca i32, align 4
+# |                                      ^
+# | <stdin>:778:1: note: non-matching line after previous match is here
+# |  %.split.iv.1.i = alloca i32, align 4
+# | ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/split_codegen.cpp:1954:14: error: undefined variable: LOOP25
+# | // CHECK1: [[LOOP25]] = distinct !{[[LOOP25]], [[META5]]}
+# |              ^
+# | /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/split_codegen.cpp:1954:38: error: undefined variable: LOOP25
+# | // CHECK1: [[LOOP25]] = distinct !{[[LOOP25]], [[META5]]}
+# |                                      ^
+# | <stdin>:1091:26: note: with "META5" equal to "!5"
+# | !24 = distinct !{!24, !5}
+# |                          ^
+# | <stdin>:1092:3: note: possible intended match here
+# | !25 = distinct !{!25, !5}
+# |   ^
+# | 
+# | Input file: <stdin>
+# | Check file: /usr/WS1/moyasarda1/gpu-kernel-versioning/llvm-project-3/clang/test/OpenMP/split_codegen.cpp
+# | 
+# | -dump-input=help explains the following input dump.
+# | 
+# | Input was:
+# | <<<<<<
+# |               .
+# |               .
+# |               .
+# |             772:  %i = alloca i32, align 4 
+# |             773:  %.capture_expr. = alloca i32, align 4 
+# |             774:  %.diff = alloca i32, align 4 
+# |             775:  %.capture_expr.1 = alloca i32, align 4 
+# |             776:  %.omp.iv = alloca i32, align 4 
+# |             777:  %.split.iv.0.i = alloca i32, align 4 
+# | next:773'0                                           {   search range start (exclusive)
+# |             778:  %.split.iv.1.i = alloca i32, align 4 
+# |             779:  store i32 %n, ptr %n.addr, align 4 
+# | next:773'1        !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   error: match on wrong line
+# |             780:  store i32 0, ptr %i, align 4 
+# |             781:  %0 = load i32, ptr %n.addr, align 4 
+# |             782:  store i32 %0, ptr %.capture_expr., align 4 
+# |             783:  %1 = load i32, ptr %.capture_expr., align 4 
+# |             784:  %sub = sub i32 %1, 0 
+# |               .
+# |               .
+# |               .
+# |             857: for.end14: ; preds = %for.cond6 
+# |             858:  ret void 
+# |             859: } 
+# |             860:  
+# |             861: ; Function Attrs: mustprogress noinline nounwind optnone 
+# |             862: define dso_local void @split_decrement(i32 noundef %n) #0 { 
+# | next:773'2                                              }                      search range end (exclusive)
+# |             863: entry: 
+# |             864:  %n.addr = alloca i32, align 4 
+# |             865:  %i = alloca i32, align 4 
+# |             866:  %.capture_expr. = alloca i32, align 4 
+# |             867:  %.capture_expr.1 = alloca i32, align 4 
+# |               .
+# |               .
+# |               .
+# |            1086: !19 = distinct !{!19, !5} 
+# |            1087: !20 = distinct !{!20, !5} 
+# |            1088: !21 = distinct !{!21, !5} 
+# |            1089: !22 = distinct !{!22, !5} 
+# |            1090: !23 = distinct !{!23, !5} 
+# |            1091: !24 = distinct !{!24, !5} 
+# | check:1954'0                             {   search range start (exclusive)
+# | check:1954'1                                 error: match failed for invalid pattern
+# | check:1954'2                                 undefined variable: LOOP25
+# | check:1954'3                                 undefined variable: LOOP25
+# | check:1954'4                                 with "META5" equal to "!5"
+# |            1092: !25 = distinct !{!25, !5} 
+# | check:1954'5       ?                         possible intended match
+# |            1093: !26 = distinct !{!26, !5} 
+# |            1094: !27 = distinct !{!27, !5} 
+# |            1095: !28 = distinct !{!28, !5} 
+# |            1096: !29 = distinct !{!29, !5} 
+# |            1097: !30 = distinct !{!30, !5} 
+# | check:1954'6                               } search range end (exclusive)
+# | >>>>>>
+# `-----------------------------
+# error: command failed with exit status: 1
+
+--
+
+********************
+Testing:  0.. 10.. 20.. 30.. 40.. 50.. 60.. 70.. 80.. 90.. 
+********************
+Failed Tests (18):
+  Clang :: CIR/CodeGen/constructor-destructor-return-this.cpp
+  Clang :: OpenMP/bug60602.cpp
+  Clang :: OpenMP/fuse_codegen.cpp
+  Clang :: OpenMP/interchange_codegen.cpp
+  Clang :: OpenMP/loop_collapse_codegen.cpp
+  Clang :: OpenMP/loop_transform_iv.c
+  Clang :: OpenMP/reverse_codegen.cpp
+  Clang :: OpenMP/split_codegen.cpp
+  Clang :: OpenMP/stripe_codegen.cpp
+  Clang :: OpenMP/tile_codegen.cpp
+  Clang :: OpenMP/tile_codegen_for_dependent.cpp
+  Clang :: OpenMP/tile_codegen_tile_for.cpp
+  Clang :: OpenMP/unroll_codegen_for_collapse_outer.cpp
+  Clang :: OpenMP/unroll_codegen_for_partial.cpp
+  Clang :: OpenMP/unroll_codegen_parallel_for_factor.cpp
+  Clang :: OpenMP/unroll_codegen_tile_for.cpp
+  Clang :: OpenMP/unroll_codegen_unroll_for.cpp
+  Clang :: OpenMP/unroll_codegen_unroll_for_attr.cpp
+
+
+Testing Time: 93.78s
+
+Total Discovered Tests: 56628
+  Skipped          :     5 (0.01%)
+  Unsupported      :   259 (0.46%)
+  Passed           : 56316 (99.45%)
+  Expectedly Failed:    30 (0.05%)
+  Failed           :    18 (0.03%)
+FAILED: tools/clang/test/CMakeFiles/check-clang /usr/workspace/moyasarda1/gpu-kernel-versioning/build-tioga-3/tools/clang/test/CMakeFiles/check-clang 
+cd /usr/workspace/moyasarda1/gpu-kernel-versioning/build-tioga-3/tools/clang/test && /usr/tce/bin/python3 /usr/workspace/moyasarda1/gpu-kernel-versioning/build-tioga-3/./bin/llvm-lit -sv /usr/workspace/moyasarda1/gpu-kernel-versioning/build-tioga-3/tools/clang/test
+ninja: build stopped: subcommand failed.

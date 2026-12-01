@@ -119,17 +119,18 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[I:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// NORM-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// NORM-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// NORM-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // NORM-NEXT:    [[REF_TMP:%.*]] = alloca [[STRUCT_POINT]], align 4
-// NORM-NEXT:    [[REF_TMP10:%.*]] = alloca [[STRUCT_POINT]], align 4
+// NORM-NEXT:    [[REF_TMP17:%.*]] = alloca [[STRUCT_POINT]], align 4
 // NORM-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[N]], ptr [[N_ADDR]], align 8
@@ -142,90 +143,103 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// NORM-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 0, ptr [[I]], align 4
-// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// NORM-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// NORM-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// NORM:       omp.precond.then:
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// NORM-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1:[0-9]+]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// NORM-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// NORM-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// NORM-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// NORM-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // NORM:       cond.true:
-// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // NORM-NEXT:    br label [[COND_END:%.*]]
 // NORM:       cond.false:
-// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// NORM-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // NORM-NEXT:    br label [[COND_END]]
 // NORM:       cond.end:
-// NORM-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// NORM-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// NORM-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// NORM-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 0, ptr [[I]], align 4
+// NORM-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// NORM-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// NORM-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// NORM:       omp.precond.then:
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// NORM-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1:[0-9]+]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// NORM-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// NORM:       cond.true8:
+// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    br label [[COND_END10:%.*]]
+// NORM:       cond.false9:
+// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    br label [[COND_END10]]
+// NORM:       cond.end10:
+// NORM-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// NORM-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // NORM:       omp.inner.for.cond:
-// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// NORM-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// NORM-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// NORM:       omp.inner.for.body:
 // NORM-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// NORM-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// NORM-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// NORM-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// NORM-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// NORM:       omp.inner.for.body:
+// NORM-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// NORM-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// NORM-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // NORM-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // NORM:       omp.body.continue:
 // NORM-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // NORM:       omp.inner.for.inc:
-// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// NORM-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// NORM-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // NORM:       omp.inner.for.end:
 // NORM-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // NORM:       omp.loop.exit:
-// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// NORM-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// NORM-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// NORM-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// NORM-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2:[0-9]+]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// NORM-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// NORM-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// NORM-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// NORM-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// NORM-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// NORM-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2:[0-9]+]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // NORM-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // NORM-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // NORM-NEXT:    ]
 // NORM:       .omp.reduction.case1:
-// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointplERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
+// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointplERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
 // NORM-NEXT:    store i64 [[CALL]], ptr [[REF_TMP]], align 4
-// NORM-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
-// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
+// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.case2:
-// NORM-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// NORM-NEXT:    [[CALL11:%.*]] = call i64 @_ZNK5PointplERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// NORM-NEXT:    store i64 [[CALL11]], ptr [[REF_TMP10]], align 4
-// NORM-NEXT:    [[CALL12:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP10]])
-// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[CALL18:%.*]] = call i64 @_ZNK5PointplERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// NORM-NEXT:    store i64 [[CALL18]], ptr [[REF_TMP17]], align 4
+// NORM-NEXT:    [[CALL19:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP17]])
+// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.default:
 // NORM-NEXT:    br label [[OMP_PRECOND_END]]
@@ -264,17 +278,18 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[I:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// NORM-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// NORM-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// NORM-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // NORM-NEXT:    [[REF_TMP:%.*]] = alloca [[STRUCT_POINT]], align 4
-// NORM-NEXT:    [[REF_TMP10:%.*]] = alloca [[STRUCT_POINT]], align 4
+// NORM-NEXT:    [[REF_TMP17:%.*]] = alloca [[STRUCT_POINT]], align 4
 // NORM-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[N]], ptr [[N_ADDR]], align 8
@@ -287,90 +302,103 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// NORM-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 0, ptr [[I]], align 4
-// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// NORM-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// NORM-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// NORM:       omp.precond.then:
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// NORM-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// NORM-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// NORM-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// NORM-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// NORM-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // NORM:       cond.true:
-// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // NORM-NEXT:    br label [[COND_END:%.*]]
 // NORM:       cond.false:
-// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// NORM-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // NORM-NEXT:    br label [[COND_END]]
 // NORM:       cond.end:
-// NORM-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// NORM-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// NORM-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// NORM-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 0, ptr [[I]], align 4
+// NORM-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// NORM-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// NORM-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// NORM:       omp.precond.then:
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// NORM-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// NORM-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// NORM:       cond.true8:
+// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    br label [[COND_END10:%.*]]
+// NORM:       cond.false9:
+// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    br label [[COND_END10]]
+// NORM:       cond.end10:
+// NORM-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// NORM-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // NORM:       omp.inner.for.cond:
-// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// NORM-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// NORM-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// NORM:       omp.inner.for.body:
 // NORM-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// NORM-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// NORM-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// NORM-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// NORM-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// NORM:       omp.inner.for.body:
+// NORM-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// NORM-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// NORM-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // NORM-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // NORM:       omp.body.continue:
 // NORM-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // NORM:       omp.inner.for.inc:
-// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// NORM-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// NORM-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // NORM:       omp.inner.for.end:
 // NORM-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // NORM:       omp.loop.exit:
-// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// NORM-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// NORM-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// NORM-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// NORM-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.1.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// NORM-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// NORM-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// NORM-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// NORM-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// NORM-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// NORM-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.1.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // NORM-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // NORM-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // NORM-NEXT:    ]
 // NORM:       .omp.reduction.case1:
-// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointplERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
+// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointplERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
 // NORM-NEXT:    store i64 [[CALL]], ptr [[REF_TMP]], align 4
-// NORM-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
-// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
+// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.case2:
-// NORM-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// NORM-NEXT:    [[CALL11:%.*]] = call i64 @_ZNK5PointplERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// NORM-NEXT:    store i64 [[CALL11]], ptr [[REF_TMP10]], align 4
-// NORM-NEXT:    [[CALL12:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP10]])
-// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[CALL18:%.*]] = call i64 @_ZNK5PointplERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// NORM-NEXT:    store i64 [[CALL18]], ptr [[REF_TMP17]], align 4
+// NORM-NEXT:    [[CALL19:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP17]])
+// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.default:
 // NORM-NEXT:    br label [[OMP_PRECOND_END]]
@@ -409,17 +437,18 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[I:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// NORM-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// NORM-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// NORM-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // NORM-NEXT:    [[REF_TMP:%.*]] = alloca [[STRUCT_POINT]], align 4
-// NORM-NEXT:    [[REF_TMP10:%.*]] = alloca [[STRUCT_POINT]], align 4
+// NORM-NEXT:    [[REF_TMP17:%.*]] = alloca [[STRUCT_POINT]], align 4
 // NORM-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[N]], ptr [[N_ADDR]], align 8
@@ -432,90 +461,103 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// NORM-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 0, ptr [[I]], align 4
-// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// NORM-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// NORM-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// NORM:       omp.precond.then:
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// NORM-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// NORM-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// NORM-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// NORM-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// NORM-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // NORM:       cond.true:
-// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // NORM-NEXT:    br label [[COND_END:%.*]]
 // NORM:       cond.false:
-// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// NORM-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // NORM-NEXT:    br label [[COND_END]]
 // NORM:       cond.end:
-// NORM-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// NORM-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// NORM-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// NORM-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 0, ptr [[I]], align 4
+// NORM-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// NORM-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// NORM-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// NORM:       omp.precond.then:
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// NORM-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// NORM-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// NORM:       cond.true8:
+// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    br label [[COND_END10:%.*]]
+// NORM:       cond.false9:
+// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    br label [[COND_END10]]
+// NORM:       cond.end10:
+// NORM-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// NORM-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // NORM:       omp.inner.for.cond:
-// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// NORM-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// NORM-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// NORM:       omp.inner.for.body:
 // NORM-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// NORM-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// NORM-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// NORM-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// NORM-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// NORM:       omp.inner.for.body:
+// NORM-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// NORM-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// NORM-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // NORM-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // NORM:       omp.body.continue:
 // NORM-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // NORM:       omp.inner.for.inc:
-// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// NORM-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// NORM-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // NORM:       omp.inner.for.end:
 // NORM-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // NORM:       omp.loop.exit:
-// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// NORM-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// NORM-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// NORM-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// NORM-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.2.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// NORM-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// NORM-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// NORM-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// NORM-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// NORM-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// NORM-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.2.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // NORM-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // NORM-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // NORM-NEXT:    ]
 // NORM:       .omp.reduction.case1:
-// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointmlERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
+// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointmlERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
 // NORM-NEXT:    store i64 [[CALL]], ptr [[REF_TMP]], align 4
-// NORM-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
-// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
+// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.case2:
-// NORM-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// NORM-NEXT:    [[CALL11:%.*]] = call i64 @_ZNK5PointmlERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// NORM-NEXT:    store i64 [[CALL11]], ptr [[REF_TMP10]], align 4
-// NORM-NEXT:    [[CALL12:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP10]])
-// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[CALL18:%.*]] = call i64 @_ZNK5PointmlERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// NORM-NEXT:    store i64 [[CALL18]], ptr [[REF_TMP17]], align 4
+// NORM-NEXT:    [[CALL19:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP17]])
+// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.default:
 // NORM-NEXT:    br label [[OMP_PRECOND_END]]
@@ -554,17 +596,18 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[I:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// NORM-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// NORM-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// NORM-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // NORM-NEXT:    [[REF_TMP:%.*]] = alloca [[STRUCT_POINT]], align 4
-// NORM-NEXT:    [[REF_TMP10:%.*]] = alloca [[STRUCT_POINT]], align 4
+// NORM-NEXT:    [[REF_TMP17:%.*]] = alloca [[STRUCT_POINT]], align 4
 // NORM-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[N]], ptr [[N_ADDR]], align 8
@@ -577,90 +620,103 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// NORM-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 0, ptr [[I]], align 4
-// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// NORM-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// NORM-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// NORM:       omp.precond.then:
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// NORM-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// NORM-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// NORM-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// NORM-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// NORM-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // NORM:       cond.true:
-// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // NORM-NEXT:    br label [[COND_END:%.*]]
 // NORM:       cond.false:
-// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// NORM-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // NORM-NEXT:    br label [[COND_END]]
 // NORM:       cond.end:
-// NORM-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// NORM-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// NORM-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// NORM-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 0, ptr [[I]], align 4
+// NORM-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// NORM-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// NORM-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// NORM:       omp.precond.then:
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// NORM-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// NORM-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// NORM:       cond.true8:
+// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    br label [[COND_END10:%.*]]
+// NORM:       cond.false9:
+// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    br label [[COND_END10]]
+// NORM:       cond.end10:
+// NORM-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// NORM-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // NORM:       omp.inner.for.cond:
-// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// NORM-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// NORM-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// NORM:       omp.inner.for.body:
 // NORM-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// NORM-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// NORM-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// NORM-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// NORM-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// NORM:       omp.inner.for.body:
+// NORM-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// NORM-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// NORM-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // NORM-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // NORM:       omp.body.continue:
 // NORM-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // NORM:       omp.inner.for.inc:
-// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// NORM-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// NORM-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // NORM:       omp.inner.for.end:
 // NORM-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // NORM:       omp.loop.exit:
-// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// NORM-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// NORM-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// NORM-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// NORM-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.3.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// NORM-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// NORM-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// NORM-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// NORM-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// NORM-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// NORM-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.3.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // NORM-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // NORM-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // NORM-NEXT:    ]
 // NORM:       .omp.reduction.case1:
-// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointanERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
+// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointanERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
 // NORM-NEXT:    store i64 [[CALL]], ptr [[REF_TMP]], align 4
-// NORM-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
-// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
+// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.case2:
-// NORM-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// NORM-NEXT:    [[CALL11:%.*]] = call i64 @_ZNK5PointanERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// NORM-NEXT:    store i64 [[CALL11]], ptr [[REF_TMP10]], align 4
-// NORM-NEXT:    [[CALL12:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP10]])
-// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[CALL18:%.*]] = call i64 @_ZNK5PointanERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// NORM-NEXT:    store i64 [[CALL18]], ptr [[REF_TMP17]], align 4
+// NORM-NEXT:    [[CALL19:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP17]])
+// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.default:
 // NORM-NEXT:    br label [[OMP_PRECOND_END]]
@@ -699,17 +755,18 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[I:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// NORM-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// NORM-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// NORM-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // NORM-NEXT:    [[REF_TMP:%.*]] = alloca [[STRUCT_POINT]], align 4
-// NORM-NEXT:    [[REF_TMP10:%.*]] = alloca [[STRUCT_POINT]], align 4
+// NORM-NEXT:    [[REF_TMP17:%.*]] = alloca [[STRUCT_POINT]], align 4
 // NORM-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[N]], ptr [[N_ADDR]], align 8
@@ -722,90 +779,103 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// NORM-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 0, ptr [[I]], align 4
-// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// NORM-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// NORM-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// NORM:       omp.precond.then:
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// NORM-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// NORM-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// NORM-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// NORM-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// NORM-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // NORM:       cond.true:
-// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // NORM-NEXT:    br label [[COND_END:%.*]]
 // NORM:       cond.false:
-// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// NORM-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // NORM-NEXT:    br label [[COND_END]]
 // NORM:       cond.end:
-// NORM-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// NORM-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// NORM-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// NORM-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 0, ptr [[I]], align 4
+// NORM-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// NORM-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// NORM-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// NORM:       omp.precond.then:
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// NORM-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// NORM-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// NORM:       cond.true8:
+// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    br label [[COND_END10:%.*]]
+// NORM:       cond.false9:
+// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    br label [[COND_END10]]
+// NORM:       cond.end10:
+// NORM-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// NORM-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // NORM:       omp.inner.for.cond:
-// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// NORM-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// NORM-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// NORM:       omp.inner.for.body:
 // NORM-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// NORM-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// NORM-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// NORM-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// NORM-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// NORM:       omp.inner.for.body:
+// NORM-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// NORM-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// NORM-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // NORM-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // NORM:       omp.body.continue:
 // NORM-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // NORM:       omp.inner.for.inc:
-// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// NORM-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// NORM-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // NORM:       omp.inner.for.end:
 // NORM-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // NORM:       omp.loop.exit:
-// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// NORM-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// NORM-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// NORM-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// NORM-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.4.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// NORM-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// NORM-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// NORM-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// NORM-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// NORM-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// NORM-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.4.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // NORM-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // NORM-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // NORM-NEXT:    ]
 // NORM:       .omp.reduction.case1:
-// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointorERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
+// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointorERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
 // NORM-NEXT:    store i64 [[CALL]], ptr [[REF_TMP]], align 4
-// NORM-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
-// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
+// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.case2:
-// NORM-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// NORM-NEXT:    [[CALL11:%.*]] = call i64 @_ZNK5PointorERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// NORM-NEXT:    store i64 [[CALL11]], ptr [[REF_TMP10]], align 4
-// NORM-NEXT:    [[CALL12:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP10]])
-// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[CALL18:%.*]] = call i64 @_ZNK5PointorERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// NORM-NEXT:    store i64 [[CALL18]], ptr [[REF_TMP17]], align 4
+// NORM-NEXT:    [[CALL19:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP17]])
+// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.default:
 // NORM-NEXT:    br label [[OMP_PRECOND_END]]
@@ -844,17 +914,18 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[I:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// NORM-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// NORM-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// NORM-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // NORM-NEXT:    [[REF_TMP:%.*]] = alloca [[STRUCT_POINT]], align 4
-// NORM-NEXT:    [[REF_TMP10:%.*]] = alloca [[STRUCT_POINT]], align 4
+// NORM-NEXT:    [[REF_TMP17:%.*]] = alloca [[STRUCT_POINT]], align 4
 // NORM-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[N]], ptr [[N_ADDR]], align 8
@@ -867,90 +938,103 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// NORM-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 0, ptr [[I]], align 4
-// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// NORM-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// NORM-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// NORM:       omp.precond.then:
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// NORM-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// NORM-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// NORM-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// NORM-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// NORM-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // NORM:       cond.true:
-// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // NORM-NEXT:    br label [[COND_END:%.*]]
 // NORM:       cond.false:
-// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// NORM-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // NORM-NEXT:    br label [[COND_END]]
 // NORM:       cond.end:
-// NORM-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// NORM-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// NORM-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// NORM-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 0, ptr [[I]], align 4
+// NORM-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// NORM-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// NORM-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// NORM:       omp.precond.then:
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// NORM-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// NORM-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// NORM:       cond.true8:
+// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    br label [[COND_END10:%.*]]
+// NORM:       cond.false9:
+// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    br label [[COND_END10]]
+// NORM:       cond.end10:
+// NORM-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// NORM-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // NORM:       omp.inner.for.cond:
-// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// NORM-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// NORM-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// NORM:       omp.inner.for.body:
 // NORM-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// NORM-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// NORM-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// NORM-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// NORM-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// NORM:       omp.inner.for.body:
+// NORM-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// NORM-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// NORM-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // NORM-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // NORM:       omp.body.continue:
 // NORM-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // NORM:       omp.inner.for.inc:
-// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// NORM-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// NORM-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // NORM:       omp.inner.for.end:
 // NORM-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // NORM:       omp.loop.exit:
-// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// NORM-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// NORM-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// NORM-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// NORM-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.5.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// NORM-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// NORM-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// NORM-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// NORM-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// NORM-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// NORM-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.5.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // NORM-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // NORM-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // NORM-NEXT:    ]
 // NORM:       .omp.reduction.case1:
-// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointeoERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
+// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointeoERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
 // NORM-NEXT:    store i64 [[CALL]], ptr [[REF_TMP]], align 4
-// NORM-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
-// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
+// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.case2:
-// NORM-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// NORM-NEXT:    [[CALL11:%.*]] = call i64 @_ZNK5PointeoERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// NORM-NEXT:    store i64 [[CALL11]], ptr [[REF_TMP10]], align 4
-// NORM-NEXT:    [[CALL12:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP10]])
-// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[CALL18:%.*]] = call i64 @_ZNK5PointeoERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// NORM-NEXT:    store i64 [[CALL18]], ptr [[REF_TMP17]], align 4
+// NORM-NEXT:    [[CALL19:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP17]])
+// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.default:
 // NORM-NEXT:    br label [[OMP_PRECOND_END]]
@@ -989,17 +1073,18 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[I:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// NORM-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// NORM-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// NORM-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // NORM-NEXT:    [[REF_TMP:%.*]] = alloca [[STRUCT_POINT]], align 4
-// NORM-NEXT:    [[REF_TMP10:%.*]] = alloca [[STRUCT_POINT]], align 4
+// NORM-NEXT:    [[REF_TMP17:%.*]] = alloca [[STRUCT_POINT]], align 4
 // NORM-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[N]], ptr [[N_ADDR]], align 8
@@ -1012,90 +1097,103 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// NORM-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 0, ptr [[I]], align 4
-// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// NORM-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// NORM-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// NORM:       omp.precond.then:
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// NORM-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// NORM-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// NORM-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// NORM-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// NORM-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // NORM:       cond.true:
-// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // NORM-NEXT:    br label [[COND_END:%.*]]
 // NORM:       cond.false:
-// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// NORM-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // NORM-NEXT:    br label [[COND_END]]
 // NORM:       cond.end:
-// NORM-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// NORM-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// NORM-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// NORM-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 0, ptr [[I]], align 4
+// NORM-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// NORM-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// NORM-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// NORM:       omp.precond.then:
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// NORM-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// NORM-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// NORM:       cond.true8:
+// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    br label [[COND_END10:%.*]]
+// NORM:       cond.false9:
+// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    br label [[COND_END10]]
+// NORM:       cond.end10:
+// NORM-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// NORM-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // NORM:       omp.inner.for.cond:
-// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// NORM-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// NORM-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// NORM:       omp.inner.for.body:
 // NORM-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// NORM-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// NORM-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// NORM-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// NORM-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// NORM:       omp.inner.for.body:
+// NORM-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// NORM-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// NORM-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // NORM-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // NORM:       omp.body.continue:
 // NORM-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // NORM:       omp.inner.for.inc:
-// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// NORM-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// NORM-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // NORM:       omp.inner.for.end:
 // NORM-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // NORM:       omp.loop.exit:
-// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// NORM-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// NORM-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// NORM-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// NORM-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.6.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// NORM-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// NORM-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// NORM-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// NORM-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// NORM-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// NORM-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.6.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // NORM-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // NORM-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // NORM-NEXT:    ]
 // NORM:       .omp.reduction.case1:
-// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointaaERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
+// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointaaERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
 // NORM-NEXT:    store i64 [[CALL]], ptr [[REF_TMP]], align 4
-// NORM-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
-// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
+// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.case2:
-// NORM-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// NORM-NEXT:    [[CALL11:%.*]] = call i64 @_ZNK5PointaaERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// NORM-NEXT:    store i64 [[CALL11]], ptr [[REF_TMP10]], align 4
-// NORM-NEXT:    [[CALL12:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP10]])
-// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[CALL18:%.*]] = call i64 @_ZNK5PointaaERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// NORM-NEXT:    store i64 [[CALL18]], ptr [[REF_TMP17]], align 4
+// NORM-NEXT:    [[CALL19:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP17]])
+// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.default:
 // NORM-NEXT:    br label [[OMP_PRECOND_END]]
@@ -1134,17 +1232,18 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[I:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// NORM-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// NORM-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// NORM-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// NORM-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // NORM-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // NORM-NEXT:    [[REF_TMP:%.*]] = alloca [[STRUCT_POINT]], align 4
-// NORM-NEXT:    [[REF_TMP10:%.*]] = alloca [[STRUCT_POINT]], align 4
+// NORM-NEXT:    [[REF_TMP17:%.*]] = alloca [[STRUCT_POINT]], align 4
 // NORM-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
 // NORM-NEXT:    store ptr [[N]], ptr [[N_ADDR]], align 8
@@ -1157,90 +1256,103 @@ void foo(int N, Point const *Points) {
 // NORM-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // NORM-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// NORM-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 0, ptr [[I]], align 4
-// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// NORM-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// NORM-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// NORM:       omp.precond.then:
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// NORM-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// NORM-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// NORM-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// NORM-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// NORM-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// NORM-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // NORM:       cond.true:
-// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // NORM-NEXT:    br label [[COND_END:%.*]]
 // NORM:       cond.false:
-// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// NORM-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// NORM-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// NORM-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // NORM-NEXT:    br label [[COND_END]]
 // NORM:       cond.end:
-// NORM-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// NORM-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// NORM-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// NORM-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// NORM-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 0, ptr [[I]], align 4
+// NORM-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// NORM-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// NORM-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// NORM:       omp.precond.then:
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// NORM-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// NORM-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// NORM-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// NORM-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// NORM-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// NORM:       cond.true8:
+// NORM-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// NORM-NEXT:    br label [[COND_END10:%.*]]
+// NORM:       cond.false9:
+// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    br label [[COND_END10]]
+// NORM:       cond.end10:
+// NORM-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// NORM-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// NORM-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // NORM:       omp.inner.for.cond:
-// NORM-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// NORM-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// NORM-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// NORM-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// NORM:       omp.inner.for.body:
 // NORM-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// NORM-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// NORM-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// NORM-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// NORM-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// NORM-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// NORM-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// NORM-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// NORM:       omp.inner.for.body:
+// NORM-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// NORM-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// NORM-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// NORM-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // NORM-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // NORM:       omp.body.continue:
 // NORM-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // NORM:       omp.inner.for.inc:
-// NORM-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// NORM-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// NORM-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// NORM-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// NORM-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // NORM-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // NORM:       omp.inner.for.end:
 // NORM-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // NORM:       omp.loop.exit:
-// NORM-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// NORM-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// NORM-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// NORM-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// NORM-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.7.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// NORM-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// NORM-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// NORM-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// NORM-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// NORM-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// NORM-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// NORM-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.7.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // NORM-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // NORM-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // NORM-NEXT:    ]
 // NORM:       .omp.reduction.case1:
-// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointooERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
+// NORM-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointooERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
 // NORM-NEXT:    store i64 [[CALL]], ptr [[REF_TMP]], align 4
-// NORM-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
-// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// NORM-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
+// NORM-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.case2:
-// NORM-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// NORM-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// NORM-NEXT:    [[CALL11:%.*]] = call i64 @_ZNK5PointooERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// NORM-NEXT:    store i64 [[CALL11]], ptr [[REF_TMP10]], align 4
-// NORM-NEXT:    [[CALL12:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP10]])
-// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// NORM-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// NORM-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// NORM-NEXT:    [[CALL18:%.*]] = call i64 @_ZNK5PointooERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// NORM-NEXT:    store i64 [[CALL18]], ptr [[REF_TMP17]], align 4
+// NORM-NEXT:    [[CALL19:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP17]])
+// NORM-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // NORM-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // NORM:       .omp.reduction.default:
 // NORM-NEXT:    br label [[OMP_PRECOND_END]]
@@ -1322,14 +1434,15 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[I:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// COMP-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// COMP-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// COMP-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // COMP-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // COMP-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
@@ -1343,86 +1456,99 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// COMP-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 0, ptr [[I]], align 4
-// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// COMP-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// COMP-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// COMP:       omp.precond.then:
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// COMP-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1:[0-9]+]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// COMP-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// COMP-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// COMP-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// COMP-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // COMP:       cond.true:
-// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // COMP-NEXT:    br label [[COND_END:%.*]]
 // COMP:       cond.false:
-// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// COMP-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // COMP-NEXT:    br label [[COND_END]]
 // COMP:       cond.end:
-// COMP-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// COMP-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// COMP-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// COMP-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 0, ptr [[I]], align 4
+// COMP-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// COMP-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// COMP-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// COMP:       omp.precond.then:
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// COMP-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1:[0-9]+]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// COMP-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// COMP:       cond.true8:
+// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    br label [[COND_END10:%.*]]
+// COMP:       cond.false9:
+// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    br label [[COND_END10]]
+// COMP:       cond.end10:
+// COMP-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// COMP-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // COMP:       omp.inner.for.cond:
-// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// COMP-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// COMP-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// COMP:       omp.inner.for.body:
 // COMP-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// COMP-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// COMP-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// COMP-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// COMP-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// COMP:       omp.inner.for.body:
+// COMP-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// COMP-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// COMP-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // COMP-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // COMP:       omp.body.continue:
 // COMP-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // COMP:       omp.inner.for.inc:
-// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// COMP-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// COMP-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // COMP:       omp.inner.for.end:
 // COMP-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // COMP:       omp.loop.exit:
-// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// COMP-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// COMP-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// COMP-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// COMP-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2:[0-9]+]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// COMP-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// COMP-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// COMP-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// COMP-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// COMP-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// COMP-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2:[0-9]+]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // COMP-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // COMP-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // COMP-NEXT:    ]
 // COMP:       .omp.reduction.case1:
-// COMP-NEXT:    [[CALL:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointpLERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    [[CALL:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointpLERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.case2:
-// COMP-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// COMP-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointpLERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointpLERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.default:
 // COMP-NEXT:    br label [[OMP_PRECOND_END]]
@@ -1458,14 +1584,15 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[I:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// COMP-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// COMP-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// COMP-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // COMP-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // COMP-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
@@ -1479,86 +1606,99 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// COMP-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 0, ptr [[I]], align 4
-// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// COMP-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// COMP-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// COMP:       omp.precond.then:
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// COMP-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// COMP-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// COMP-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// COMP-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// COMP-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // COMP:       cond.true:
-// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // COMP-NEXT:    br label [[COND_END:%.*]]
 // COMP:       cond.false:
-// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// COMP-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // COMP-NEXT:    br label [[COND_END]]
 // COMP:       cond.end:
-// COMP-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// COMP-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// COMP-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// COMP-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 0, ptr [[I]], align 4
+// COMP-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// COMP-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// COMP-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// COMP:       omp.precond.then:
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// COMP-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// COMP-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// COMP:       cond.true8:
+// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    br label [[COND_END10:%.*]]
+// COMP:       cond.false9:
+// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    br label [[COND_END10]]
+// COMP:       cond.end10:
+// COMP-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// COMP-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // COMP:       omp.inner.for.cond:
-// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// COMP-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// COMP-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// COMP:       omp.inner.for.body:
 // COMP-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// COMP-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// COMP-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// COMP-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// COMP-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// COMP:       omp.inner.for.body:
+// COMP-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// COMP-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// COMP-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // COMP-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // COMP:       omp.body.continue:
 // COMP-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // COMP:       omp.inner.for.inc:
-// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// COMP-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// COMP-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // COMP:       omp.inner.for.end:
 // COMP-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // COMP:       omp.loop.exit:
-// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// COMP-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// COMP-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// COMP-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// COMP-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.1.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// COMP-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// COMP-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// COMP-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// COMP-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// COMP-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// COMP-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.1.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // COMP-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // COMP-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // COMP-NEXT:    ]
 // COMP:       .omp.reduction.case1:
-// COMP-NEXT:    [[CALL:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointpLERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    [[CALL:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointpLERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.case2:
-// COMP-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// COMP-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointpLERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointpLERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.default:
 // COMP-NEXT:    br label [[OMP_PRECOND_END]]
@@ -1594,14 +1734,15 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[I:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// COMP-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// COMP-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// COMP-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // COMP-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // COMP-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
@@ -1615,86 +1756,99 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// COMP-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 0, ptr [[I]], align 4
-// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// COMP-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// COMP-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// COMP:       omp.precond.then:
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// COMP-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// COMP-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// COMP-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// COMP-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// COMP-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // COMP:       cond.true:
-// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // COMP-NEXT:    br label [[COND_END:%.*]]
 // COMP:       cond.false:
-// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// COMP-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // COMP-NEXT:    br label [[COND_END]]
 // COMP:       cond.end:
-// COMP-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// COMP-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// COMP-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// COMP-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 0, ptr [[I]], align 4
+// COMP-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// COMP-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// COMP-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// COMP:       omp.precond.then:
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// COMP-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// COMP-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// COMP:       cond.true8:
+// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    br label [[COND_END10:%.*]]
+// COMP:       cond.false9:
+// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    br label [[COND_END10]]
+// COMP:       cond.end10:
+// COMP-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// COMP-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // COMP:       omp.inner.for.cond:
-// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// COMP-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// COMP-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// COMP:       omp.inner.for.body:
 // COMP-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// COMP-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// COMP-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// COMP-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// COMP-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// COMP:       omp.inner.for.body:
+// COMP-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// COMP-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// COMP-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // COMP-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // COMP:       omp.body.continue:
 // COMP-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // COMP:       omp.inner.for.inc:
-// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// COMP-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// COMP-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // COMP:       omp.inner.for.end:
 // COMP-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // COMP:       omp.loop.exit:
-// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// COMP-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// COMP-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// COMP-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// COMP-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.2.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// COMP-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// COMP-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// COMP-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// COMP-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// COMP-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// COMP-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.2.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // COMP-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // COMP-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // COMP-NEXT:    ]
 // COMP:       .omp.reduction.case1:
-// COMP-NEXT:    [[CALL:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointmLERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    [[CALL:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointmLERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.case2:
-// COMP-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// COMP-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointmLERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointmLERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.default:
 // COMP-NEXT:    br label [[OMP_PRECOND_END]]
@@ -1730,14 +1884,15 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[I:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// COMP-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// COMP-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// COMP-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // COMP-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // COMP-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
@@ -1751,86 +1906,99 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// COMP-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 0, ptr [[I]], align 4
-// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// COMP-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// COMP-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// COMP:       omp.precond.then:
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// COMP-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// COMP-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// COMP-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// COMP-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// COMP-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // COMP:       cond.true:
-// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // COMP-NEXT:    br label [[COND_END:%.*]]
 // COMP:       cond.false:
-// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// COMP-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // COMP-NEXT:    br label [[COND_END]]
 // COMP:       cond.end:
-// COMP-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// COMP-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// COMP-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// COMP-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 0, ptr [[I]], align 4
+// COMP-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// COMP-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// COMP-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// COMP:       omp.precond.then:
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// COMP-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// COMP-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// COMP:       cond.true8:
+// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    br label [[COND_END10:%.*]]
+// COMP:       cond.false9:
+// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    br label [[COND_END10]]
+// COMP:       cond.end10:
+// COMP-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// COMP-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // COMP:       omp.inner.for.cond:
-// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// COMP-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// COMP-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// COMP:       omp.inner.for.body:
 // COMP-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// COMP-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// COMP-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// COMP-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// COMP-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// COMP:       omp.inner.for.body:
+// COMP-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// COMP-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// COMP-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // COMP-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // COMP:       omp.body.continue:
 // COMP-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // COMP:       omp.inner.for.inc:
-// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// COMP-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// COMP-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // COMP:       omp.inner.for.end:
 // COMP-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // COMP:       omp.loop.exit:
-// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// COMP-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// COMP-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// COMP-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// COMP-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.3.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// COMP-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// COMP-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// COMP-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// COMP-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// COMP-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// COMP-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.3.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // COMP-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // COMP-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // COMP-NEXT:    ]
 // COMP:       .omp.reduction.case1:
-// COMP-NEXT:    [[CALL:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaNERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    [[CALL:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaNERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.case2:
-// COMP-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// COMP-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaNERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaNERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.default:
 // COMP-NEXT:    br label [[OMP_PRECOND_END]]
@@ -1866,14 +2034,15 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[I:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// COMP-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// COMP-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// COMP-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // COMP-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // COMP-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
@@ -1887,86 +2056,99 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// COMP-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 0, ptr [[I]], align 4
-// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// COMP-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// COMP-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// COMP:       omp.precond.then:
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// COMP-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// COMP-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// COMP-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// COMP-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// COMP-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // COMP:       cond.true:
-// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // COMP-NEXT:    br label [[COND_END:%.*]]
 // COMP:       cond.false:
-// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// COMP-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // COMP-NEXT:    br label [[COND_END]]
 // COMP:       cond.end:
-// COMP-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// COMP-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// COMP-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// COMP-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 0, ptr [[I]], align 4
+// COMP-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// COMP-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// COMP-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// COMP:       omp.precond.then:
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// COMP-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// COMP-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// COMP:       cond.true8:
+// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    br label [[COND_END10:%.*]]
+// COMP:       cond.false9:
+// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    br label [[COND_END10]]
+// COMP:       cond.end10:
+// COMP-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// COMP-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // COMP:       omp.inner.for.cond:
-// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// COMP-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// COMP-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// COMP:       omp.inner.for.body:
 // COMP-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// COMP-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// COMP-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// COMP-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// COMP-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// COMP:       omp.inner.for.body:
+// COMP-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// COMP-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// COMP-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // COMP-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // COMP:       omp.body.continue:
 // COMP-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // COMP:       omp.inner.for.inc:
-// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// COMP-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// COMP-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // COMP:       omp.inner.for.end:
 // COMP-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // COMP:       omp.loop.exit:
-// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// COMP-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// COMP-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// COMP-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// COMP-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.4.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// COMP-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// COMP-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// COMP-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// COMP-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// COMP-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// COMP-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.4.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // COMP-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // COMP-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // COMP-NEXT:    ]
 // COMP:       .omp.reduction.case1:
-// COMP-NEXT:    [[CALL:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointoRERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    [[CALL:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointoRERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.case2:
-// COMP-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// COMP-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointoRERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointoRERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.default:
 // COMP-NEXT:    br label [[OMP_PRECOND_END]]
@@ -2002,14 +2184,15 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[I:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// COMP-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// COMP-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// COMP-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // COMP-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // COMP-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
@@ -2023,86 +2206,99 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// COMP-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 0, ptr [[I]], align 4
-// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// COMP-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// COMP-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// COMP:       omp.precond.then:
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// COMP-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// COMP-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// COMP-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// COMP-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// COMP-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // COMP:       cond.true:
-// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // COMP-NEXT:    br label [[COND_END:%.*]]
 // COMP:       cond.false:
-// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// COMP-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // COMP-NEXT:    br label [[COND_END]]
 // COMP:       cond.end:
-// COMP-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// COMP-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// COMP-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// COMP-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 0, ptr [[I]], align 4
+// COMP-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// COMP-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// COMP-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// COMP:       omp.precond.then:
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// COMP-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// COMP-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// COMP:       cond.true8:
+// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    br label [[COND_END10:%.*]]
+// COMP:       cond.false9:
+// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    br label [[COND_END10]]
+// COMP:       cond.end10:
+// COMP-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// COMP-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // COMP:       omp.inner.for.cond:
-// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// COMP-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// COMP-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// COMP:       omp.inner.for.body:
 // COMP-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// COMP-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// COMP-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// COMP-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// COMP-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// COMP:       omp.inner.for.body:
+// COMP-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// COMP-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// COMP-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // COMP-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // COMP:       omp.body.continue:
 // COMP-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // COMP:       omp.inner.for.inc:
-// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// COMP-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// COMP-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // COMP:       omp.inner.for.end:
 // COMP-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // COMP:       omp.loop.exit:
-// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// COMP-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// COMP-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// COMP-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// COMP-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.5.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// COMP-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// COMP-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// COMP-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// COMP-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// COMP-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// COMP-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.5.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // COMP-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // COMP-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // COMP-NEXT:    ]
 // COMP:       .omp.reduction.case1:
-// COMP-NEXT:    [[CALL:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointeOERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    [[CALL:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointeOERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.case2:
-// COMP-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// COMP-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointeOERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointeOERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.default:
 // COMP-NEXT:    br label [[OMP_PRECOND_END]]
@@ -2138,17 +2334,18 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[I:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// COMP-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// COMP-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// COMP-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // COMP-NEXT:    [[REF_TMP:%.*]] = alloca [[STRUCT_POINT]], align 4
-// COMP-NEXT:    [[REF_TMP10:%.*]] = alloca [[STRUCT_POINT]], align 4
+// COMP-NEXT:    [[REF_TMP17:%.*]] = alloca [[STRUCT_POINT]], align 4
 // COMP-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // COMP-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
 // COMP-NEXT:    store ptr [[N]], ptr [[N_ADDR]], align 8
@@ -2161,90 +2358,103 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// COMP-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 0, ptr [[I]], align 4
-// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// COMP-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// COMP-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// COMP:       omp.precond.then:
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// COMP-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// COMP-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// COMP-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// COMP-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// COMP-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // COMP:       cond.true:
-// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // COMP-NEXT:    br label [[COND_END:%.*]]
 // COMP:       cond.false:
-// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// COMP-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // COMP-NEXT:    br label [[COND_END]]
 // COMP:       cond.end:
-// COMP-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// COMP-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// COMP-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// COMP-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 0, ptr [[I]], align 4
+// COMP-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// COMP-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// COMP-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// COMP:       omp.precond.then:
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// COMP-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// COMP-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// COMP:       cond.true8:
+// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    br label [[COND_END10:%.*]]
+// COMP:       cond.false9:
+// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    br label [[COND_END10]]
+// COMP:       cond.end10:
+// COMP-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// COMP-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // COMP:       omp.inner.for.cond:
-// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// COMP-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// COMP-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// COMP:       omp.inner.for.body:
 // COMP-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// COMP-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// COMP-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// COMP-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// COMP-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// COMP:       omp.inner.for.body:
+// COMP-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// COMP-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// COMP-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // COMP-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // COMP:       omp.body.continue:
 // COMP-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // COMP:       omp.inner.for.inc:
-// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// COMP-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// COMP-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // COMP:       omp.inner.for.end:
 // COMP-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // COMP:       omp.loop.exit:
-// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// COMP-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// COMP-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// COMP-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// COMP-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.6.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// COMP-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// COMP-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// COMP-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// COMP-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// COMP-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// COMP-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.6.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // COMP-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // COMP-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // COMP-NEXT:    ]
 // COMP:       .omp.reduction.case1:
-// COMP-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointaaERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
+// COMP-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointaaERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
 // COMP-NEXT:    store i64 [[CALL]], ptr [[REF_TMP]], align 4
-// COMP-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
-// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
+// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.case2:
-// COMP-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// COMP-NEXT:    [[CALL11:%.*]] = call i64 @_ZNK5PointaaERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// COMP-NEXT:    store i64 [[CALL11]], ptr [[REF_TMP10]], align 4
-// COMP-NEXT:    [[CALL12:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP10]])
-// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[CALL18:%.*]] = call i64 @_ZNK5PointaaERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// COMP-NEXT:    store i64 [[CALL18]], ptr [[REF_TMP17]], align 4
+// COMP-NEXT:    [[CALL19:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP17]])
+// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.default:
 // COMP-NEXT:    br label [[OMP_PRECOND_END]]
@@ -2283,17 +2493,18 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    [[DOTOMP_IV:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[TMP:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[DOTDIFF:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTCAPTURE_EXPR_1:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[I:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_LB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_UB:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_STRIDE:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_IS_LAST:%.*]] = alloca i32, align 4
-// COMP-NEXT:    [[RED3:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
-// COMP-NEXT:    [[I4:%.*]] = alloca i32, align 4
+// COMP-NEXT:    [[RED5:%.*]] = alloca [[STRUCT_POINT:%.*]], align 4
+// COMP-NEXT:    [[I6:%.*]] = alloca i32, align 4
 // COMP-NEXT:    [[DOTOMP_REDUCTION_RED_LIST:%.*]] = alloca [1 x ptr], align 8
 // COMP-NEXT:    [[REF_TMP:%.*]] = alloca [[STRUCT_POINT]], align 4
-// COMP-NEXT:    [[REF_TMP10:%.*]] = alloca [[STRUCT_POINT]], align 4
+// COMP-NEXT:    [[REF_TMP17:%.*]] = alloca [[STRUCT_POINT]], align 4
 // COMP-NEXT:    store ptr [[DOTGLOBAL_TID_]], ptr [[DOTGLOBAL_TID__ADDR]], align 8
 // COMP-NEXT:    store ptr [[DOTBOUND_TID_]], ptr [[DOTBOUND_TID__ADDR]], align 8
 // COMP-NEXT:    store ptr [[N]], ptr [[N_ADDR]], align 8
@@ -2306,90 +2517,103 @@ void foo(int N, Point const *Points) {
 // COMP-NEXT:    store i32 [[TMP3]], ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[TMP4:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
 // COMP-NEXT:    [[SUB:%.*]] = sub i32 [[TMP4]], 0
-// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB]], 1
-// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[DIV]], 1
-// COMP-NEXT:    store i32 [[SUB2]], ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 0, ptr [[I]], align 4
-// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
-// COMP-NEXT:    [[CMP:%.*]] = icmp ult i32 0, [[TMP5]]
-// COMP-NEXT:    br i1 [[CMP]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
-// COMP:       omp.precond.then:
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    store i32 [[TMP6]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
-// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
-// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED3]]) #[[ATTR3]]
-// COMP-NEXT:    [[TMP7:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[TMP7]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP8]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
-// COMP-NEXT:    [[TMP9:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
-// COMP-NEXT:    [[CMP5:%.*]] = icmp ugt i32 [[TMP9]], [[TMP10]]
-// COMP-NEXT:    br i1 [[CMP5]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
+// COMP-NEXT:    store i32 [[SUB]], ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[TMP5:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[CMP:%.*]] = icmp eq i32 [[TMP5]], 0
+// COMP-NEXT:    br i1 [[CMP]], label [[COND_TRUE:%.*]], label [[COND_FALSE:%.*]]
 // COMP:       cond.true:
-// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
 // COMP-NEXT:    br label [[COND_END:%.*]]
 // COMP:       cond.false:
-// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP6:%.*]] = load i32, ptr [[DOTDIFF]], align 4
+// COMP-NEXT:    [[SUB2:%.*]] = sub i32 [[TMP6]], 1
+// COMP-NEXT:    [[DIV:%.*]] = udiv i32 [[SUB2]], 1
+// COMP-NEXT:    [[ADD:%.*]] = add i32 [[DIV]], 1
 // COMP-NEXT:    br label [[COND_END]]
 // COMP:       cond.end:
-// COMP-NEXT:    [[COND:%.*]] = phi i32 [ [[TMP11]], [[COND_TRUE]] ], [ [[TMP12]], [[COND_FALSE]] ]
-// COMP-NEXT:    store i32 [[COND]], ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
-// COMP-NEXT:    store i32 [[TMP13]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[COND:%.*]] = phi i32 [ 0, [[COND_TRUE]] ], [ [[ADD]], [[COND_FALSE]] ]
+// COMP-NEXT:    [[SUB3:%.*]] = sub i32 [[COND]], 1
+// COMP-NEXT:    store i32 [[SUB3]], ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 0, ptr [[I]], align 4
+// COMP-NEXT:    [[TMP7:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_]], align 4
+// COMP-NEXT:    [[CMP4:%.*]] = icmp ult i32 0, [[TMP7]]
+// COMP-NEXT:    br i1 [[CMP4]], label [[OMP_PRECOND_THEN:%.*]], label [[OMP_PRECOND_END:%.*]]
+// COMP:       omp.precond.then:
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    [[TMP8:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    store i32 [[TMP8]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    store i32 1, ptr [[DOTOMP_STRIDE]], align 4
+// COMP-NEXT:    store i32 0, ptr [[DOTOMP_IS_LAST]], align 4
+// COMP-NEXT:    call void @_ZN5PointC1Ev(ptr nonnull align 4 dereferenceable(8) [[RED5]]) #[[ATTR3]]
+// COMP-NEXT:    [[TMP9:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP10:%.*]] = load i32, ptr [[TMP9]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_init_4u(ptr @[[GLOB1]], i32 [[TMP10]], i32 34, ptr [[DOTOMP_IS_LAST]], ptr [[DOTOMP_LB]], ptr [[DOTOMP_UB]], ptr [[DOTOMP_STRIDE]], i32 1, i32 1)
+// COMP-NEXT:    [[TMP11:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP12:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    [[CMP7:%.*]] = icmp ugt i32 [[TMP11]], [[TMP12]]
+// COMP-NEXT:    br i1 [[CMP7]], label [[COND_TRUE8:%.*]], label [[COND_FALSE9:%.*]]
+// COMP:       cond.true8:
+// COMP-NEXT:    [[TMP13:%.*]] = load i32, ptr [[DOTCAPTURE_EXPR_1]], align 4
+// COMP-NEXT:    br label [[COND_END10:%.*]]
+// COMP:       cond.false9:
+// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    br label [[COND_END10]]
+// COMP:       cond.end10:
+// COMP-NEXT:    [[COND11:%.*]] = phi i32 [ [[TMP13]], [[COND_TRUE8]] ], [ [[TMP14]], [[COND_FALSE9]] ]
+// COMP-NEXT:    store i32 [[COND11]], ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_LB]], align 4
+// COMP-NEXT:    store i32 [[TMP15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND:%.*]]
 // COMP:       omp.inner.for.cond:
-// COMP-NEXT:    [[TMP14:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[TMP15:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
-// COMP-NEXT:    [[ADD:%.*]] = add i32 [[TMP15]], 1
-// COMP-NEXT:    [[CMP6:%.*]] = icmp ult i32 [[TMP14]], [[ADD]]
-// COMP-NEXT:    br i1 [[CMP6]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
-// COMP:       omp.inner.for.body:
 // COMP-NEXT:    [[TMP16:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP16]], 1
-// COMP-NEXT:    [[ADD7:%.*]] = add i32 0, [[MUL]]
-// COMP-NEXT:    store i32 [[ADD7]], ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[I4]], align 4
-// COMP-NEXT:    [[TMP18:%.*]] = load ptr, ptr [[TMP2]], align 8
-// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED3]], i32 [[TMP17]], ptr [[TMP18]])
+// COMP-NEXT:    [[TMP17:%.*]] = load i32, ptr [[DOTOMP_UB]], align 4
+// COMP-NEXT:    [[ADD12:%.*]] = add i32 [[TMP17]], 1
+// COMP-NEXT:    [[CMP13:%.*]] = icmp ult i32 [[TMP16]], [[ADD12]]
+// COMP-NEXT:    br i1 [[CMP13]], label [[OMP_INNER_FOR_BODY:%.*]], label [[OMP_INNER_FOR_END:%.*]]
+// COMP:       omp.inner.for.body:
+// COMP-NEXT:    [[TMP18:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[MUL:%.*]] = mul i32 [[TMP18]], 1
+// COMP-NEXT:    [[ADD14:%.*]] = add i32 0, [[MUL]]
+// COMP-NEXT:    store i32 [[ADD14]], ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[I6]], align 4
+// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[TMP2]], align 8
+// COMP-NEXT:    call void @_Z4workR5PointiPKS_(ptr nonnull align 4 dereferenceable(8) [[RED5]], i32 [[TMP19]], ptr [[TMP20]])
 // COMP-NEXT:    br label [[OMP_BODY_CONTINUE:%.*]]
 // COMP:       omp.body.continue:
 // COMP-NEXT:    br label [[OMP_INNER_FOR_INC:%.*]]
 // COMP:       omp.inner.for.inc:
-// COMP-NEXT:    [[TMP19:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
-// COMP-NEXT:    [[ADD8:%.*]] = add i32 [[TMP19]], 1
-// COMP-NEXT:    store i32 [[ADD8]], ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[DOTOMP_IV]], align 4
+// COMP-NEXT:    [[ADD15:%.*]] = add i32 [[TMP21]], 1
+// COMP-NEXT:    store i32 [[ADD15]], ptr [[DOTOMP_IV]], align 4
 // COMP-NEXT:    br label [[OMP_INNER_FOR_COND]]
 // COMP:       omp.inner.for.end:
 // COMP-NEXT:    br label [[OMP_LOOP_EXIT:%.*]]
 // COMP:       omp.loop.exit:
-// COMP-NEXT:    [[TMP20:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP21:%.*]] = load i32, ptr [[TMP20]], align 4
-// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP21]])
-// COMP-NEXT:    [[TMP22:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
-// COMP-NEXT:    store ptr [[RED3]], ptr [[TMP22]], align 8
-// COMP-NEXT:    [[TMP23:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP24:%.*]] = load i32, ptr [[TMP23]], align 4
-// COMP-NEXT:    [[TMP25:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.7.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
-// COMP-NEXT:    switch i32 [[TMP25]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
+// COMP-NEXT:    [[TMP22:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP23:%.*]] = load i32, ptr [[TMP22]], align 4
+// COMP-NEXT:    call void @__kmpc_for_static_fini(ptr @[[GLOB1]], i32 [[TMP23]])
+// COMP-NEXT:    [[TMP24:%.*]] = getelementptr inbounds [1 x ptr], ptr [[DOTOMP_REDUCTION_RED_LIST]], i64 0, i64 0
+// COMP-NEXT:    store ptr [[RED5]], ptr [[TMP24]], align 8
+// COMP-NEXT:    [[TMP25:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP26:%.*]] = load i32, ptr [[TMP25]], align 4
+// COMP-NEXT:    [[TMP27:%.*]] = call i32 @__kmpc_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], i32 1, i64 8, ptr [[DOTOMP_REDUCTION_RED_LIST]], ptr @_Z3fooiPK5Point.omp_outlined.7.omp.reduction.reduction_func, ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    switch i32 [[TMP27]], label [[DOTOMP_REDUCTION_DEFAULT:%.*]] [
 // COMP-NEXT:      i32 1, label [[DOTOMP_REDUCTION_CASE1:%.*]]
 // COMP-NEXT:      i32 2, label [[DOTOMP_REDUCTION_CASE2:%.*]]
 // COMP-NEXT:    ]
 // COMP:       .omp.reduction.case1:
-// COMP-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointooERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
+// COMP-NEXT:    [[CALL:%.*]] = call i64 @_ZNK5PointooERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
 // COMP-NEXT:    store i64 [[CALL]], ptr [[REF_TMP]], align 4
-// COMP-NEXT:    [[CALL9:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
-// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP24]], ptr @.gomp_critical_user_.reduction.var)
+// COMP-NEXT:    [[CALL16:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP]])
+// COMP-NEXT:    call void @__kmpc_end_reduce_nowait(ptr @[[GLOB2]], i32 [[TMP26]], ptr @.gomp_critical_user_.reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.case2:
-// COMP-NEXT:    [[TMP26:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
-// COMP-NEXT:    [[TMP27:%.*]] = load i32, ptr [[TMP26]], align 4
-// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
-// COMP-NEXT:    [[CALL11:%.*]] = call i64 @_ZNK5PointooERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED3]])
-// COMP-NEXT:    store i64 [[CALL11]], ptr [[REF_TMP10]], align 4
-// COMP-NEXT:    [[CALL12:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP10]])
-// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP27]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[TMP28:%.*]] = load ptr, ptr [[DOTGLOBAL_TID__ADDR]], align 8
+// COMP-NEXT:    [[TMP29:%.*]] = load i32, ptr [[TMP28]], align 4
+// COMP-NEXT:    call void @__kmpc_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
+// COMP-NEXT:    [[CALL18:%.*]] = call i64 @_ZNK5PointooERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[RED5]])
+// COMP-NEXT:    store i64 [[CALL18]], ptr [[REF_TMP17]], align 4
+// COMP-NEXT:    [[CALL19:%.*]] = call nonnull align 4 dereferenceable(8) ptr @_ZN5PointaSERKS_(ptr nonnull align 4 dereferenceable(8) [[TMP1]], ptr nonnull align 4 dereferenceable(8) [[REF_TMP17]])
+// COMP-NEXT:    call void @__kmpc_end_critical(ptr @[[GLOB3]], i32 [[TMP29]], ptr @.gomp_critical_user_.atomic_reduction.var)
 // COMP-NEXT:    br label [[DOTOMP_REDUCTION_DEFAULT]]
 // COMP:       .omp.reduction.default:
 // COMP-NEXT:    br label [[OMP_PRECOND_END]]

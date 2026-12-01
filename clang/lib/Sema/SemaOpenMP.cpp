@@ -9564,115 +9564,140 @@ calculateNumIters(Sema &SemaRef, Scope *S, SourceLocation DefaultLoc,
                   llvm::MapVector<const Expr *, DeclRefExpr *> &Captures,
                   std::optional<unsigned> InitDependOnLC,
                   std::optional<unsigned> CondDependOnLC) {
-  ExprResult NewStep = tryBuildCapture(SemaRef, Step, Captures, ".new_step");
-  if (!NewStep.isUsable())
-    return nullptr;
-  llvm::APSInt LRes, SRes;
-  bool IsLowerConst = false, IsStepConst = false;
-  if (std::optional<llvm::APSInt> Res =
-          Lower->getIntegerConstantExpr(SemaRef.Context)) {
-    LRes = *Res;
-    IsLowerConst = true;
-  }
-  if (std::optional<llvm::APSInt> Res =
-          Step->getIntegerConstantExpr(SemaRef.Context)) {
-    SRes = *Res;
-    IsStepConst = true;
-  }
-  bool NoNeedToConvert = IsLowerConst && !RoundToStep &&
-                         ((!TestIsStrictOp && LRes.isNonNegative()) ||
-                          (TestIsStrictOp && LRes.isStrictlyPositive()));
-  bool NeedToReorganize = false;
-  // Check if any subexpressions in Lower -Step [+ 1] lead to overflow.
-  if (!NoNeedToConvert && IsLowerConst &&
-      (TestIsStrictOp || (RoundToStep && IsStepConst))) {
-    NoNeedToConvert = true;
-    if (RoundToStep) {
-      unsigned BW = LRes.getBitWidth() > SRes.getBitWidth()
-                        ? LRes.getBitWidth()
-                        : SRes.getBitWidth();
-      LRes = LRes.extend(BW + 1);
-      LRes.setIsSigned(true);
-      SRes = SRes.extend(BW + 1);
-      SRes.setIsSigned(true);
-      LRes -= SRes;
-      NoNeedToConvert = LRes.trunc(BW).extend(BW + 1) == LRes;
-      LRes = LRes.trunc(BW);
-    }
-    if (TestIsStrictOp) {
-      unsigned BW = LRes.getBitWidth();
-      LRes = LRes.extend(BW + 1);
-      LRes.setIsSigned(true);
-      ++LRes;
-      NoNeedToConvert =
-          NoNeedToConvert && LRes.trunc(BW).extend(BW + 1) == LRes;
-      // truncate to the original bitwidth.
-      LRes = LRes.trunc(BW);
-    }
-    NeedToReorganize = NoNeedToConvert;
-  }
-  llvm::APSInt URes;
-  bool IsUpperConst = false;
-  if (std::optional<llvm::APSInt> Res =
-          Upper->getIntegerConstantExpr(SemaRef.Context)) {
-    URes = *Res;
-    IsUpperConst = true;
-  }
-  if (NoNeedToConvert && IsLowerConst && IsUpperConst &&
-      (!RoundToStep || IsStepConst)) {
-    unsigned BW = LRes.getBitWidth() > URes.getBitWidth() ? LRes.getBitWidth()
-                                                          : URes.getBitWidth();
-    LRes = LRes.extend(BW + 1);
-    LRes.setIsSigned(true);
-    URes = URes.extend(BW + 1);
-    URes.setIsSigned(true);
-    URes -= LRes;
-    NoNeedToConvert = URes.trunc(BW).extend(BW + 1) == URes;
-    NeedToReorganize = NoNeedToConvert;
-  }
-  // Retain the existing expression when its numerator is known to fit. A
-  // unit step also needs no rounding (apart from an unrepresentable full-range
-  // count). Otherwise, add the first iteration after dividing, so rounding
-  // cannot overflow the numerator: (Upper - Lower [- 1]) / Step + 1.
-  bool UseSafeRounding = RoundToStep && !(IsStepConst && SRes == 1) &&
-                         (!IsStepConst || !NoNeedToConvert ||
-                          (LRes.isNegative() && !IsUpperConst));
-  ExprResult HasIterations;
-  if (UseSafeRounding) {
-    // Compare the original bounds before converting to unsigned: conversion
-    // can change their ordering when a signed bound is negative. An empty
-    // strict loop must not subtract one from a zero or wrapped difference.
-    HasIterations = SemaRef.BuildBinOp(
-        S, DefaultLoc, TestIsStrictOp ? BO_LT : BO_LE, Lower, Upper);
-    if (!HasIterations.isUsable())
-      return nullptr;
-  }
+  assert(!LCTy->isDependentType());
+
+  // ExprResult NewStep = tryBuildCapture(SemaRef, Step, Captures, ".new_step");
+  // if (!NewStep.isUsable())
+  //   return nullptr;
+  // llvm::APSInt LRes, SRes;
+  // bool IsLowerConst = false, IsStepConst = false;
+  // if (std::optional<llvm::APSInt> Res =
+  //         Lower->getIntegerConstantExpr(SemaRef.Context)) {
+  //   LRes = *Res;
+  //   IsLowerConst = true;
+  // }
+  // if (std::optional<llvm::APSInt> Res =
+  //         Step->getIntegerConstantExpr(SemaRef.Context)) {
+  //   SRes = *Res;
+  //   IsStepConst = true;
+  // }
+  // bool NoNeedToConvert = IsLowerConst && !RoundToStep &&
+  //                        ((!TestIsStrictOp && LRes.isNonNegative()) ||
+  //                         (TestIsStrictOp && LRes.isStrictlyPositive()));
+  // bool NeedToReorganize = false;
+  // // Check if any subexpressions in Lower -Step [+ 1] lead to overflow.
+  // if (!NoNeedToConvert && IsLowerConst &&
+  //     (TestIsStrictOp || (RoundToStep && IsStepConst))) {
+  //   NoNeedToConvert = true;
+  //   if (RoundToStep) {
+  //     unsigned BW = LRes.getBitWidth() > SRes.getBitWidth()
+  //                       ? LRes.getBitWidth()
+  //                       : SRes.getBitWidth();
+  //     LRes = LRes.extend(BW + 1);
+  //     LRes.setIsSigned(true);
+  //     SRes = SRes.extend(BW + 1);
+  //     SRes.setIsSigned(true);
+  //     LRes -= SRes;
+  //     NoNeedToConvert = LRes.trunc(BW).extend(BW + 1) == LRes;
+  //     LRes = LRes.trunc(BW);
+  //   }
+  //   if (TestIsStrictOp) {
+  //     unsigned BW = LRes.getBitWidth();
+  //     LRes = LRes.extend(BW + 1);
+  //     LRes.setIsSigned(true);
+  //     ++LRes;
+  //     NoNeedToConvert =
+  //         NoNeedToConvert && LRes.trunc(BW).extend(BW + 1) == LRes;
+  //     // truncate to the original bitwidth.
+  //     LRes = LRes.trunc(BW);
+  //   }
+  //   NeedToReorganize = NoNeedToConvert;
+  // }
+  // llvm::APSInt URes;
+  // bool IsUpperConst = false;
+  // if (std::optional<llvm::APSInt> Res =
+  //         Upper->getIntegerConstantExpr(SemaRef.Context)) {
+  //   URes = *Res;
+  //   IsUpperConst = true;
+  // }
+  // if (NoNeedToConvert && IsLowerConst && IsUpperConst &&
+  //     (!RoundToStep || IsStepConst)) {
+  //   unsigned BW = LRes.getBitWidth() > URes.getBitWidth() ? LRes.getBitWidth()
+  //                                                         : URes.getBitWidth();
+  //   LRes = LRes.extend(BW + 1);
+  //   LRes.setIsSigned(true);
+  //   URes = URes.extend(BW + 1);
+  //   URes.setIsSigned(true);
+  //   URes -= LRes;
+  //   NoNeedToConvert = URes.trunc(BW).extend(BW + 1) == URes;
+  //   NeedToReorganize = NoNeedToConvert;
+  // }
+  // // Retain the existing expression when its numerator is known to fit. A
+  // // unit step also needs no rounding (apart from an unrepresentable full-range
+  // // count). Otherwise, add the first iteration after dividing, so rounding
+  // // cannot overflow the numerator: (Upper - Lower [- 1]) / Step + 1.
+  // bool UseSafeRounding = RoundToStep && !(IsStepConst && SRes == 1) &&
+  //                        (!IsStepConst || !NoNeedToConvert ||
+  //                         (LRes.isNegative() && !IsUpperConst));
+  // ExprResult HasIterations;
+  // // if (UseSafeRounding) {
+  //   // Compare the original bounds before converting to unsigned: conversion
+  //   // can change their ordering when a signed bound is negative. An empty
+  //   // strict loop must not subtract one from a zero or wrapped difference.
+  //   HasIterations = SemaRef.BuildBinOp(
+  //       S, DefaultLoc, TestIsStrictOp ? BO_LT : BO_LE, Lower, Upper);
+  //   if (!HasIterations.isUsable())
+  //     return nullptr;
+  // // }
 
   // If the boundaries are not constant or (Lower - Step [+ 1]) is not constant
   // or less than zero (Upper - (Lower - Step [+ 1]) may overflow) - promote to
   // unsigned.
-  if ((!NoNeedToConvert || (LRes.isNegative() && !IsUpperConst)) &&
-      !LCTy->isDependentType() && LCTy->isIntegerType()) {
-    QualType LowerTy = Lower->getType();
-    QualType UpperTy = Upper->getType();
-    uint64_t LowerSize = SemaRef.Context.getTypeSize(LowerTy);
-    uint64_t UpperSize = SemaRef.Context.getTypeSize(UpperTy);
-    if ((LowerSize <= UpperSize && UpperTy->hasSignedIntegerRepresentation()) ||
-        (LowerSize > UpperSize && LowerTy->hasSignedIntegerRepresentation())) {
-      QualType CastType = getIntTypeForBitwidthOrBitInt(
-          SemaRef.Context, LowerSize > UpperSize ? LowerSize : UpperSize,
-          /*Signed=*/false);
-      Upper =
-          SemaRef
-              .PerformImplicitConversion(
-                  SemaRef.ActOnParenExpr(DefaultLoc, DefaultLoc, Upper).get(),
-                  CastType, AssignmentAction::Converting)
-              .get();
-      Lower = SemaRef.ActOnParenExpr(DefaultLoc, DefaultLoc, Lower).get();
-      NewStep = SemaRef.ActOnParenExpr(DefaultLoc, DefaultLoc, NewStep.get());
-    }
+  // if ((!NoNeedToConvert || (LRes.isNegative() && !IsUpperConst)) &&
+  //     !LCTy->isDependentType() && LCTy->isIntegerType()) {
+  if (LCTy->isIntegerType()) {
+    // QualType LowerTy = Lower->getType();
+    // QualType UpperTy = Upper->getType();
+    // uint64_t LowerSize = SemaRef.Context.getTypeSize(LowerTy);
+    // uint64_t UpperSize = SemaRef.Context.getTypeSize(UpperTy);
+    // // if ((LowerSize <= UpperSize && UpperTy->hasSignedIntegerRepresentation()) ||
+    // //     (LowerSize > UpperSize && LowerTy->hasSignedIntegerRepresentation())) {
+    //   QualType CastType = getIntTypeForBitwidthOrBitInt(
+    //       SemaRef.Context, LowerSize > UpperSize ? LowerSize : UpperSize,
+    //       /*Signed=*/false);
+    //   Upper =
+    //       SemaRef
+    //           .PerformImplicitConversion(
+    //               SemaRef.ActOnParenExpr(DefaultLoc, DefaultLoc, Upper).get(),
+    //               CastType, AssignmentAction::Converting)
+    //           .get();
+    //   Lower = SemaRef.ActOnParenExpr(DefaultLoc, DefaultLoc, Lower).get();
+    //   NewStep = SemaRef.ActOnParenExpr(DefaultLoc, DefaultLoc, NewStep.get());
+    // // }
+
+    ////////
+    // Upper = SemaRef.PerformImplicitConversion(
+    //   SemaRef.ActOnParenExpr(DefaultLoc, DefaultLoc, Upper).get(),
+    //   SemaRef.Context.getCorrespondingUnsignedType(Upper->getType()),
+    //   AssignmentAction::Converting).get();
+    // Lower = SemaRef.PerformImplicitConversion(
+    //   SemaRef.ActOnParenExpr(DefaultLoc, DefaultLoc, Lower).get(),
+    //   SemaRef.Context.getCorrespondingUnsignedType(Lower->getType()),
+    //   AssignmentAction::Converting).get();
+
+    Upper = SemaRef.PerformImplicitConversion(
+      SemaRef.ActOnParenExpr(DefaultLoc, DefaultLoc, Upper).get(),
+      getIntTypeForBitwidthOrBitInt(SemaRef.Context, SemaRef.Context.getTypeSize(Upper->getType()), /*Signed=*/false),
+      AssignmentAction::Converting
+    ).get();
+    Lower = SemaRef.PerformImplicitConversion(
+      SemaRef.ActOnParenExpr(DefaultLoc, DefaultLoc, Lower).get(),
+      getIntTypeForBitwidthOrBitInt(SemaRef.Context, SemaRef.Context.getTypeSize(Lower->getType()), /*Signed=*/false),
+      AssignmentAction::Converting
+    ).get();
   }
-  if (!Lower || !Upper || NewStep.isInvalid())
+  // if (!Lower || !Upper || NewStep.isInvalid())
+  if (!Lower || !Upper)
     return nullptr;
 
   ExprResult Diff;
@@ -9696,68 +9721,76 @@ calculateNumIters(Sema &SemaRef, Scope *S, SourceLocation DefaultLoc,
     return Diff.get();
   }
 
-  // If needed, reorganize as Upper - (Lower - Step [+ 1]). For safe rounding,
-  // subtract directly: Lower + 1 could itself overflow in an empty strict loop.
-  if (NeedToReorganize && !UseSafeRounding) {
-    Diff = Lower;
+  // // If needed, reorganize as Upper - (Lower - Step [+ 1]). For safe rounding,
+  // // subtract directly: Lower + 1 could itself overflow in an empty strict loop.
+  // if (NeedToReorganize && !UseSafeRounding) {
+  //   Diff = Lower;
 
-    // (Lower - Step [+ 1]) may be negative. Compute it in at least Upper's
-    // width: in a narrower unsigned type it would wrap around and then be
-    // zero-extended in the subtraction from Upper, giving a wrong number of
-    // iterations, e.g. for
-    //   for (unsigned i = 0; i < (size_t)N; i += 2)
-    QualType LowerTy = Lower->getType();
-    QualType UpperTy = Upper->getType();
-    if (!LowerTy->isDependentType() && !UpperTy->isDependentType() &&
-        LowerTy->isIntegerType() && UpperTy->isIntegerType() &&
-        SemaRef.Context.getTypeSize(LowerTy) <
-            SemaRef.Context.getTypeSize(UpperTy)) {
-      QualType WideTy = getIntTypeForBitwidthOrBitInt(
-          SemaRef.Context, SemaRef.Context.getTypeSize(UpperTy),
-          UpperTy->hasSignedIntegerRepresentation());
-      Diff = SemaRef.PerformImplicitConversion(Lower, WideTy,
-                                               AssignmentAction::Converting);
-      if (!Diff.isUsable())
-        return nullptr;
-    }
+  //   // (Lower - Step [+ 1]) may be negative. Compute it in at least Upper's
+  //   // width: in a narrower unsigned type it would wrap around and then be
+  //   // zero-extended in the subtraction from Upper, giving a wrong number of
+  //   // iterations, e.g. for
+  //   //   for (unsigned i = 0; i < (size_t)N; i += 2)
+  //   QualType LowerTy = Lower->getType();
+  //   QualType UpperTy = Upper->getType();
+  //   if (!LowerTy->isDependentType() && !UpperTy->isDependentType() &&
+  //       LowerTy->isIntegerType() && UpperTy->isIntegerType() &&
+  //       SemaRef.Context.getTypeSize(LowerTy) <
+  //           SemaRef.Context.getTypeSize(UpperTy)) {
+  //     QualType WideTy = getIntTypeForBitwidthOrBitInt(
+  //         SemaRef.Context, SemaRef.Context.getTypeSize(UpperTy),
+  //         UpperTy->hasSignedIntegerRepresentation());
+  //     Diff = SemaRef.PerformImplicitConversion(Lower, WideTy,
+  //                                              AssignmentAction::Converting);
+  //     if (!Diff.isUsable())
+  //       return nullptr;
+  //   }
 
-    if (RoundToStep) {
-      // Lower - Step
-      Diff =
-          SemaRef.BuildBinOp(S, DefaultLoc, BO_Sub, Diff.get(), NewStep.get());
-      if (!Diff.isUsable())
-        return nullptr;
-    }
+  //   if (RoundToStep) {
+  //     // Lower - Step
+  //     Diff =
+  //         SemaRef.BuildBinOp(S, DefaultLoc, BO_Sub, Diff.get(), NewStep.get());
+  //     if (!Diff.isUsable())
+  //       return nullptr;
+  //   }
 
-    // Lower - Step [+ 1]
-    if (TestIsStrictOp)
-      Diff = SemaRef.BuildBinOp(
-          S, DefaultLoc, BO_Add, Diff.get(),
-          SemaRef.ActOnIntegerConstant(SourceLocation(), 1).get());
-    if (!Diff.isUsable())
-      return nullptr;
+  //   // Lower - Step [+ 1]
+  //   if (TestIsStrictOp)
+  //     Diff = SemaRef.BuildBinOp(
+  //         S, DefaultLoc, BO_Add, Diff.get(),
+  //         SemaRef.ActOnIntegerConstant(SourceLocation(), 1).get());
+  //   if (!Diff.isUsable())
+  //     return nullptr;
 
-    Diff = SemaRef.ActOnParenExpr(DefaultLoc, DefaultLoc, Diff.get());
-    if (!Diff.isUsable())
-      return nullptr;
+  //   Diff = SemaRef.ActOnParenExpr(DefaultLoc, DefaultLoc, Diff.get());
+  //   if (!Diff.isUsable())
+  //     return nullptr;
 
-    // Upper - (Lower - Step [+ 1]).
-    Diff = SemaRef.BuildBinOp(S, DefaultLoc, BO_Sub, Upper, Diff.get());
-    if (!Diff.isUsable())
-      return nullptr;
-  } else {
+  //   // Upper - (Lower - Step [+ 1]).
+  //   Diff = SemaRef.BuildBinOp(S, DefaultLoc, BO_Sub, Upper, Diff.get());
+  //   if (!Diff.isUsable())
+  //     return nullptr;
+  // } else {
     Diff = SemaRef.BuildBinOp(S, DefaultLoc, BO_Sub, Upper, Lower);
 
-    if (!Diff.isUsable() && LCTy->getAsCXXRecordDecl()) {
-      // BuildBinOp already emitted error, this one is to point user to upper
-      // and lower bound, and to tell what is passed to 'operator-'.
-      SemaRef.Diag(Upper->getBeginLoc(), diag::err_omp_loop_diff_cxx)
-          << Upper->getSourceRange() << Lower->getSourceRange();
+    if (!Diff.isUsable()) {
+      if (LCTy->getAsCXXRecordDecl())
+        // BuildBinOp already emitted error, this one is to point user to upper
+        // and lower bound, and to tell what is passed to 'operator-'.
+        SemaRef.Diag(Upper->getBeginLoc(), diag::err_omp_loop_diff_cxx)
+            << Upper->getSourceRange() << Lower->getSourceRange();
       return nullptr;
     }
 
-    if (!Diff.isUsable())
-      return nullptr;
+  /////////////
+  // Diff = tryBuildCapture(SemaRef, Diff.get(), Captures, ".diff");
+  // if (!Diff.isUsable())
+  //   return nullptr;
+
+  // ExprResult HasIterations = SemaRef.BuildBinOp(
+  //     S, DefaultLoc, TestIsStrictOp ? BO_GT : BO_GE, Diff.get(), SemaRef.ActOnIntegerConstant(SourceLocation(), 0).get());
+  // if (!HasIterations.isUsable())
+  //   return nullptr;
 
     // Upper - Lower [- 1]
     if (TestIsStrictOp)
@@ -9766,15 +9799,7 @@ calculateNumIters(Sema &SemaRef, Scope *S, SourceLocation DefaultLoc,
           SemaRef.ActOnIntegerConstant(SourceLocation(), 1).get());
     if (!Diff.isUsable())
       return nullptr;
-
-    if (RoundToStep && !UseSafeRounding) {
-      // Upper - Lower [- 1] + Step
-      Diff =
-          SemaRef.BuildBinOp(S, DefaultLoc, BO_Add, Diff.get(), NewStep.get());
-      if (!Diff.isUsable())
-        return nullptr;
-    }
-  }
+  // }
 
   // Parentheses (for dumping/debugging purposes only).
   Diff = SemaRef.ActOnParenExpr(DefaultLoc, DefaultLoc, Diff.get());
@@ -9783,23 +9808,23 @@ calculateNumIters(Sema &SemaRef, Scope *S, SourceLocation DefaultLoc,
 
   // Compute the last iteration before adding one to get the iteration count.
   // Adding Step to the numerator can overflow even when the count fits.
-  Diff = SemaRef.BuildBinOp(S, DefaultLoc, BO_Div, Diff.get(), NewStep.get());
+  Diff = SemaRef.BuildBinOp(S, DefaultLoc, BO_Div, Diff.get(), Step);
   if (!Diff.isUsable())
     return nullptr;
 
-  if (UseSafeRounding) {
+  if (RoundToStep) {
     Diff =
         SemaRef.BuildBinOp(S, DefaultLoc, BO_Add, Diff.get(),
                            SemaRef.ActOnIntegerConstant(DefaultLoc, 1).get());
     if (!Diff.isUsable())
       return nullptr;
-
-    Diff = SemaRef.ActOnConditionalOp(
-        DefaultLoc, DefaultLoc, HasIterations.get(), Diff.get(),
-        SemaRef.ActOnIntegerConstant(DefaultLoc, 0).get());
-    if (!Diff.isUsable())
-      return nullptr;
   }
+
+  // Diff = SemaRef.ActOnConditionalOp(
+  //     DefaultLoc, DefaultLoc, HasIterations.get(), Diff.get(),
+  //     SemaRef.ActOnIntegerConstant(DefaultLoc, 0).get());
+  // if (!Diff.isUsable())
+  //   return nullptr;
 
   return Diff.get();
 }

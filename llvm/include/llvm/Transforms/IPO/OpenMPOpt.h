@@ -24,12 +24,6 @@ using Kernel = Function *;
 /// Set of kernels in the module
 using KernelSet = SetVector<Kernel>;
 
-/// Helper to determine if \p M contains OpenMP.
-LLVM_ABI bool containsOpenMP(Module &M);
-
-/// Helper to determine if \p M is a OpenMP target offloading device module.
-LLVM_ABI bool isOpenMPDevice(Module &M);
-
 /// Return true iff \p Fn is an OpenMP GPU kernel; \p Fn has the "kernel"
 /// attribute.
 LLVM_ABI bool isOpenMPKernel(Function &Fn);

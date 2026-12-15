@@ -37,6 +37,7 @@
 #include "llvm/Frontend/OpenMP/OMPConstants.h"
 #include "llvm/Frontend/OpenMP/OMPDeviceConstants.h"
 #include "llvm/Frontend/OpenMP/OMPIRBuilder.h"
+#include "llvm/Frontend/OpenMP/OMPIRUtils.h"
 #include "llvm/IR/Assumptions.h"
 #include "llvm/IR/BasicBlock.h"
 #include "llvm/IR/Constants.h"
@@ -6108,20 +6109,4 @@ KernelSet llvm::omp::getDeviceKernels(Module &M) {
     }
 
   return Kernels;
-}
-
-bool llvm::omp::containsOpenMP(Module &M) {
-  Metadata *MD = M.getModuleFlag("openmp");
-  if (!MD)
-    return false;
-
-  return true;
-}
-
-bool llvm::omp::isOpenMPDevice(Module &M) {
-  Metadata *MD = M.getModuleFlag("openmp-device");
-  if (!MD)
-    return false;
-
-  return true;
 }

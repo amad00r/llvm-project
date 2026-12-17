@@ -72,6 +72,8 @@ defm : BoolField<"enable-newgvn", "false",
   "Run the NewGVN pass">;
 defm : BoolField<"enable-npm-pgo-inline-deferral", "true",
   "Enable inline deferral during PGO">;
+defm : BoolField<"enable-openmp-vectorizer", "false",
+  "Enable the OpenMP vectorizer in the optimization pipeline">;
 defm : BoolField<"enable-partial-inlining", "false",
   "Run Partial inlining pass">;
 defm : BoolField<"enable-post-pgo-loop-rotation", "true",

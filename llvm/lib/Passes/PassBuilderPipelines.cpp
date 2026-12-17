@@ -158,6 +158,7 @@
 #include "llvm/Transforms/Utils/RelLookupTableConverter.h"
 #include "llvm/Transforms/Utils/SimplifyCFGOptions.h"
 #include "llvm/Transforms/Vectorize/LoopVectorize.h"
+#include "llvm/Transforms/Vectorize/OpenMPVectorizer.h"
 #include "llvm/Transforms/Vectorize/SLPVectorizer.h"
 #include "llvm/Transforms/Vectorize/VectorCombine.h"
 
@@ -1249,8 +1250,18 @@ ModulePassManager PassBuilder::buildModuleSimplificationPipeline(
 
 /// TODO: Should LTO cause any differences to this set of passes?
 void PassBuilder::addVectorPasses(OptimizationLevel Level,
+                                  ModulePassManager &MPM,
                                   FunctionPassManager &FPM,
                                   ThinOrFullLTOPhase LTOPhase) {
+  if (Opts.enable_openmp_vectorizer) {
+    // Finish the preceding function passes before running the module pass.
+    // Newly created callbacks can then be optimized by the vectorization passes.
+    MPM.addPass(createModuleToFunctionPassAdaptor(
+        std::move(FPM), *PTO.EagerlyInvalidateAnalyses));
+    FPM = FunctionPassManager();
+    MPM.addPass(OpenMPVectorizerPass());
+  }
+
   FPM.addPass(LoopVectorizePass(
       LoopVectorizeOptions(!PTO.LoopInterleaving, !PTO.LoopVectorization)));
 
@@ -1552,7 +1563,7 @@ PassBuilder::buildModuleOptimizationPipeline(OptimizationLevel Level,
   // from the TargetLibraryInfo.
   OptimizePM.addPass(InjectTLIMappings());
 
-  addVectorPasses(Level, OptimizePM, LTOPhase);
+  addVectorPasses(Level, MPM, OptimizePM, LTOPhase);
 
   invokeVectorizerEndEPCallbacks(OptimizePM, Level);
 
@@ -2238,7 +2249,7 @@ PassBuilder::buildLTODefaultPipeline(OptimizationLevel Level,
 
   MainFPM.addPass(LoopDistributePass());
 
-  addVectorPasses(Level, MainFPM, ThinOrFullLTOPhase::FullLTOPostLink);
+  addVectorPasses(Level, MPM, MainFPM, ThinOrFullLTOPhase::FullLTOPostLink);
 
   invokeVectorizerEndEPCallbacks(MainFPM, Level);
 

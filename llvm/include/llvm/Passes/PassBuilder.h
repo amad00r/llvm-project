@@ -797,8 +797,8 @@ private:
 
   void addRequiredLTOPreLinkPasses(ModulePassManager &MPM);
 
-  void addVectorPasses(OptimizationLevel Level, FunctionPassManager &FPM,
-                       ThinOrFullLTOPhase LTOPhase);
+  void addVectorPasses(OptimizationLevel Level, ModulePassManager &MPM,
+                       FunctionPassManager &FPM, ThinOrFullLTOPhase LTOPhase);
 
   static std::optional<std::vector<PipelineElement>>
   parsePipelineText(StringRef Text);

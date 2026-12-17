@@ -163,6 +163,10 @@ defm : BoolField<"vplan-print-vector-region-scope", "false",
 defm : BoolField<"vplan-verify-each", "VPlanVerifyEachDefault",
   "Verify VPlans after VPlan transforms">;
 
+// OpenMPVectorizer.cpp
+defm : BoolField<"vectorize-openmp", "true",
+  "Run the OpenMP vectorization pass">;
+
 // SandboxVectorizer/Passes/BundleVec.cpp
 let Condition = AssertsOnly in
 defm : BoolField<"sbvec-always-verify", "false",

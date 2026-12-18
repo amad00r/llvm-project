@@ -27,6 +27,7 @@
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Metadata.h"
 #include "llvm/IR/Module.h"
+#include "llvm/IR/VectorTypeUtils.h"
 #include "llvm/Support/Casting.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/MathExtras.h"
@@ -315,13 +316,10 @@ static Function *widenCallback(Function &F, unsigned VF) {
   auto *Index = Wide->getArg(0);
   Value *Base = Builder.CreateMul(Index, ConstantInt::get(Index->getType(), VF),
                                   "omp.vector.base");
-  SmallVector<Constant *> Offsets;
-  for (unsigned Lane = 0; Lane != VF; ++Lane)
-    Offsets.push_back(ConstantInt::get(Index->getType(), Lane));
+  Value *Offsets = Builder.CreateStepVector(toVectorTy(Index->getType(), VF));
   DenseMap<Value *, Value *> Values;
-  Values[Index] =
-      Builder.CreateAdd(Builder.CreateVectorSplat(VF, Base),
-                        ConstantVector::get(Offsets), "omp.indices");
+  Values[Index] = Builder.CreateAdd(Builder.CreateVectorSplat(VF, Base), Offsets,
+                                     "omp.indices");
   auto Mapped = [&](Value *V) {
     return Values.lookup(V) ? Values.lookup(V) : V;
   };
@@ -392,7 +390,7 @@ static Function *widenCallback(Function &F, unsigned VF) {
         Op.set(Mapped(Op.get()));
       New = Builder.Insert(Copy, I->getName());
     } else if (auto *LI = dyn_cast<LoadInst>(I)) {
-      Type *Ty = FixedVectorType::get(LI->getType(), VF);
+      Type *Ty = toVectorTy(LI->getType(), VF);
       Value *Ptr = Mapped(LI->getPointerOperand());
       if (IsConsecutive(LI->getPointerOperand(), LI->getType()))
         New = Builder.CreateAlignedLoad(
@@ -408,12 +406,9 @@ static Function *widenCallback(Function &F, unsigned VF) {
                               I->getName(), GEP->getNoWrapFlags());
     } else if (auto *CI = dyn_cast<CastInst>(I)) {
       New = Builder.CreateCast(CI->getOpcode(), Vector(CI->getOperand(0)),
-                               FixedVectorType::get(CI->getType(), VF));
+                               toVectorTy(CI->getType(), VF));
       if (isa<SExtInst, ZExtInst>(CI) && CI->getOperand(0) == Index)
         UnitStride.insert(CI);
-    } else if (auto *BO = dyn_cast<BinaryOperator>(I)) {
-      New = Builder.CreateBinOp(BO->getOpcode(), Vector(BO->getOperand(0)),
-                                Vector(BO->getOperand(1)));
     } else if (auto *CI = dyn_cast<CmpInst>(I)) {
       New = Builder.CreateCmp(CI->getPredicate(), Vector(CI->getOperand(0)),
                               Vector(CI->getOperand(1)));
@@ -424,8 +419,11 @@ static Function *widenCallback(Function &F, unsigned VF) {
     } else if (isa<FreezeInst>(I)) {
       New = Builder.CreateFreeze(Vector(I->getOperand(0)));
     } else {
-      assert(I->getOpcode() == Instruction::FNeg && "Unexpected instruction");
-      New = Builder.CreateFNeg(Vector(I->getOperand(0)));
+      assert((isa<UnaryOperator, BinaryOperator>(I)) && "Unexpected instruction");
+      SmallVector<Value *, 2> Ops;
+      for (Value *Op : I->operand_values())
+        Ops.push_back(Vector(Op));
+      New = Builder.CreateNAryOp(I->getOpcode(), Ops);
     }
     if (auto *NewI = dyn_cast_or_null<Instruction>(New)) {
       NewI->copyIRFlags(I);

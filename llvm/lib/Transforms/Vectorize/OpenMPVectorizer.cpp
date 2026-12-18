@@ -334,32 +334,39 @@ static Function *widenCallback(Function &F, unsigned VF) {
   // lane zero (g * VF); it does not need a vector of addresses. Cache scalar
   // GEPs and casts for that lane, while retaining vector values for gathers,
   // scatters, and other per-lane uses of the same address or index.
-  DenseMap<Value *, Value *> LaneZeroValues;
-  LaneZeroValues[Index] = Base;
-  auto LaneZero = [&](auto &&Self, Value *V) -> Value * {
-    if (Value *Scalar = LaneZeroValues.lookup(V))
+  // Uniform stores also use scalar lanes: materialize an index as g * VF +
+  // Lane rather than building a vector index just to extract it again. Keep
+  // every store in lane order; proving that only the last store is needed is
+  // left to subsequent dead-store elimination.
+  SmallVector<DenseMap<Value *, Value *>> ScalarLanes(VF);
+  ScalarLanes[0][Index] = Base;
+  auto ScalarLane = [&](auto &&Self, Value *V, unsigned Lane) -> Value * {
+    if (Value *Scalar = ScalarLanes[Lane].lookup(V))
       return Scalar;
     Value *WideV = Mapped(V);
     if (!WideV->getType()->isVectorTy())
       return WideV;
     Value *Scalar;
-    if (auto *GEP = dyn_cast<GetElementPtrInst>(V)) {
+    if (V == Index) {
+      Scalar = Builder.CreateAdd(Base, ConstantInt::get(Index->getType(), Lane),
+                                 "omp.scalar.index");
+    } else if (auto *GEP = dyn_cast<GetElementPtrInst>(V)) {
       SmallVector<Value *> Indices;
       for (Value *Idx : GEP->indices())
-        Indices.push_back(Self(Self, Idx));
-      Scalar = Builder.CreateGEP(GEP->getSourceElementType(),
-                                 Self(Self, GEP->getPointerOperand()), Indices,
-                                 GEP->getName() + ".lane0",
-                                 GEP->getNoWrapFlags());
+        Indices.push_back(Self(Self, Idx, Lane));
+      Scalar = Builder.CreateGEP(
+          GEP->getSourceElementType(), Self(Self, GEP->getPointerOperand(), Lane),
+          Indices, GEP->getName() + ".lane" + Twine(Lane), GEP->getNoWrapFlags());
     } else if (auto *CI = dyn_cast<CastInst>(V)) {
-      Scalar = Builder.CreateCast(CI->getOpcode(), Self(Self, CI->getOperand(0)),
-                                  CI->getType(), CI->getName() + ".lane0");
+      Scalar = Builder.CreateCast(
+          CI->getOpcode(), Self(Self, CI->getOperand(0), Lane), CI->getType(),
+          CI->getName() + ".lane" + Twine(Lane));
       if (auto *ScalarI = dyn_cast<Instruction>(Scalar))
         ScalarI->copyIRFlags(CI);
     } else {
-      Scalar = Builder.CreateExtractElement(WideV, uint64_t(0));
+      Scalar = Builder.CreateExtractElement(WideV, Lane);
     }
-    LaneZeroValues[V] = Scalar;
+    ScalarLanes[Lane][V] = Scalar;
     return Scalar;
   };
 
@@ -405,12 +412,13 @@ static Function *widenCallback(Function &F, unsigned VF) {
         for (unsigned Lane = 0; Lane != VF; ++Lane)
           propagateMetadataForVectorization(
               Builder.CreateAlignedStore(
-                  Builder.CreateExtractElement(Val, Lane), Ptr, SI->getAlign()),
+                  ScalarLane(ScalarLane, SI->getValueOperand(), Lane), Ptr,
+                  SI->getAlign()),
               {SI});
       } else if (IsConsecutive(SI->getPointerOperand(),
                                SI->getValueOperand()->getType())) {
         New = Builder.CreateAlignedStore(
-            Val, LaneZero(LaneZero, SI->getPointerOperand()),
+            Val, ScalarLane(ScalarLane, SI->getPointerOperand(), 0),
             SI->getAlign());
       } else {
         New = Builder.CreateMaskedScatter(Val, Ptr, SI->getAlign());
@@ -428,7 +436,7 @@ static Function *widenCallback(Function &F, unsigned VF) {
       Value *Ptr = Mapped(LI->getPointerOperand());
       if (IsConsecutive(LI->getPointerOperand(), LI->getType()))
         New = Builder.CreateAlignedLoad(
-            Ty, LaneZero(LaneZero, LI->getPointerOperand()), LI->getAlign());
+            Ty, ScalarLane(ScalarLane, LI->getPointerOperand(), 0), LI->getAlign());
       else
         New = Builder.CreateMaskedGather(Ty, Ptr, LI->getAlign());
     } else if (auto *GEP = dyn_cast<GetElementPtrInst>(I)) {

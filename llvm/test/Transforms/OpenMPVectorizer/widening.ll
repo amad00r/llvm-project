@@ -73,14 +73,14 @@ define internal void @wrong_signature() {
 ; CHECK: ret void
 
 ; CHECK-LABEL: define internal void @uniform_store.omp.vector(
-; CHECK: extractelement <4 x i32> %omp.indices, i64 0
-; CHECK: store i32 {{.*}}, ptr %a, align 4
-; CHECK: extractelement <4 x i32> %omp.indices, i64 1
-; CHECK: store i32 {{.*}}, ptr %a, align 4
-; CHECK: extractelement <4 x i32> %omp.indices, i64 2
-; CHECK: store i32 {{.*}}, ptr %a, align 4
-; CHECK: extractelement <4 x i32> %omp.indices, i64 3
-; CHECK: store i32 {{.*}}, ptr %a, align 4
+; CHECK-NEXT: %omp.vector.base = mul i32 %i, 4
+; CHECK-NEXT: store i32 %omp.vector.base, ptr %a, align 4
+; CHECK-NEXT: [[I1:%.*]] = add i32 %omp.vector.base, 1
+; CHECK-NEXT: store i32 [[I1]], ptr %a, align 4
+; CHECK-NEXT: [[I2:%.*]] = add i32 %omp.vector.base, 2
+; CHECK-NEXT: store i32 [[I2]], ptr %a, align 4
+; CHECK-NEXT: [[I3:%.*]] = add i32 %omp.vector.base, 3
+; CHECK-NEXT: store i32 [[I3]], ptr %a, align 4
 ; CHECK: ret void
 ; CHECK-NOT: define {{.*}} @has_call.omp
 ; CHECK-NOT: define {{.*}} @wide_element.omp

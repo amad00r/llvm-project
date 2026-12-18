@@ -33,6 +33,7 @@
 #include "llvm/Support/MathExtras.h"
 #include "llvm/Support/raw_ostream.h"
 #include "llvm/Transforms/Utils/Cloning.h"
+#include "llvm/Transforms/Utils/Local.h"
 #include "llvm/Transforms/Utils/MetadataUtils.h"
 #include <cassert>
 #include <string>
@@ -329,6 +330,39 @@ static Function *widenCallback(Function &F, unsigned VF) {
                                         : Builder.CreateVectorSplat(VF, New);
   };
 
+  // A consecutive vector load/store accesses VF adjacent elements starting at
+  // lane zero (g * VF); it does not need a vector of addresses. Cache scalar
+  // GEPs and casts for that lane, while retaining vector values for gathers,
+  // scatters, and other per-lane uses of the same address or index.
+  DenseMap<Value *, Value *> LaneZeroValues;
+  LaneZeroValues[Index] = Base;
+  auto LaneZero = [&](auto &&Self, Value *V) -> Value * {
+    if (Value *Scalar = LaneZeroValues.lookup(V))
+      return Scalar;
+    Value *WideV = Mapped(V);
+    if (!WideV->getType()->isVectorTy())
+      return WideV;
+    Value *Scalar;
+    if (auto *GEP = dyn_cast<GetElementPtrInst>(V)) {
+      SmallVector<Value *> Indices;
+      for (Value *Idx : GEP->indices())
+        Indices.push_back(Self(Self, Idx));
+      Scalar = Builder.CreateGEP(GEP->getSourceElementType(),
+                                 Self(Self, GEP->getPointerOperand()), Indices,
+                                 GEP->getName() + ".lane0",
+                                 GEP->getNoWrapFlags());
+    } else if (auto *CI = dyn_cast<CastInst>(V)) {
+      Scalar = Builder.CreateCast(CI->getOpcode(), Self(Self, CI->getOperand(0)),
+                                  CI->getType(), CI->getName() + ".lane0");
+      if (auto *ScalarI = dyn_cast<Instruction>(Scalar))
+        ScalarI->copyIRFlags(CI);
+    } else {
+      Scalar = Builder.CreateExtractElement(WideV, uint64_t(0));
+    }
+    LaneZeroValues[V] = Scalar;
+    return Scalar;
+  };
+
   // Track the simple unit-stride indices used by consecutive accesses. Other
   // addressing expressions remain valid through gathers/scatters.
   // TODO: Use ScalarEvolution, as LoopVectorize does, to recognize general
@@ -376,7 +410,7 @@ static Function *widenCallback(Function &F, unsigned VF) {
       } else if (IsConsecutive(SI->getPointerOperand(),
                                SI->getValueOperand()->getType())) {
         New = Builder.CreateAlignedStore(
-            Val, Builder.CreateExtractElement(Ptr, uint64_t(0)),
+            Val, LaneZero(LaneZero, SI->getPointerOperand()),
             SI->getAlign());
       } else {
         New = Builder.CreateMaskedScatter(Val, Ptr, SI->getAlign());
@@ -394,7 +428,7 @@ static Function *widenCallback(Function &F, unsigned VF) {
       Value *Ptr = Mapped(LI->getPointerOperand());
       if (IsConsecutive(LI->getPointerOperand(), LI->getType()))
         New = Builder.CreateAlignedLoad(
-            Ty, Builder.CreateExtractElement(Ptr, uint64_t(0)), LI->getAlign());
+            Ty, LaneZero(LaneZero, LI->getPointerOperand()), LI->getAlign());
       else
         New = Builder.CreateMaskedGather(Ty, Ptr, LI->getAlign());
     } else if (auto *GEP = dyn_cast<GetElementPtrInst>(I)) {
@@ -436,6 +470,10 @@ static Function *widenCallback(Function &F, unsigned VF) {
   for (Instruction *I : reverse(ScalarInsts))
     if (!isa<ReturnInst>(I))
       I->eraseFromParent();
+  // Discard vector address/index calculations used only by consecutive accesses.
+  for (Instruction &I : make_early_inc_range(reverse(Body)))
+    if (isInstructionTriviallyDead(&I))
+      I.eraseFromParent();
   return Wide;
 }
 

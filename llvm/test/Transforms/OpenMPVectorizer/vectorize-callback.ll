@@ -108,12 +108,13 @@ define internal void @mixed(i64 %i, ptr %a) {
 
 ; CHECK-LABEL: define internal void @body.omp.vector(
 ; CHECK: %omp.vector.base = mul i32 %i, 4
-; CHECK: %omp.indices = add <4 x i32> {{.*}}, <i32 0, i32 1, i32 2, i32 3>
+; CHECK-NOT: %omp.indices =
 ; CHECK: load ptr, ptr %args, align 8
-; CHECK: getelementptr [4 x i8], ptr {{.*}}, <4 x i64>
-; CHECK: load <4 x float>, ptr {{.*}}, align 4
+; CHECK: [[INDEX:%.*]] = sext i32 %omp.vector.base to i64
+; CHECK: [[PTR:%.*]] = getelementptr [4 x i8], ptr {{.*}}, i64 [[INDEX]]
+; CHECK: load <4 x float>, ptr [[PTR]], align 4
 ; CHECK: fadd <4 x float> {{.*}}, splat (float 1.000000e+00)
-; CHECK: store <4 x float> {{.*}}, ptr {{.*}}, align 4
+; CHECK: store <4 x float> {{.*}}, ptr [[PTR]], align 4
 ; CHECK: ret void
 ; CHECK-LABEL: define internal void @body.omp.scalar(
 ; CHECK: load ptr,

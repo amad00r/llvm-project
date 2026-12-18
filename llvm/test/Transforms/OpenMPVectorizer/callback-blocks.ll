@@ -10,59 +10,60 @@ declare void @__kmpc_distribute_for_static_loop_4(ptr, ptr, ptr, i32, i32, i32, 
 declare void @external_body(i32, ptr)
 
 ; CHECK-LABEL: OpenMPVectorizer: Checking worksharing loop in 'single_block'
-; CHECK: OpenMPVectorizer: Callback has exactly one block ending in a return instruction; control flow is supported.
+; CHECK: OpenMPVectorizer: Loop passed legality checks!
+; CHECK: OpenMPVectorizer: Vectorizing with VF=4
 define void @single_block(ptr %body, ptr %args) {
   call void @__kmpc_distribute_for_static_loop_4(ptr null, ptr @single, ptr %args, i32 64, i32 32, i32 0, i32 0, i8 0), !omp.loop !0
   ret void
 }
 
 ; CHECK-LABEL: OpenMPVectorizer: Checking worksharing loop in 'entry_and_exit'
-; CHECK-NOT: OpenMPVectorizer: Callback has exactly one block ending in a return instruction; control flow is supported.
+; CHECK-NOT: OpenMPVectorizer: Loop passed legality checks!
 ; CHECK: OpenMPVectorizer: Expected exactly one callback block, but found 2.
-; CHECK: LV: Not vectorizing: Cannot prove legality.
+; CHECK: OpenMPVectorizer: Not vectorizing: Cannot prove legality.
 define void @entry_and_exit(ptr %body, ptr %args) {
   call void @__kmpc_distribute_for_static_loop_4(ptr null, ptr @two_blocks, ptr %args, i32 64, i32 32, i32 0, i32 0, i8 0), !omp.loop !0
   ret void
 }
 
 ; CHECK-LABEL: OpenMPVectorizer: Checking worksharing loop in 'extra_blocks'
-; CHECK-NOT: OpenMPVectorizer: Callback has exactly one block ending in a return instruction; control flow is supported.
+; CHECK-NOT: OpenMPVectorizer: Loop passed legality checks!
 ; CHECK: OpenMPVectorizer: Expected exactly one callback block, but found 3.
-; CHECK: LV: Not vectorizing: Cannot prove legality.
+; CHECK: OpenMPVectorizer: Not vectorizing: Cannot prove legality.
 define void @extra_blocks(ptr %body, ptr %args) {
   call void @__kmpc_distribute_for_static_loop_4(ptr null, ptr @three_blocks, ptr %args, i32 64, i32 32, i32 0, i32 0, i8 0), !omp.loop !0
   ret void
 }
 
 ; CHECK-LABEL: OpenMPVectorizer: Checking worksharing loop in 'conditional'
-; CHECK-NOT: OpenMPVectorizer: Callback has exactly one block ending in a return instruction; control flow is supported.
+; CHECK-NOT: OpenMPVectorizer: Loop passed legality checks!
 ; CHECK: OpenMPVectorizer: Expected exactly one callback block, but found 2.
-; CHECK: LV: Not vectorizing: Cannot prove legality.
+; CHECK: OpenMPVectorizer: Not vectorizing: Cannot prove legality.
 define void @conditional(ptr %body, ptr %args) {
   call void @__kmpc_distribute_for_static_loop_4(ptr null, ptr @conditional_body, ptr %args, i32 64, i32 32, i32 0, i32 0, i8 0), !omp.loop !0
   ret void
 }
 
 ; CHECK-LABEL: OpenMPVectorizer: Checking worksharing loop in 'no_return'
-; CHECK-NOT: OpenMPVectorizer: Callback has exactly one block ending in a return instruction; control flow is supported.
+; CHECK-NOT: OpenMPVectorizer: Loop passed legality checks!
 ; CHECK: OpenMPVectorizer: Expected callback block to end in a return instruction.
-; CHECK: LV: Not vectorizing: Cannot prove legality.
+; CHECK: OpenMPVectorizer: Not vectorizing: Cannot prove legality.
 define void @no_return(ptr %body, ptr %args) {
   call void @__kmpc_distribute_for_static_loop_4(ptr null, ptr @no_return_body, ptr %args, i32 64, i32 32, i32 0, i32 0, i8 0), !omp.loop !0
   ret void
 }
 
 ; CHECK-LABEL: OpenMPVectorizer: Checking worksharing loop in 'declaration'
-; CHECK-NOT: OpenMPVectorizer: Callback has exactly one block ending in a return instruction; control flow is supported.
-; CHECK: LV: Not vectorizing: Cannot prove legality.
+; CHECK-NOT: OpenMPVectorizer: Loop passed legality checks!
+; CHECK: OpenMPVectorizer: Not vectorizing: Cannot prove legality.
 define void @declaration(ptr %body, ptr %args) {
   call void @__kmpc_distribute_for_static_loop_4(ptr null, ptr @external_body, ptr %args, i32 64, i32 32, i32 0, i32 0, i8 0), !omp.loop !0
   ret void
 }
 
 ; CHECK-LABEL: OpenMPVectorizer: Checking worksharing loop in 'indirect'
-; CHECK-NOT: OpenMPVectorizer: Callback has exactly one block ending in a return instruction; control flow is supported.
-; CHECK: LV: Not vectorizing: Cannot prove legality.
+; CHECK-NOT: OpenMPVectorizer: Loop passed legality checks!
+; CHECK: OpenMPVectorizer: Not vectorizing: Cannot prove legality.
 define void @indirect(ptr %body, ptr %args) {
   call void @__kmpc_distribute_for_static_loop_4(ptr null, ptr %body, ptr %args, i32 64, i32 32, i32 0, i32 0, i8 0), !omp.loop !0
   ret void

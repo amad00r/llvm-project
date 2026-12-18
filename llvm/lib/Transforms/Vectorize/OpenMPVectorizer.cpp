@@ -9,8 +9,11 @@
 #include "llvm/Transforms/Vectorize/OpenMPVectorizer.h"
 #include "VectorizeOptions.h"
 #include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/MapVector.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/STLFunctionalExtras.h"
+#include "llvm/ADT/SmallPtrSet.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Analysis/TargetTransformInfo.h"
@@ -19,13 +22,17 @@
 #include "llvm/IR/DebugLoc.h"
 #include "llvm/IR/DerivedTypes.h"
 #include "llvm/IR/Function.h"
+#include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/InstIterator.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Metadata.h"
 #include "llvm/IR/Module.h"
 #include "llvm/Support/Casting.h"
 #include "llvm/Support/Debug.h"
+#include "llvm/Support/MathExtras.h"
 #include "llvm/Support/raw_ostream.h"
+#include "llvm/Transforms/Utils/Cloning.h"
+#include "llvm/Transforms/Utils/MetadataUtils.h"
 #include <cassert>
 #include <string>
 
@@ -217,7 +224,319 @@ bool canVectorizeLoop(const WorksharingLoop &L) {
   return true;
 }
 
-bool processLoop(const WorksharingLoop &L) {
+bool canVectorizeFPMath() {
+  // TODO: implement
+  return true;
+}
+
+/// Select the largest fixed VF that fits the callback's element types and the
+/// target's per-opcode limits.
+/// TODO: Add profitability analysis; for now assume this VF is profitable.
+static unsigned selectVectorizationFactor(const Function &Callback,
+                                          const TargetTransformInfo &TTI) {
+  // TODO: Consider scalable VFs and use vscale in the runtime iteration counts.
+  unsigned RegisterBits =
+      TTI.getRegisterBitWidth(TargetTransformInfo::RGK_FixedWidthVector)
+          .getFixedValue();
+  unsigned VF = RegisterBits;
+  bool HasElementType = false;
+  for (const Instruction &I : Callback.front()) {
+    Type *Ty = I.getType();
+    if (const auto *SI = dyn_cast<StoreInst>(&I))
+      Ty = SI->getValueOperand()->getType();
+    // Address calculations and casts do not determine the data element width,
+    // just as induction updates do not determine LoopVectorize's VF.
+    // TODO: Track uniform and address-only instructions when collecting element
+    // types, and support callbacks whose only data element types are pointers.
+    if (isa<GetElementPtrInst, CastInst, CmpInst>(I) ||
+        (!Ty->isIntOrIntVectorTy() && !Ty->isFPOrFPVectorTy()))
+      continue;
+    HasElementType = true;
+    unsigned Bits = Ty->getScalarSizeInBits();
+    VF = std::min(VF, RegisterBits / Bits);
+    if (unsigned MaxVF = TTI.getMaximumVF(Bits, I.getOpcode()))
+      VF = std::min(VF, MaxVF);
+  }
+  return HasElementType ? llvm::bit_floor(VF) : 1;
+}
+
+/// This is a code-generation restriction, independent of the (still incomplete)
+/// legality analysis above. Do not change the IR unless every instruction has a
+/// widening implementation.
+static bool canWidenCallback(const Function &F, Type *IVTy, Type *ArgTy) {
+  if (F.isVarArg() || !F.getReturnType()->isVoidTy() || F.arg_size() != 2 ||
+      F.getArg(0)->getType() != IVTy || F.getArg(1)->getType() != ArgTy)
+    return false;
+  // TODO: Add recipes for calls/intrinsics and scalarization of instructions
+  // that cannot be widened. Until then leave such callbacks unchanged.
+  for (const Instruction &I : F.front()) {
+    if (isa<ReturnInst>(I))
+      continue;
+    if (!I.getType()->isVoidTy() &&
+        !VectorType::isValidElementType(I.getType()))
+      return false;
+    if (const auto *LI = dyn_cast<LoadInst>(&I)) {
+      if (LI->isSimple())
+        continue;
+    } else if (const auto *SI = dyn_cast<StoreInst>(&I)) {
+      if (SI->isSimple() &&
+          VectorType::isValidElementType(SI->getValueOperand()->getType()))
+        continue;
+    } else if (isa<BinaryOperator, UnaryOperator, CastInst, CmpInst, SelectInst,
+                   GetElementPtrInst, FreezeInst>(I)) {
+      if (none_of(I.operands(),
+                  [](const Use &Op) { return Op->getType()->isVectorTy(); }))
+        continue;
+    }
+    return false;
+  }
+  return true;
+}
+
+/// Widen a straight-line callback, retaining uniform capture/address loads as
+/// scalars. Nonconsecutive memory accesses use gathers/scatters; uniform stores
+/// are scalarized in lane order.
+static Function *widenCallback(Function &F, unsigned VF) {
+  ValueToValueMapTy CloneMap;
+  Function *Wide = CloneFunction(&F, CloneMap);
+  Wide->setName(F.getName() + ".omp.vector");
+  Wide->setLinkage(GlobalValue::InternalLinkage);
+  Wide->setComdat(nullptr);
+  Wide->setDLLStorageClass(GlobalValue::DefaultStorageClass);
+  // The new index counts vectors, so scalar index parameter attributes (e.g.
+  // range) no longer describe its contract.
+  Wide->removeParamAttr(0, Attribute::Range);
+  BasicBlock &Body = Wide->front();
+  SmallVector<Instruction *> ScalarInsts;
+  for (Instruction &I : Body)
+    ScalarInsts.push_back(&I);
+  IRBuilder<> Builder(Body.begin());
+  Builder.SetCurrentDebugLocation(DebugLoc());
+  auto *Index = Wide->getArg(0);
+  Value *Base = Builder.CreateMul(Index, ConstantInt::get(Index->getType(), VF),
+                                  "omp.vector.base");
+  SmallVector<Constant *> Offsets;
+  for (unsigned Lane = 0; Lane != VF; ++Lane)
+    Offsets.push_back(ConstantInt::get(Index->getType(), Lane));
+  DenseMap<Value *, Value *> Values;
+  Values[Index] =
+      Builder.CreateAdd(Builder.CreateVectorSplat(VF, Base),
+                        ConstantVector::get(Offsets), "omp.indices");
+  auto Mapped = [&](Value *V) {
+    return Values.lookup(V) ? Values.lookup(V) : V;
+  };
+  auto Vector = [&](Value *V) {
+    Value *New = Mapped(V);
+    return New->getType()->isVectorTy() ? New
+                                        : Builder.CreateVectorSplat(VF, New);
+  };
+
+  // Track the simple unit-stride indices used by consecutive accesses. Other
+  // addressing expressions remain valid through gathers/scatters.
+  // TODO: Use ScalarEvolution, as LoopVectorize does, to recognize general
+  // consecutive accesses and reverse/interleaved access patterns.
+  SmallPtrSet<Value *, 8> UnitStride{Index};
+  const DataLayout &DL = F.getDataLayout();
+  auto IsConsecutive = [&](Value *Ptr, Type *ElementTy) {
+    auto *GEP = dyn_cast<GetElementPtrInst>(Ptr);
+    if (!GEP || Mapped(GEP->getPointerOperand())->getType()->isVectorTy())
+      return false;
+    unsigned Bits = DL.getIndexTypeSizeInBits(GEP->getType());
+    SmallMapVector<Value *, APInt, 4> Terms;
+    APInt Offset(Bits, 0);
+    if (!GEP->collectOffset(DL, Bits, Terms, Offset))
+      return false;
+    APInt Stride(Bits, 0);
+    for (auto &[V, Scale] : Terms) {
+      if (UnitStride.contains(V))
+        Stride += Scale;
+      else if (Mapped(V)->getType()->isVectorTy())
+        return false;
+    }
+    return DL.getTypeSizeInBits(ElementTy) ==
+               DL.getTypeStoreSizeInBits(ElementTy) &&
+           Stride == DL.getTypeStoreSize(ElementTy).getFixedValue();
+  };
+
+  for (Instruction *I : ScalarInsts) {
+    if (isa<ReturnInst>(I))
+      continue;
+    Builder.SetCurrentDebugLocation(I->getDebugLoc());
+    bool Varying = any_of(I->operands(), [&](Value *V) {
+      return Mapped(V)->getType()->isVectorTy();
+    });
+    Value *New = nullptr;
+    if (auto *SI = dyn_cast<StoreInst>(I)) {
+      Value *Ptr = Mapped(SI->getPointerOperand());
+      Value *Val = Vector(SI->getValueOperand());
+      if (!Ptr->getType()->isVectorTy()) {
+        for (unsigned Lane = 0; Lane != VF; ++Lane)
+          propagateMetadataForVectorization(
+              Builder.CreateAlignedStore(
+                  Builder.CreateExtractElement(Val, Lane), Ptr, SI->getAlign()),
+              {SI});
+      } else if (IsConsecutive(SI->getPointerOperand(),
+                               SI->getValueOperand()->getType())) {
+        New = Builder.CreateAlignedStore(
+            Val, Builder.CreateExtractElement(Ptr, uint64_t(0)),
+            SI->getAlign());
+      } else {
+        New = Builder.CreateMaskedScatter(Val, Ptr, SI->getAlign());
+      }
+    } else if (!Varying) {
+      // TODO: Refine uniformity using memory analysis. As with the widening
+      // itself, broadcasting these loads relies on the legality checks proving
+      // the absence of loop-carried memory dependences.
+      auto *Copy = I->clone();
+      for (Use &Op : Copy->operands())
+        Op.set(Mapped(Op.get()));
+      New = Builder.Insert(Copy, I->getName());
+    } else if (auto *LI = dyn_cast<LoadInst>(I)) {
+      Type *Ty = FixedVectorType::get(LI->getType(), VF);
+      Value *Ptr = Mapped(LI->getPointerOperand());
+      if (IsConsecutive(LI->getPointerOperand(), LI->getType()))
+        New = Builder.CreateAlignedLoad(
+            Ty, Builder.CreateExtractElement(Ptr, uint64_t(0)), LI->getAlign());
+      else
+        New = Builder.CreateMaskedGather(Ty, Ptr, LI->getAlign());
+    } else if (auto *GEP = dyn_cast<GetElementPtrInst>(I)) {
+      SmallVector<Value *> Indices;
+      for (Value *Idx : GEP->indices())
+        Indices.push_back(Mapped(Idx));
+      New = Builder.CreateGEP(GEP->getSourceElementType(),
+                              Mapped(GEP->getPointerOperand()), Indices,
+                              I->getName(), GEP->getNoWrapFlags());
+    } else if (auto *CI = dyn_cast<CastInst>(I)) {
+      New = Builder.CreateCast(CI->getOpcode(), Vector(CI->getOperand(0)),
+                               FixedVectorType::get(CI->getType(), VF));
+      if (isa<SExtInst, ZExtInst>(CI) && CI->getOperand(0) == Index)
+        UnitStride.insert(CI);
+    } else if (auto *BO = dyn_cast<BinaryOperator>(I)) {
+      New = Builder.CreateBinOp(BO->getOpcode(), Vector(BO->getOperand(0)),
+                                Vector(BO->getOperand(1)));
+    } else if (auto *CI = dyn_cast<CmpInst>(I)) {
+      New = Builder.CreateCmp(CI->getPredicate(), Vector(CI->getOperand(0)),
+                              Vector(CI->getOperand(1)));
+    } else if (auto *SI = dyn_cast<SelectInst>(I)) {
+      New = Builder.CreateSelect(Mapped(SI->getCondition()),
+                                 Vector(SI->getTrueValue()),
+                                 Vector(SI->getFalseValue()));
+    } else if (isa<FreezeInst>(I)) {
+      New = Builder.CreateFreeze(Vector(I->getOperand(0)));
+    } else {
+      assert(I->getOpcode() == Instruction::FNeg && "Unexpected instruction");
+      New = Builder.CreateFNeg(Vector(I->getOperand(0)));
+    }
+    if (auto *NewI = dyn_cast_or_null<Instruction>(New)) {
+      NewI->copyIRFlags(I);
+      propagateMetadataForVectorization(NewI, {I});
+    }
+    if (!I->getType()->isVoidTy())
+      Values[I] = New;
+  }
+  // Remove the cloned scalar body after all its operands have been mapped.
+  for (Instruction *I : reverse(ScalarInsts))
+    if (!isa<ReturnInst>(I))
+      I->eraseFromParent();
+  return Wide;
+}
+
+static void markVectorized(CallInst &Call) {
+  SmallVector<Metadata *> Hints;
+  if (MDNode *Old = Call.getMetadata("omp.loop"))
+    for (const MDOperand &Op : Old->operands())
+      Hints.push_back(Op.get());
+  Hints.push_back(
+      MDNode::get(Call.getContext(),
+                  MDString::get(Call.getContext(), "omp.loop.isvectorized")));
+  Call.setMetadata("omp.loop", MDNode::get(Call.getContext(), Hints));
+}
+
+/// Vectorize full groups, then distribute the remaining scalar iterations with
+/// a second worksharing call. Its context supplies the offset missing from the
+/// runtime's zero-based callback interface.
+static bool vectorizeLoop(const WorksharingLoop &L,
+                          const TargetTransformInfo &TTI) {
+  CallInst &Call = L.getCall();
+  Function &Callback = *L.getCallback();
+  Value *TripCount = Call.getArgOperand(3);
+  Type *IVTy = TripCount->getType();
+  Value *Args = Call.getArgOperand(2);
+  if (Call.isMustTailCall() ||
+      !canWidenCallback(Callback, IVTy, Args->getType()))
+    return false;
+  unsigned VF = selectVectorizationFactor(Callback, TTI);
+  if (VF < 2)
+    return false;
+  LLVM_DEBUG(dbgs() << "OpenMPVectorizer: Vectorizing with VF=" << VF << '\n');
+
+  Function *Wide = widenCallback(Callback, VF);
+  IRBuilder<> Builder(&Call);
+  Value *Factor = ConstantInt::get(IVTy, VF);
+  Value *VectorCount =
+      Builder.CreateUDiv(TripCount, Factor, "omp.vector.count");
+  Value *Remainder = Builder.CreateURem(TripCount, Factor, "omp.scalar.count");
+  Call.setArgOperand(1, Builder.CreatePointerBitCastOrAddrSpaceCast(
+                            Wide, Call.getArgOperand(1)->getType()));
+  Call.setArgOperand(3, VectorCount);
+  Call.setArgOperand(5, Call.getArgOperand(4));
+  Call.setArgOperand(6, ConstantInt::get(IVTy, 1));
+  // Let the runtime iterate using the explicitly supplied thread count.
+  Call.setArgOperand(7, Builder.getInt8(0));
+  // A remainder call follows, and its context lives in this function's stack.
+  Call.setTailCallKind(CallInst::TCK_None);
+  for (unsigned Arg : {3, 5, 6, 7})
+    Call.removeParamAttr(Arg, Attribute::Range);
+  markVectorized(Call);
+  if (auto *C = dyn_cast<ConstantInt>(Remainder); C && C->isZero())
+    return true;
+
+  auto *ContextTy = StructType::get(Args->getType(), IVTy);
+  Function *Tail =
+      Function::Create(Callback.getFunctionType(), GlobalValue::InternalLinkage,
+                       Callback.getAddressSpace(),
+                       Callback.getName() + ".omp.scalar", Call.getModule());
+  Tail->setCallingConv(Callback.getCallingConv());
+  Tail->setAttributes(AttributeList::get(
+      Callback.getContext(), Callback.getAttributes().getFnAttrs(), {}, {}));
+  // Accesses through the loaded capture pointer are no longer argmem accesses
+  // relative to this wrapper's context parameter.
+  Tail->removeFnAttr(Attribute::Memory);
+  IRBuilder<> TailBuilder(BasicBlock::Create(Call.getContext(), "entry", Tail));
+  Value *TailArgs = TailBuilder.CreateLoad(
+      Args->getType(),
+      TailBuilder.CreateStructGEP(ContextTy, Tail->getArg(1), 0));
+  Value *Offset = TailBuilder.CreateLoad(
+      IVTy, TailBuilder.CreateStructGEP(ContextTy, Tail->getArg(1), 1));
+  auto *BodyCall = TailBuilder.CreateCall(
+      &Callback, {TailBuilder.CreateAdd(Tail->getArg(0), Offset), TailArgs});
+  BodyCall->setCallingConv(Callback.getCallingConv());
+  BodyCall->setAttributes(Callback.getAttributes());
+  TailBuilder.CreateRetVoid();
+
+  IRBuilder<> AllocaBuilder(
+      &*Call.getFunction()->getEntryBlock().getFirstInsertionPt());
+  AllocaInst *Context =
+      AllocaBuilder.CreateAlloca(ContextTy, nullptr, "omp.scalar.args");
+  Builder.SetInsertPoint(Call.getNextNode());
+  Builder.CreateStore(Args, Builder.CreateStructGEP(ContextTy, Context, 0));
+  Builder.CreateStore(
+      Builder.CreateMul(VectorCount, Factor, "omp.scalar.offset"),
+      Builder.CreateStructGEP(ContextTy, Context, 1));
+  auto *ScalarCall = cast<CallInst>(Call.clone());
+  ScalarCall->setArgOperand(1, Builder.CreatePointerBitCastOrAddrSpaceCast(
+                                   Tail, Call.getArgOperand(1)->getType()));
+  ScalarCall->setArgOperand(
+      2, Builder.CreatePointerBitCastOrAddrSpaceCast(Context, Args->getType()));
+  ScalarCall->setArgOperand(3, Remainder);
+  // The context has its own alignment and size, unlike the original captures.
+  ScalarCall->setAttributes(
+      ScalarCall->getAttributes().removeParamAttributes(Call.getContext(), 2));
+  Builder.Insert(ScalarCall);
+  return true;
+}
+
+bool processLoop(const WorksharingLoop &L, FunctionAnalysisManager &FAM) {
   LLVM_DEBUG(dbgs() << "OpenMPVectorizer: Checking worksharing loop in '"
                     << L.getCall().getFunction()->getName() << "' using '"
                     << L.getCall().getCalledFunction()->getName() << "' from "
@@ -241,8 +560,13 @@ bool processLoop(const WorksharingLoop &L) {
     return false;
   }
 
-  // TODO: Analyze and vectorize the outlined worksharing loop body.
-  return false;
+  if (!canVectorizeFPMath()) {
+    LLVM_DEBUG(dbgs() << "OpenMPVectorizer: loop not vectorized: cannot prove "
+                      << "it is safe to reorder floating-point operations.\n");
+    return false;
+  }
+
+  return vectorizeLoop(L, FAM.getResult<TargetIRAnalysis>(*L.getCallback()));
 }
 
 } // namespace
@@ -280,7 +604,7 @@ PreservedAnalyses OpenMPVectorizerPass::run(Module &M,
   bool Changed = false;
   for (const WorksharingLoop &L : Loops)
     // TODO: verify correct transformation after each loop if it changed the IR
-    Changed |= processLoop(L);
+    Changed |= processLoop(L, FAM);
 
   return Changed ? PreservedAnalyses::none() : PreservedAnalyses::all();
 }

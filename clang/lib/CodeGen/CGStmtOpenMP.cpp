@@ -4385,11 +4385,14 @@ emitInnerParallelForWhenCombined(CodeGenFunction &CGF,
       bool NeedsLastprivateFinalCopy = hasLoopLastprivateVariable(
           S, [&S](const Expr *E) { return !isLoopCounter(S, E); });
 
-      // Mark both levels redistributable only when both schedules are implicit.
-      // An explicit schedule with no chunk is still explicit.
+      // Restrict redistribution to plain target teams distribute parallel for.
+      // Sema adds implicit capture clauses even when none are written.
+      // TODO: Allow additional clauses and directive forms after checking their
+      // interaction with redistribution and vectorization.
       llvm::MDNode *LoopMetadata = nullptr;
-      if (!S.getSingleClause<OMPScheduleClause>() &&
-          !S.getSingleClause<OMPDistScheduleClause>()) {
+      if (S.getDirectiveKind() == OMPD_target_teams_distribute_parallel_for &&
+          llvm::all_of(S.clauses(),
+                       [](const OMPClause *C) { return C->isImplicit(); })) {
         llvm::LLVMContext &Ctx = CGF.getLLVMContext();
         LoopMetadata = llvm::MDNode::get(
             Ctx, {llvm::MDNode::get(

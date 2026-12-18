@@ -4385,6 +4385,21 @@ emitInnerParallelForWhenCombined(CodeGenFunction &CGF,
       bool NeedsLastprivateFinalCopy = hasLoopLastprivateVariable(
           S, [&S](const Expr *E) { return !isLoopCounter(S, E); });
 
+      // Mark both levels redistributable only when both schedules are implicit.
+      // An explicit schedule with no chunk is still explicit.
+      llvm::MDNode *LoopMetadata = nullptr;
+      if (!S.getSingleClause<OMPScheduleClause>() &&
+          !S.getSingleClause<OMPDistScheduleClause>()) {
+        llvm::LLVMContext &Ctx = CGF.getLLVMContext();
+        LoopMetadata = llvm::MDNode::get(
+            Ctx, {llvm::MDNode::get(
+                      Ctx, llvm::MDString::get(
+                               Ctx, "omp.loop.schedule.redistributable")),
+                  llvm::MDNode::get(
+                      Ctx, llvm::MDString::get(
+                               Ctx, "omp.loop.dist_schedule.redistributable"))});
+      }
+
       // The end of the parallel region already makes the team wait.
       cantFail(OMPBuilder.applyWorkshareLoop(
           CGF.Builder.getCurrentDebugLocation(), CLI, AllocaIP,
@@ -4395,7 +4410,7 @@ emitInnerParallelForWhenCombined(CodeGenFunction &CGF,
           llvm::omp::WorksharingLoopType::DistributeForStaticLoop,
           /*NoLoop=*/NoLoop, /*HasDistSchedule=*/false,
           /*DistScheduleChunkSize=*/nullptr,
-          /*NeedsLastIter=*/NeedsLastprivateFinalCopy));
+          /*NeedsLastIter=*/NeedsLastprivateFinalCopy, LoopMetadata));
 
       // Emit final copy for lastprivate variables, excluding counters deferred
       // to the distribute level.

@@ -4476,6 +4476,14 @@ emitInnerParallelForWhenCombined(CodeGenFunction &CGF,
       bool NeedsLastprivateFinalCopy = hasLoopLastprivateVariable(
           S, [&S](const Expr *E) { return !isLoopCounter(S, E); });
 
+      // Restrict redistribution to plain target teams distribute parallel for.
+      // Sema adds implicit capture clauses even when none are written.
+      // TODO: Allow additional clauses and directive forms.
+      const bool IsRedistributable =
+          S.getDirectiveKind() == OMPD_target_teams_distribute_parallel_for &&
+          llvm::all_of(S.clauses(),
+                       [](const OMPClause *C) { return C->isImplicit(); });
+
       // The end of the parallel region already makes the team wait.
       cantFail(OMPBuilder.applyWorkshareLoop(
           CGF.Builder.getCurrentDebugLocation(), CLI, AllocaIP,
@@ -4486,7 +4494,9 @@ emitInnerParallelForWhenCombined(CodeGenFunction &CGF,
           llvm::omp::WorksharingLoopType::DistributeForStaticLoop,
           /*NoLoop=*/NoLoop, /*HasDistSchedule=*/false,
           /*DistScheduleChunkSize=*/nullptr,
-          /*NeedsLastIter=*/NeedsLastprivateFinalCopy));
+          /*NeedsLastIter=*/NeedsLastprivateFinalCopy,
+          /*CanRedistributeAmongThreads=*/IsRedistributable,
+          /*CanRedistributeAmongTeams=*/IsRedistributable));
 
       // Emit final copy for lastprivate variables, excluding counters deferred
       // to the distribute level.

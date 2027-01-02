@@ -31,6 +31,8 @@
 #include <array>
 #include <cstdlib>
 #include <optional>
+#include <tuple>
+#include <utility>
 
 using namespace llvm;
 using namespace omp;
@@ -293,6 +295,11 @@ class OpenMPIRBuilderTestWithIVBits
 class OpenMPIRBuilderTestWithNeedsBarrier
     : public OpenMPIRBuilderTest,
       public ::testing::WithParamInterface<bool> {};
+
+class OpenMPIRBuilderTestWithRedistribution
+    : public OpenMPIRBuilderTest,
+      public ::testing::WithParamInterface<std::tuple<bool, bool, bool, int>> {
+};
 
 // Returns the value stored in the given allocation. Returns null if the given
 // value is not a result of an InstTy instruction, if no value is stored or if
@@ -2557,6 +2564,8 @@ TEST_P(OpenMPIRBuilderTestWithNeedsBarrier, StaticWorkshareLoopTarget) {
   EXPECT_NE(WorkshareLoopRuntimeCall, nullptr);
   // Verify that there is only one call to workshare loop function
   EXPECT_EQ(WorkshareLoopRuntimeCallCnt, 1);
+  // Redistribution is disabled by default.
+  EXPECT_EQ(WorkshareLoopRuntimeCall->getMetadata("omp.loop"), nullptr);
   // Check that pointer to loop body function is passed as second argument
   Value *LoopBodyFuncArg = WorkshareLoopRuntimeCall->getArgOperand(1);
   EXPECT_EQ(Builder.getPtrTy(), LoopBodyFuncArg->getType());
@@ -2586,6 +2595,80 @@ TEST_P(OpenMPIRBuilderTestWithNeedsBarrier, StaticWorkshareLoopTarget) {
 
 INSTANTIATE_TEST_SUITE_P(NeedsBarrier, OpenMPIRBuilderTestWithNeedsBarrier,
                          ::testing::Bool());
+
+TEST_P(OpenMPIRBuilderTestWithRedistribution, WorkshareLoopTargetMetadata) {
+  auto [CanRedistributeAmongThreads, CanRedistributeAmongTeams, NoLoop,
+        IVBits] = GetParam();
+  OpenMPIRBuilder OMPBuilder(*M);
+  OMPBuilder.Config.IsTargetDevice = true;
+  OMPBuilder.Config.setIsGPU(false);
+  CanonicalLoopInfo *CLI = buildSingleLoopFunction(DL, OMPBuilder, IVBits);
+  ASSERT_NE(CLI, nullptr);
+
+  ASSERT_THAT_EXPECTED(
+      OMPBuilder.applyWorkshareLoop(
+          DL, CLI, BB->begin(), /*NeedsBarrier=*/false, OMP_SCHEDULE_Default,
+          /*ChunkSize=*/nullptr, /*HasSimdModifier=*/false,
+          /*HasMonotonicModifier=*/false, /*HasNonmonotonicModifier=*/false,
+          /*HasOrderedClause=*/false,
+          WorksharingLoopType::DistributeForStaticLoop, NoLoop,
+          /*HasDistSchedule=*/false, /*DistScheduleChunkSize=*/nullptr,
+          /*NeedsLastIter=*/false, CanRedistributeAmongThreads,
+          CanRedistributeAmongTeams),
+      Succeeded());
+
+  // The runtime call and its metadata are created by deferred outlining.
+  OMPBuilder.finalize();
+  EXPECT_FALSE(verifyModule(*M, &errs()));
+
+  StringRef RuntimeName = IVBits == 32 ? "__kmpc_distribute_for_static_loop_4u"
+                                       : "__kmpc_distribute_for_static_loop_8u";
+  Function *RuntimeFn = M->getFunction(RuntimeName);
+  ASSERT_NE(RuntimeFn, nullptr);
+  ASSERT_TRUE(RuntimeFn->hasOneUse());
+  auto *Call = dyn_cast<CallInst>(*RuntimeFn->user_begin());
+  ASSERT_NE(Call, nullptr);
+  EXPECT_EQ(Call->getFunction(), F);
+
+  MDNode *LoopMetadata = Call->getMetadata("omp.loop");
+  if (!CanRedistributeAmongThreads && !CanRedistributeAmongTeams) {
+    EXPECT_EQ(LoopMetadata, nullptr);
+  } else {
+    ASSERT_NE(LoopMetadata, nullptr);
+    // The list contains only the requested markers, with no self-reference.
+    ASSERT_EQ(LoopMetadata->getNumOperands(),
+              unsigned(CanRedistributeAmongThreads) +
+                  unsigned(CanRedistributeAmongTeams));
+    unsigned Index = 0;
+    for (auto [Enabled, Name] : {std::pair{CanRedistributeAmongThreads,
+                                           "omp.loop.threads.redistributable"},
+                                 std::pair{CanRedistributeAmongTeams,
+                                           "omp.loop.teams.redistributable"}}) {
+      if (!Enabled)
+        continue;
+      auto *Hint = dyn_cast<MDNode>(LoopMetadata->getOperand(Index++));
+      ASSERT_NE(Hint, nullptr);
+      ASSERT_EQ(Hint->getNumOperands(), 1u);
+      auto *Key = dyn_cast<MDString>(Hint->getOperand(0));
+      ASSERT_NE(Key, nullptr);
+      EXPECT_EQ(Key->getString(), Name);
+    }
+  }
+
+  // Attach metadata only to the runtime call, including after outlining.
+  for (Function &Fn : *M) {
+    EXPECT_EQ(Fn.getMetadata("omp.loop"), nullptr);
+    for (Instruction &I : instructions(Fn))
+      if (&I != Call)
+        EXPECT_EQ(I.getMetadata("omp.loop"), nullptr);
+  }
+}
+
+INSTANTIATE_TEST_SUITE_P(Redistribution, OpenMPIRBuilderTestWithRedistribution,
+                         ::testing::Combine(::testing::Bool(),
+                                            ::testing::Bool(),
+                                            ::testing::Bool(),
+                                            ::testing::Values(32, 64)));
 
 TEST_F(OpenMPIRBuilderTest, StaticWorkShareLoop) {
   using InsertPointTy = OpenMPIRBuilder::InsertPointTy;

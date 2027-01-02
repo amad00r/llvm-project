@@ -6685,11 +6685,10 @@ getKmpcForStaticLoopForType(Type *Ty, OpenMPIRBuilder *OMPBuilder,
 
 // Inserts a call to proper OpenMP Device RTL function which handles
 // loop worksharing.
-static void createTargetLoopWorkshareCall(OpenMPIRBuilder *OMPBuilder,
-                                          WorksharingLoopType LoopType,
-                                          BasicBlock *InsertBlock, Value *Ident,
-                                          Value *LoopBodyArg, Value *TripCount,
-                                          Function &LoopBodyFn, bool NoLoop) {
+static CallInst *createTargetLoopWorkshareCall(
+    OpenMPIRBuilder *OMPBuilder, WorksharingLoopType LoopType,
+    BasicBlock *InsertBlock, Value *Ident, Value *LoopBodyArg, Value *TripCount,
+    Function &LoopBodyFn, bool NoLoop) {
   Type *TripCountTy = TripCount->getType();
   Module &M = OMPBuilder->M;
   IRBuilder<> &Builder = OMPBuilder->Builder;
@@ -6705,8 +6704,7 @@ static void createTargetLoopWorkshareCall(OpenMPIRBuilder *OMPBuilder,
   if (LoopType == WorksharingLoopType::DistributeStaticLoop) {
     RealArgs.push_back(ConstantInt::get(TripCountTy, 0));
     RealArgs.push_back(ConstantInt::get(Builder.getInt8Ty(), 0));
-    OMPBuilder->createRuntimeFunctionCall(RTLFn, RealArgs);
-    return;
+    return OMPBuilder->createRuntimeFunctionCall(RTLFn, RealArgs);
   }
   FunctionCallee RTLNumThreads = OMPBuilder->getOrCreateRuntimeFunction(
       M, omp::RuntimeFunction::OMPRTL_omp_get_num_threads);
@@ -6722,13 +6720,14 @@ static void createTargetLoopWorkshareCall(OpenMPIRBuilder *OMPBuilder,
     RealArgs.push_back(ConstantInt::get(Builder.getInt8Ty(), 0));
   }
 
-  OMPBuilder->createRuntimeFunctionCall(RTLFn, RealArgs);
+  return OMPBuilder->createRuntimeFunctionCall(RTLFn, RealArgs);
 }
 
 static void workshareLoopTargetCallback(
     OpenMPIRBuilder *OMPIRBuilder, CanonicalLoopInfo *CLI, Value *Ident,
     Function &OutlinedFn, const SmallVector<Instruction *, 4> &ToBeDeleted,
-    WorksharingLoopType LoopType, bool NoLoop) {
+    WorksharingLoopType LoopType, bool NoLoop, bool CanRedistributeAmongThreads,
+    bool CanRedistributeAmongTeams) {
   IRBuilder<> &Builder = OMPIRBuilder->Builder;
   BasicBlock *Preheader = CLI->getPreheader();
   Value *TripCount = CLI->getTripCount();
@@ -6775,8 +6774,19 @@ static void workshareLoopTargetCallback(
   OutlinedFnCallInstruction->eraseFromParent();
 
   OutlinedFn.setCallingConv(OMPIRBuilder->Config.getRuntimeCC());
-  createTargetLoopWorkshareCall(OMPIRBuilder, LoopType, Preheader, Ident,
-                                LoopBodyArg, TripCount, OutlinedFn, NoLoop);
+  CallInst *Call =
+      createTargetLoopWorkshareCall(OMPIRBuilder, LoopType, Preheader, Ident,
+                                    LoopBodyArg, TripCount, OutlinedFn, NoLoop);
+  SmallVector<Metadata *, 2> LoopHints;
+  LLVMContext &Ctx = Call->getContext();
+  if (CanRedistributeAmongThreads)
+    LoopHints.push_back(MDNode::get(
+        Ctx, MDString::get(Ctx, "omp.loop.threads.redistributable")));
+  if (CanRedistributeAmongTeams)
+    LoopHints.push_back(
+        MDNode::get(Ctx, MDString::get(Ctx, "omp.loop.teams.redistributable")));
+  if (!LoopHints.empty())
+    Call->setMetadata("omp.loop", MDNode::get(Ctx, LoopHints));
 
   for (auto &ToBeDeletedItem : ToBeDeleted)
     ToBeDeletedItem->eraseFromParent();
@@ -6786,7 +6796,8 @@ static void workshareLoopTargetCallback(
 OpenMPIRBuilder::InsertPointOrErrorTy OpenMPIRBuilder::applyWorkshareLoopTarget(
     DebugLoc DL, CanonicalLoopInfo *CLI, InsertPointTy AllocaIP,
     WorksharingLoopType LoopType, bool NeedsBarrier, bool NoLoop,
-    bool NeedsLastIter) {
+    bool NeedsLastIter, bool CanRedistributeAmongThreads,
+    bool CanRedistributeAmongTeams) {
   uint32_t SrcLocStrSize;
   Constant *SrcLocStr = getOrCreateSrcLocStr(DL, SrcLocStrSize);
 
@@ -6903,7 +6914,8 @@ OpenMPIRBuilder::InsertPointOrErrorTy OpenMPIRBuilder::applyWorkshareLoopTarget(
   OI->PostOutlineCB = [=, ToBeDeletedVec =
                               std::move(ToBeDeleted)](Function &OutlinedFn) {
     workshareLoopTargetCallback(this, CLI, Ident, OutlinedFn, ToBeDeletedVec,
-                                LoopType, NoLoop);
+                                LoopType, NoLoop, CanRedistributeAmongThreads,
+                                CanRedistributeAmongTeams);
   };
   addOutlineInfo(std::move(OI));
 
@@ -6929,7 +6941,8 @@ OpenMPIRBuilder::InsertPointOrErrorTy OpenMPIRBuilder::applyWorkshareLoop(
     bool HasSimdModifier, bool HasMonotonicModifier,
     bool HasNonmonotonicModifier, bool HasOrderedClause,
     WorksharingLoopType LoopType, bool NoLoop, bool HasDistSchedule,
-    Value *DistScheduleChunkSize, bool NeedsLastIter) {
+    Value *DistScheduleChunkSize, bool NeedsLastIter,
+    bool CanRedistributeAmongThreads, bool CanRedistributeAmongTeams) {
   if (CLI->VirtualCollapse &&
       (Config.isTargetDevice() ||
        (SchedKind != omp::OMP_SCHEDULE_Static &&
@@ -6939,8 +6952,9 @@ OpenMPIRBuilder::InsertPointOrErrorTy OpenMPIRBuilder::applyWorkshareLoop(
     reportFatalInternalError(
         "Virtual collapse requires unchunked static worksharing");
   if (Config.isTargetDevice())
-    return applyWorkshareLoopTarget(DL, CLI, AllocaIP, LoopType, NeedsBarrier,
-                                    NoLoop, NeedsLastIter);
+    return applyWorkshareLoopTarget(
+        DL, CLI, AllocaIP, LoopType, NeedsBarrier, NoLoop, NeedsLastIter,
+        CanRedistributeAmongThreads, CanRedistributeAmongTeams);
   OMPScheduleType EffectiveScheduleType = computeOpenMPScheduleType(
       SchedKind, ChunkSize, HasSimdModifier, HasMonotonicModifier,
       HasNonmonotonicModifier, HasOrderedClause, DistScheduleChunkSize);

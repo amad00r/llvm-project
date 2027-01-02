@@ -1263,13 +1263,17 @@ private:
   ///                     the loop.
   /// \param NoLoop   If true, no-loop code is generated.
   /// \param NeedsLastIter  If true, the last iteration variable is emitted.
+  /// \param CanRedistributeAmongThreads Whether iterations may be redistributed
+  ///        among threads within a team.
+  /// \param CanRedistributeAmongTeams Whether iterations may be redistributed
+  ///        among teams within a league.
   ///
   /// \returns Point where to insert code after the workshare construct.
-  InsertPointOrErrorTy
-  applyWorkshareLoopTarget(DebugLoc DL, CanonicalLoopInfo *CLI,
-                           InsertPointTy AllocaIP,
-                           omp::WorksharingLoopType LoopType, bool NeedsBarrier,
-                           bool NoLoop, bool NeedsLastIter);
+  InsertPointOrErrorTy applyWorkshareLoopTarget(
+      DebugLoc DL, CanonicalLoopInfo *CLI, InsertPointTy AllocaIP,
+      omp::WorksharingLoopType LoopType, bool NeedsBarrier, bool NoLoop,
+      bool NeedsLastIter, bool CanRedistributeAmongThreads,
+      bool CanRedistributeAmongTeams);
 
   /// Modifies the canonical loop to be a statically-scheduled workshare loop.
   ///
@@ -1429,6 +1433,10 @@ public:
   /// dist_schedule as this is handled slightly differently
   /// \param DistScheduleChunkSize The chunk size for dist_schedule loop
   /// \param NeedsLastIter  If true, the last iteration variable is emitted.
+  /// \param CanRedistributeAmongThreads Whether iterations may be redistributed
+  ///        among threads within a team.
+  /// \param CanRedistributeAmongTeams Whether iterations may be redistributed
+  ///        among teams within a league.
   ///
   /// \returns Point where to insert code after the workshare construct.
   LLVM_ABI InsertPointOrErrorTy applyWorkshareLoop(
@@ -1441,7 +1449,9 @@ public:
       omp::WorksharingLoopType LoopType =
           omp::WorksharingLoopType::ForStaticLoop,
       bool NoLoop = false, bool HasDistSchedule = false,
-      Value *DistScheduleChunkSize = nullptr, bool NeedsLastIter = false);
+      Value *DistScheduleChunkSize = nullptr, bool NeedsLastIter = false,
+      bool CanRedistributeAmongThreads = false,
+      bool CanRedistributeAmongTeams = false);
 
   /// Tile a loop nest.
   ///
